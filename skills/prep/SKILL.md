@@ -6,9 +6,9 @@ description: Prepare a bounded, observable long-running agent session, then laun
 # Prep a long-running session
 
 Prepare one run in a Git project. The native agent session performs the work;
-Orchestra only writes local run events and serves no process or dashboard. Do
-not begin implementation in this prep session. Do not launch until every gate
-below passes. Carry the user's existing authorization and project instructions;
+Orchestra writes local run events, reports, and dashboard files; it runs no
+agent supervisor or dashboard server. Do not begin implementation in this prep
+session. Do not launch until every gate below passes. Carry the user's existing authorization and project instructions;
 ask only for missing material decisions.
 
 ## 1. Interview and branch gate
@@ -157,6 +157,9 @@ contains:
 - `plan.md`: ordered task IDs, acceptance checks, and dependencies.
 - `progress.md`: timestamped task state and evidence; initialize all tasks as
   pending. Keep this readable after context compaction.
+- `report.json`: the full dashboard snapshot described below, initialized from
+  the accepted outcome and task names, with pending states and an unverified
+  outcome. Keep it in this ignored run directory.
 - `decisions.md`: resolved decisions and parked human choices, each with a
   stable ID, impact, and dependent task IDs.
 - `kickoff-prompt.md`: a short, self-contained instruction to invoke `/kickoff`
@@ -174,7 +177,8 @@ Use the optional token argument only after proving the selected collector can
 report native usage during the run. Token caps stop further work at the next
 safe boundary after a sample arrives; one model request or exporter delay can
 take usage beyond the cap. Task events do not carry token deltas. The writer
-produces `heartbeat.js`, which assigns
+produces canonical `dashboard.html` and `heartbeat.js`, refusing an existing
+dashboard or linked output paths. The script assigns
 `window.ORCHESTRA_HEARTBEAT` to version 1 JSON. The state has `runId`,
 `createdAt`, nullable `startedAt` (set by kickoff's first `started` event),
 `totalTasks`, `timeBudgetMinutes`, `staleAfterSeconds`, nullable
@@ -188,11 +192,66 @@ Use `orchestrate heartbeat status --dir <absolute-run-dir>` to inspect its
 summary. The writer is for the agents and native hooks, not a command the
 user must run during normal work.
 
-## 4. Verify the bundled dashboard
+## 4. Initialize the dashboard report
 
-`orchestrate heartbeat init` automatically writes the reusable `dashboard.html`
-beside `heartbeat.js`. No dashboard generation agent is required. Always provide
-an absolute-path Markdown link labeled **Open dashboard in agent** in the prep
+Use the canonical `dashboard.html` emitted from the bundled reusable template
+by heartbeat init; no dashboard subagent or design step is required. Verify the initial report and refresh
+when a supported preview is available. It loads sibling `heartbeat.js` and
+works over `file://` without a server or remote dependency. To explicitly refresh the canonical
+page later, run `orchestrate heartbeat dashboard --dir <absolute-run-dir>`.
+This creates a missing dashboard or replaces an owned, unchanged dashboard
+using its stored SHA-256; it refuses modified, pre-existing unowned, or linked
+paths. Preserve user changes rather than bypassing that refusal.
+
+Write `report.json` from the accepted brief and plan, then publish it:
+
+```text
+orchestrate heartbeat report --dir <absolute-run-dir> --file <absolute-run-dir>/report.json --source prep:brief.md
+```
+
+The command validates and stores an atomic snapshot with its own `updatedAt`
+and `source`; do not put those writer-assigned fields in the input. Supply
+the full report each time; for example:
+
+```json
+{
+  "outcome": "The accepted outcome from brief.md",
+  "phase": "pending",
+  "current": "Prepared; kickoff has not started",
+  "next": "Start task T1",
+  "changes": [],
+  "tasks": [{"id": "T1", "name": "Accepted task name", "state": "pending", "evidence": ""}],
+  "action": null,
+  "implementation": "pending",
+  "validation": "pending",
+  "outcomeStatus": "unverified",
+  "outcomeEvidence": ""
+}
+```
+
+Phases are `pending`, `progressing`, `validating`, `retrying`, `blocked`,
+`awaiting-input`, `resumed`, or `completed`. Task states are `pending`,
+`in-progress`, `implemented`, or `verified`; every nonpending task needs
+explicit evidence. Implementation is `pending`, `in-progress`, or `complete`;
+validation is `pending`, `in-progress`, `passed`, or `failed`. A `completed`
+phase requires implementation `complete`, validation `passed`, every named
+task `verified`, and `action` set to `null`. Outcome
+status is independently `unverified`, `achieved`, or `not-achieved`; the last
+two require outcome evidence. Passing checks never establishes the outcome
+by inference. For `blocked` or `awaiting-input`, provide an `action` object
+with `needed` and `blocks` describing the required action and what it blocks;
+otherwise use `null` when no action is needed.
+
+The report timestamp is independent of page refresh, hooks, usage samples,
+and task events. An old report becomes last known, stale information after
+the configured threshold; those other signals must not make it look current.
+Older runs without a report have only a limited event fallback, which cannot
+establish verification or the outcome. Time is wall-clock time from the first
+started event, pending beforehand; active working time is unsupported. Missing
+native hooks mean liveness is unavailable, not that work has stopped. Missing
+token samples mean usage is unknown, not zero.
+
+Always provide an absolute-path Markdown link labeled **Open dashboard in agent** in the prep
 handoff and kickoff prompt; a path in plain text or a code block is insufficient.
 Use the host's supported HTML artifact/file preview when available. In Codex,
 link the absolute workspace path, for example
@@ -211,20 +270,23 @@ Execute the external opener only when the user chooses that option. Keep both ch
 the prep handoff, kickoff prompt and completion handoff.
 
 Verify core fields and automatic refresh when previewing is available. It loads
-`window.ORCHESTRA_HEARTBEAT` version 1 from `heartbeat.js`, uses a meta refresh,
+`window.ORCHESTRA_HEARTBEAT` version 1 from `heartbeat.js`, checks its sibling
+script every 15 seconds while retaining the last known report on read failure,
 and requires no server, network, or dependencies. It supports system appearance
 and a persistent light/dark/system selector, including a fallback when local
 file storage is unavailable.
 
-The page shows current work, completed and remaining counts, native liveness,
-active-only staleness, elapsed and remaining time, and native token usage with
-its source and sample time. Unavailable usage is distinct from zero; absent
-native hooks mean unavailable liveness. Before `startedAt` is set, time is
-pending. After all tasks finish, displayed elapsed time freezes at the final
-finished event; CLI status continues measuring wall time. Task state follows
-event append order. Blocked event reasons represent parked decisions on the
-page; it does not load `decisions.md`. Emit a blocked event with a useful reason
-when parking a choice. Event text is rendered as text, never HTML.
+The page shows the structured report's accepted outcome, current work, next
+step, changes, named task evidence, required human action, and separate
+implementation, validation and outcome status. It also shows native liveness,
+wall-clock budget time, and native token usage with its source and sample time.
+Report freshness follows its own timestamp, independent of those signals.
+Before `startedAt` is set, time is pending. Older runs without reports have
+only a limited event fallback; event append order and blocked reasons can
+show task activity and parked choices, but cannot establish verification or
+achievement. The page does not load `decisions.md`; publish required action
+in the report after recording it in the ledger and appropriate event. Render
+report and event text as text, never HTML.
 
 ## 5. Optional run-scoped liveness
 

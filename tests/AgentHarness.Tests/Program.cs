@@ -117,6 +117,7 @@ try
     Check(help.ExitCode == 0 && help.Output.Contains("orchestrate", StringComparison.Ordinal), "help uses the orchestrate command name");
     Check(!help.Output.Contains("agent-harness", StringComparison.Ordinal), "help omits the retired command name");
     var heartbeatRoot = OperatingSystem.IsMacOS() && root.StartsWith("/var/", StringComparison.Ordinal) ? "/private" + root : root;
+    SnapshotTests.Run(app, heartbeatRoot);
     var heartbeatDir = Path.Combine(heartbeatRoot, "run");
     var noRun = Capture(app, new[] { "heartbeat", "event", "--dir", heartbeatDir, "--task", "one", "--status", "started", "--reason", "begin" });
     Check(noRun.ExitCode == 2 && !Directory.Exists(heartbeatDir), "heartbeat event refuses an uninitialized run without creating files");

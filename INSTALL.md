@@ -109,12 +109,33 @@ chat. Orchestra does not supervise the native loop.
 
 Prep keeps the brief, plan, progress ledger, decisions, heartbeat data, and
 local dashboard under `.orchestra/runs/<run-id>/`. These files are ignored by
-Git for that project. The dashboard is a reusable HTML template emitted by `heartbeat init`;
-it reloads `heartbeat.js` from the same directory and works over `file://`
-without a server. It shows task progress, parked questions, liveness, and
-available budget data, including the usage source and last sample time. Run
-notes can contain sensitive context, so inspect them before sharing or
-copying them elsewhere.
+Git for that project. `heartbeat init` emits the canonical reusable dashboard
+template as `dashboard.html` beside `heartbeat.js`; open the HTML over
+`file://` without a server. It shows
+the accepted outcome, current work, next step, changes, task evidence, required
+human action, and separate implementation, validation, and outcome status.
+Prep initializes a pending report from the accepted brief; kickoff updates it
+at meaningful transitions using the same evidence as its ledger. Run notes
+can contain sensitive context, so exclude sensitive details from reports and
+inspect files before sharing.
+
+`orchestrate heartbeat report --dir <absolute-run-dir> --file
+<absolute-run-dir>/report.json --source kickoff:progress.md` validates and
+stores a full atomic snapshot with a server-written timestamp and source.
+See [prep's report schema](skills/prep/SKILL.md#4-initialize-the-dashboard-report)
+for all fields and states. Passing checks and finished task events never imply
+that the intended outcome was achieved; that requires explicit evidence.
+Reports become stale independently of page refresh, hooks, token samples, and
+events. Older runs have only a limited event fallback, without inferred
+verification. Time is wall-clock from the first task, not active work time;
+unavailable hooks do not mean work has stopped.
+
+To explicitly refresh the canonical page, use `orchestrate heartbeat dashboard
+--dir <absolute-run-dir>`. It creates a missing page or replaces an owned,
+unchanged page using its stored SHA-256. Init refuses an existing dashboard;
+both commands refuse linked paths, and refresh preserves modified or unowned
+pages. Retain `dashboard.html` and sibling `heartbeat.js` together during
+cleanup and update dashboard links if their location changes.
 
 Kickoff reads the brief and resumes from the local ledger after compaction or a
 restart. The time budget begins with its first task. A question needing human
@@ -174,8 +195,8 @@ reaches it. One model request or a delayed telemetry export can exceed the
 number. Prep declines a cap when the selected path cannot prove a working
 usage feed, and kickoff parks a capped run if that feed later stops.
 
-`orchestrate heartbeat` records task events, hook timestamps, and native usage
-samples in the dashboard's script file. `heartbeat collect-codex` reads a
+`orchestrate heartbeat` records explicit reports, task events, hook timestamps,
+and native usage samples in the dashboard's script file. `heartbeat collect-codex` reads a
 Codex JSONL stream, while `heartbeat collect-claude` listens for local Claude
 telemetry. Neither starts or supervises an agent. When requested, hooks are
 configured for the selected project and run during prep, not enabled globally by

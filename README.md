@@ -15,6 +15,13 @@ the choice of a measured SDK run or the exact command for a new Agent chat.
 Kickoff follows the saved task plan and stop conditions. Run files stay in the
 project under Git-ignored `.orchestra/runs/`.
 
+The CLI generates the local dashboard. Prep and kickoff publish explicit
+snapshots showing the accepted outcome, current work, next step, task evidence,
+and any human action needed. Implementation, validation, and outcome status stay
+separate; achievement requires evidence. Stale reports remain labeled as last
+known information even if hooks or usage samples arrive. Time is wall-clock;
+unavailable hooks do not mean work has stopped.
+
 The dashboard records native token usage when the selected launch path can
 report it: the bundled Codex app-server launcher or Goal checkpoints, Claude Code
 telemetry, and Cursor SDK usage events. Codex CLI can report final usage from

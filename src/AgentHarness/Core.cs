@@ -155,7 +155,7 @@ public sealed class HarnessApp
     private static int Help()
     {
         Console.WriteLine("orchestrate — Orchestra's portable AI engineering workflow CLI\n\n" +
-            "Commands:\n  install [--tools codex,claude,cursor|all] [--dry-run] [--backup]\n  status\n  doctor\n  update\n  uninstall --tools codex,claude [--dry-run]\n  init-project [--tools codex,claude,cursor|all] [--apply]\n  cursor-rules --print\n  models inspect --tool codex|claude [--evidence PATH]\n  models candidate --config PATH [--tool codex|claude] [--results PATH]\n  heartbeat init|event|usage|collect-codex|collect-claude|bind|hook|status --dir PATH [options]\n\n" +
+            "Commands:\n  install [--tools codex,claude,cursor|all] [--dry-run] [--backup]\n  status\n  doctor\n  update\n  uninstall --tools codex,claude [--dry-run]\n  init-project [--tools codex,claude,cursor|all] [--apply]\n  cursor-rules --print\n  models inspect --tool codex|claude [--evidence PATH]\n  models candidate --config PATH [--tool codex|claude] [--results PATH]\n  heartbeat init|event|report|dashboard|usage|collect-codex|collect-claude|bind|hook|status --dir PATH [options]\n\n" +
             "Without --tools, install and init-project ask interactively. Use --tools in scripts or CI.");
         return 0;
     }

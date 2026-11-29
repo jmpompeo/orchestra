@@ -60,7 +60,8 @@ native session ID for its `codex-goal` usage snapshots.
 If the run is already finished or stopped, report that state and do not start
 it again. Reconstruct task state from the ledgers, not conversation memory.
 Choose the next unblocked task whose dependencies are complete. Keep task IDs
-stable across all files and events.
+stable across all files and events. Read the existing `report.json` alongside
+the ledgers; use prep's full report schema when updating it.
 
 ## Work loop inside this one native session
 
@@ -127,6 +128,37 @@ the brief.
 After the optional commit step, append the task's evidence and completion
 time to `progress.md`, update `plan.md`, then write a `finished` event.
 
+## Publish meaningful progress
+
+Maintain the same full `report.json` in the ignored run directory. After
+updating the ledger and relevant event, publish a snapshot at meaningful
+transitions: task start or result established, phase or check status change,
+next-step change, blocker or human action change, resume, and final stop.
+Use the same concise evidence already recorded in `progress.md` and
+`decisions.md`; exclude sensitive details. Do not create a second narrative,
+extra model call, polling service, or timer just to report progress.
+
+```text
+orchestrate heartbeat report --dir <absolute-run-dir> --file <absolute-run-dir>/report.json --source kickoff:progress.md
+```
+
+Include every required field from prep's schema. Distinguish work implemented
+from work verified, and include evidence for every nonpending task. Keep
+implementation, validation, and outcome status separate: `completed` requires
+implementation `complete`, validation `passed`, all named tasks `verified`,
+and `action` set to `null`, but outcome remains
+`unverified` until explicit outcome evidence supports `achieved` or
+`not-achieved`. Do not infer achievement from task events, passing checks, or
+elapsed time. For `blocked` or `awaiting-input`, set `action.needed` and
+`action.blocks` to the concrete required action and affected work. Clear the
+action when resolved. Keep event statuses and their existing semantics;
+report phases do not add task event statuses.
+
+A refresh, hook, token sample, or task event does not renew report freshness.
+A stale report is last known information; missing hooks do not prove work
+stopped. Budget time is wall-clock, not active work time. Unknown token usage
+stays unknown rather than zero.
+
 ## Blockers, failures, and stopping
 
 For a human decision, append a stable decision ID, options, impact, and its
@@ -161,16 +193,19 @@ handlers when the run is parked for a decision or resumable after a budget
 stop. Stop the run-scoped Claude telemetry receiver on permanent completion
 or abort; leave it available while the run is parked for a resumable decision
 only if it is needed for the same bound session. Do not launch a replacement
-session automatically.
+session automatically. Preserve `dashboard.html` and its sibling
+`heartbeat.js` together with the retained ledgers and report; keep dashboard
+links current if run-owned temporary resources are retired.
 
 ## Cleanup after success
 
 After every task and the final done check pass, apply the shared successful-run
 cleanup policy using prep's ownership inventory, including resources created by
 subagents. Keep the final deliverable, `dashboard.html`, its sibling `heartbeat.js`,
-and concise evidence of decisions, checks, results and retained paths. These two
-dashboard files are retained run evidence, never disposable scratch artifacts.
-Write final task events before cleanup. If retiring their worktree, move both
+the full report, and concise evidence of decisions, checks, results and retained
+paths. These two dashboard files are retained run evidence, never disposable
+scratch artifacts. Write final task events and publish the final report before
+cleanup. If retiring their worktree, move both
 files together to a retained run directory first, verify the dashboard still
 loads its sibling heartbeat, and update the brief, ledgers and handoff links.
 Keep a clickable **Open dashboard in agent** link and a separate **Open in

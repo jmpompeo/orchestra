@@ -85,7 +85,8 @@ internal static class HeartbeatStore
         (state.StartedAt is null || state.StartedAt >= state.CreatedAt) &&
         (state.BoundSessionId is null || ValidRunId(state.BoundSessionId)) &&
         (state.LastProbeSessionId is null || ValidRunId(state.LastProbeSessionId)) &&
-        (state.HookState is "waiting" or "active" or "stopped") && state.Events is not null;
+        (state.HookState is "waiting" or "active" or "stopped") && state.Events is not null &&
+        (state.Snapshot is null || HeartbeatSnapshot.Valid(state.Snapshot, recorded: true));
 
     internal static void Write(string file, HeartbeatState state, bool overwrite)
     {
