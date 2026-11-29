@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0](https://github.com/jmpompeo/orchestra/compare/v2.10.0...v2.11.0) (2026-11-29)
+
+
+### Features
+
+* add evidence-backed run dashboard snapshots ([#47](https://github.com/jmpompeo/orchestra/issues/47)) ([878211f](https://github.com/jmpompeo/orchestra/commit/878211fd27f24c1bb3b2ed42c0c2d4a286256816))
+
 ## [2.10.0](https://github.com/jmpompeo/orchestra/compare/v2.9.0...v2.10.0) (2026-11-10)
 
 
