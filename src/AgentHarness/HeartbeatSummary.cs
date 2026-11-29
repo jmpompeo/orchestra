@@ -23,6 +23,8 @@ internal static class HeartbeatSummary
             state.CreatedAt, state.StartedAt, state.BoundSessionId, state.LastProbeAt, state.LastProbeSessionId,
             state.LastHookAt, state.HookState,
             state.StaleAfterSeconds, Stale = stale, TimeOverBudget = timeOver, TokensOverBudget = tokensOver,
+            state.Snapshot,
+            ReportStale = state.Snapshot is not null && (now - state.Snapshot.UpdatedAt).TotalSeconds > state.StaleAfterSeconds,
             state.TokensUsed, state.TokenBudget, state.UsageSource, state.UsageUpdatedAt, FailureCounts = failures,
             StopRecommended = timeOver || tokensOver || repeatedFailure, state.Events.Count
         };

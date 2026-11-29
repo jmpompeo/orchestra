@@ -24,6 +24,8 @@ public sealed class HeartbeatState
     public DateTimeOffset? LastHookAt { get; set; }
     public string HookState { get; set; } = "waiting";
     public List<HeartbeatEvent> Events { get; set; } = new();
+    public HeartbeatSnapshot? Snapshot { get; set; }
+    public string? DashboardHash { get; set; }
 }
 
 public sealed class HeartbeatEvent
@@ -42,6 +44,8 @@ public static partial class Heartbeat
         {
             Console.WriteLine("heartbeat init --dir PATH --run-id ID --total-tasks N --time-budget-minutes N --stale-after-seconds N [--token-budget N]\n" +
                 "heartbeat event --dir PATH --task ID --status started|finished|blocked|failed --reason TEXT [--total-tasks N]\n" +
+                "heartbeat report --dir PATH --file SNAPSHOT.json --source TEXT (atomic substantive report)\n" +
+                "heartbeat dashboard --dir PATH (create or refresh an unchanged owned dashboard)\n" +
                 "heartbeat usage --dir PATH --source SOURCE --session-id ID --tokens-used N (absolute native total)\n" +
                 "heartbeat collect-codex --dir PATH [--session-id ID] [--stream-id ID] (reads Codex JSONL on stdin)\n" +
                 "heartbeat collect-claude --dir PATH --session-id ID --port N\n" +
@@ -50,12 +54,13 @@ public static partial class Heartbeat
             return 0;
         }
         var verb = args[0];
-        if (verb is not ("init" or "event" or "usage" or "collect-codex" or "collect-claude" or "bind" or "hook" or "status")) throw new ArgumentException($"Unknown heartbeat action '{verb}'.");
+        if (verb is not ("init" or "event" or "report" or "dashboard" or "usage" or "collect-codex" or "collect-claude" or "bind" or "hook" or "status")) throw new ArgumentException($"Unknown heartbeat action '{verb}'.");
         var options = ParseOptions(args[1..]);
         var allowed = verb switch
         {
             "init" => new[] { "dir", "run-id", "total-tasks", "time-budget-minutes", "stale-after-seconds", "token-budget" },
             "event" => new[] { "dir", "task", "status", "reason", "total-tasks" },
+            "report" => new[] { "dir", "file", "source" },
             "usage" => new[] { "dir", "source", "session-id", "tokens-used" },
             "collect-codex" => new[] { "dir", "session-id", "stream-id" },
             "collect-claude" => new[] { "dir", "session-id", "port" },
@@ -73,6 +78,8 @@ public static partial class Heartbeat
             "status" => Status(file),
             "bind" => Bind(file, options),
             "event" => Event(file, options),
+            "report" => Report(file, options),
+            "dashboard" => Dashboard(file),
             "usage" => Usage(file, options),
             "collect-codex" => CollectCodex(file, options),
             "collect-claude" => CollectClaude(file, options),
@@ -97,6 +104,8 @@ public static partial class Heartbeat
         using var guard = HeartbeatStore.Lock(file);
         HeartbeatStore.RefuseLinkedFile(file);
         if (File.Exists(file)) throw new InvalidOperationException("Heartbeat run already exists; refusing to overwrite it.");
+        CheckDashboard(file, state);
+        WriteDashboard(file, state);
         HeartbeatStore.Write(file, state, overwrite: false);
         Console.WriteLine(file);
         return 0;

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orchestra run</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--panel:#fff;--text:#172433;--muted:#526273;--line:#dbe1e8;--accent:#245fba;--warn:#855500}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111821;--panel:#1b2531;--text:#edf2f8;--muted:#b3c0d0;--line:#354457;--accent:#94bdff;--warn:#ffcf7a}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#111821;--panel:#1b2531;--text:#edf2f8;--muted:#b3c0d0;--line:#354457;--accent:#94bdff;--warn:#ffcf7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1060px;margin:auto;padding:32px 24px}header{display:flex;justify-content:space-between;gap:24px;align-items:start}h1{font-size:30px;letter-spacing:-.03em;margin:4px 0}h2{font-size:18px;margin:0 0 10px}p{margin:6px 0;overflow-wrap:anywhere}.eyebrow{font-weight:700;color:var(--accent);letter-spacing:.1em;font-size:12px;text-transform:uppercase}.muted,small{color:var(--muted)}select{font:inherit;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:7px}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}section,details,.notice{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel);margin-top:16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.grid section{min-width:0}.value{font-size:23px;font-weight:650}.warning{color:var(--warn)}#action{border:2px solid var(--warn)}ul,ol{padding-left:22px;margin:0}li{margin:10px 0;overflow-wrap:anywhere}li small{display:block}summary{cursor:pointer;font-weight:650}footer{margin-top:20px;font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr;gap:0}header{flex-direction:column}main{padding:24px 16px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">Orchestra · local run</div><h1 id="run">Run dashboard</h1><p id="phase" class="value">Waiting for report</p></div><label for="theme">Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
+<p id="error" class="notice warning" role="alert" hidden></p>
+<div class="notice" aria-live="polite"><p id="freshness">No report available</p><p id="source" class="muted"></p></div>
+<section><h2>Purpose &amp; reported result</h2><p id="purpose"></p><p id="summary"></p></section>
+<p id="event-warning" class="notice warning" role="alert" hidden></p>
+<section id="action" aria-labelledby="action-heading" hidden><h2 id="action-heading">Action needed</h2><p id="needed"></p><p id="blocks"></p></section>
+<div class="grid"><section><h2>Current work</h2><p id="current"></p></section><section><h2>What changed</h2><ul id="changes"></ul></section><section><h2>Next step</h2><p id="next"></p></section></div>
+<div class="grid"><section><h2>Implementation</h2><p id="implementation" class="value"></p></section><section><h2>Validation</h2><p id="validation" class="value"></p></section><section><h2>Outcome</h2><p id="outcome" class="value"></p><p id="evidence"></p></section></div>
+<section><h2>Work &amp; evidence</h2><ul id="tasks"></ul></section>
+<p id="budget-warning" class="notice warning" hidden></p>
+<details><summary>Telemetry &amp; event details</summary><p id="telemetry"></p><p id="elapsed"></p><p id="budgets"></p><p id="hook"></p><ol id="events"></ol></details>
+<footer><p>Local report · checks for updates every 15 seconds · <span id="viewed"></span></p><p>Report time comes from the reporter. Opening this page or receiving telemetry does not refresh that time. Stale reports retain their last known state.</p></footer>
+</main><script src="heartbeat.js"></script><script>
+(function(root){
+'use strict';
+const phases=['pending','progressing','validating','retrying','blocked','awaiting-input','resumed','completed'];
+const labels={'pending':'Pending','progressing':'In progress','validating':'Validating','retrying':'Retrying','blocked':'Blocked','awaiting-input':'Awaiting input','resumed':'Resumed','completed':'Completed','in-progress':'In progress','implemented':'Implemented','verified':'Verified','complete':'Complete','passed':'Passed','failed':'Failed','unverified':'Unverified','achieved':'Achieved','not-achieved':'Not achieved'};
+const label=value=>labels[value]||'Unknown';
+const timestamp=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))?Date.parse(value):null;
+const string=value=>typeof value==='string'?value:'';
+const date=value=>timestamp(value)===null?'Unavailable':new Date(value).toLocaleString();
+function derive(state,now=Date.now()){
+ if(!state||state.version!==1||!Array.isArray(state.events))throw new Error('Heartbeat unavailable or unsupported. Keep dashboard.html beside the version 1 heartbeat.js file.');
+ const events=state.events.filter(e=>e&&typeof e.task==='string'&&['started','finished','blocked','failed'].includes(e.status));
+ const latest=new Map();for(const event of events)latest.set(event.task,event);
+ const legacy=[...latest.values()];
+ const snapshot=state.snapshot;
+ let report;
+ if(snapshot&&phases.includes(snapshot.phase)){
+  report={...snapshot,legacy:false,changes:Array.isArray(snapshot.changes)?snapshot.changes:[],tasks:Array.isArray(snapshot.tasks)?snapshot.tasks:[]};
+ }else{
+  const failed=legacy.filter(e=>e.status==='failed'),blocked=legacy.filter(e=>e.status==='blocked');
+  report={legacy:true,phase:blocked.length?'blocked':failed.length?'retrying':legacy.some(e=>e.status==='started')?'progressing':'pending',outcome:'Run purpose unavailable in legacy event data.',current:blocked.length?'Blocked work reported':failed.length?'Failed work reported':legacy.some(e=>e.status==='started')?'Work started; see event details.':'No active work reported.',next:'An explicit progress report is needed to establish the next step.',changes:[],tasks:legacy.map(e=>({id:e.task,name:e.task,state:e.status==='finished'?'implemented':e.status==='started'?'in-progress':'pending',evidence:e.status+': '+string(e.reason)})),action:blocked.length||failed.length?{needed:[...blocked,...failed].map(e=>e.task+': '+e.status+' — '+string(e.reason)).join('; '),blocks:'Legacy events report a problem; its effect on the outcome is unknown.'}:null,implementation:'unknown',validation:'unknown',outcomeStatus:'unverified',outcomeEvidence:'Events do not establish validation or achievement of the intended outcome.',source:'Legacy events (limited)',updatedAt:events.at(-1)?.at||null};
+ }
+ const at=timestamp(report.updatedAt),age=at===null?null:Math.max(0,Math.floor((now-at)/1000));
+ const threshold=Number(state.staleAfterSeconds)>0?Number(state.staleAfterSeconds):120;
+ const stale=age!==null&&age>threshold;
+ const names=new Map(report.tasks.map(task=>[task.id,string(task.name)]));
+ const namedEvent=event=>({...event,task:names.get(event.task)||event.task});
+ const eventAlerts=report.legacy?[]:legacy.filter(e=>['blocked','failed'].includes(e.status)&&(at===null||(timestamp(e.at)!==null&&timestamp(e.at)>at))).map(namedEvent);
+ const started=timestamp(state.startedAt),end=report.phase==='completed'?at:now;
+ const elapsed=started===null||end===null?null:Math.max(0,Math.floor((end-started)/1000));
+ const timeExceeded=elapsed!==null&&Number(state.timeBudgetMinutes)>0&&elapsed>=Number(state.timeBudgetMinutes)*60;
+ const tokenExceeded=state.tokensUsed!=null&&Number(state.tokenBudget)>0&&state.tokensUsed>=state.tokenBudget;
+ return {...report,eventAlerts,runId:string(state.runId),age,stale,events:events.slice(-12).reverse().map(namedEvent),tokens:state.tokensUsed,tokenBudget:state.tokenBudget,usageSource:state.usageSource,usageUpdatedAt:state.usageUpdatedAt,hookState:state.hookState,hookAt:state.lastHookAt,elapsed,timeBudgetMinutes:state.timeBudgetMinutes,budgetWarning:report.phase!=='completed'&&(timeExceeded||tokenExceeded)?[timeExceeded?'Time budget reached':'',tokenExceeded?'Token budget reached':''].filter(Boolean).join(' · ')+'. Review whether remaining work can continue within the agreed limits.':''};
+}
+function render(doc,model){
+ const el=id=>doc.getElementById(id),text=(id,value)=>{el(id).textContent=string(value);};
+ function list(id,items,empty,format){const target=el(id);target.replaceChildren();if(!items.length){const item=doc.createElement('li');item.textContent=empty;target.appendChild(item);}for(const entry of items){const item=doc.createElement('li');item.textContent=format(entry);target.appendChild(item);}}
+ text('run',model.runId||'Orchestra run');text('phase',label(model.phase));
+ text('freshness',model.age===null?'Last report: unavailable · Freshness unknown':'Last report: '+date(model.updatedAt)+' · '+model.age+'s ago · '+(model.stale?'Stale — showing last known state':'Fresh'));
+ el('freshness').className=model.stale?'warning':'';
+ text('source','Source: '+(string(model.source)||'Unknown')+(model.legacy?' · Event-derived view; progress and outcome evidence are limited.':''));
+ text('purpose',model.outcome);text('summary',model.legacy?'Explicit implementation, validation and outcome reports are unavailable.':'Implementation '+label(model.implementation).toLowerCase()+' · Validation '+label(model.validation).toLowerCase()+' · Outcome '+label(model.outcomeStatus).toLowerCase());
+ text('event-warning',model.eventAlerts.length?'Newer event requires attention: '+model.eventAlerts.map(event=>event.task+' · '+event.status+' — '+string(event.reason)).join('; ')+'. The report above remains the last explicit report.':'');el('event-warning').hidden=!model.eventAlerts.length;
+ el('action').hidden=!model.action;text('needed',model.action?.needed||'');text('blocks',model.action?'Blocks: '+string(model.action.blocks):'');
+ text('current',model.current);text('next',model.next);list('changes',model.changes,'No changes reported.',string);
+ text('implementation',label(model.implementation));text('validation',label(model.validation));text('outcome',label(model.outcomeStatus));text('evidence',model.outcomeEvidence||'No outcome evidence reported.');
+ list('tasks',model.tasks,'No work items reported.',task=>string(task.name)+' · '+label(task.state)+(task.evidence?' — '+string(task.evidence):''));
+ text('budget-warning',model.budgetWarning);el('budget-warning').hidden=!model.budgetWarning;
+ text('telemetry',model.tokens==null?'Native token telemetry unavailable.':Number(model.tokens).toLocaleString()+' native tokens · '+(string(model.usageSource)||'Unknown source')+' · Sample: '+date(model.usageUpdatedAt));
+ text('elapsed',model.elapsed===null?'Wall-clock elapsed: Pending — begins with the first started event.':'Wall-clock elapsed: '+Math.floor(model.elapsed/3600)+'h '+Math.floor(model.elapsed%3600/60)+'m '+model.elapsed%60+'s'+(model.phase==='completed'?' · Frozen at final report time.':' · Since the first started event.'));
+ text('budgets','Time budget: '+(model.timeBudgetMinutes||'Unknown')+' minutes · Token budget: '+(model.tokenBudget==null?'No cap':Number(model.tokenBudget).toLocaleString()));
+ text('hook',timestamp(model.hookAt)===null?'Native liveness unavailable; no hook sample':'Native hook: '+(string(model.hookState)||'Unavailable')+' · Last hook: '+date(model.hookAt));
+ list('events',model.events,'No events reported.',event=>event.task+' · '+event.status+' — '+string(event.reason)+' · '+date(event.at));
+}
+function setupTheme(doc,storage){const control=doc.getElementById('theme');function apply(value){const choice=['light','dark','system'].includes(value)?value:'system';control.value=choice;if(choice==='system')doc.documentElement.removeAttribute('data-theme');else doc.documentElement.setAttribute('data-theme',choice);}try{apply(storage()?.getItem('orchestra-theme'));}catch{apply('system');}control.addEventListener('change',()=>{apply(control.value);try{storage()?.setItem('orchestra-theme',control.value);}catch{/* File URL storage may be unavailable. */}});}
+root.OrchestraDashboard={derive,viewModel:derive,render,setupTheme};
+if(typeof document!=='undefined'){
+ const doc=document;let lastState=null,loading=false;
+ setupTheme(doc,()=>root.localStorage);doc.getElementById('viewed').textContent='Page viewed '+new Date().toLocaleString();
+ function paint(){try{const candidate=root.ORCHESTRA_HEARTBEAT;const model=derive(candidate);lastState=candidate;render(doc,model);doc.getElementById('error').hidden=true;}catch(error){if(lastState)render(doc,derive(lastState));const warning=doc.getElementById('error');warning.textContent=error.message;warning.hidden=false;}}
+ paint();
+ root.setInterval(()=>{if(lastState)render(doc,derive(lastState));if(loading)return;loading=true;const script=doc.createElement('script');script.src='heartbeat.js?refresh='+Date.now();script.onload=()=>{loading=false;script.remove();paint();};script.onerror=()=>{loading=false;script.remove();const warning=doc.getElementById('error');warning.textContent='Could not refresh heartbeat.js. Showing the last known report; freshness continues to age.';warning.hidden=false;};doc.head.appendChild(script);},15000);
+}
+})(typeof window==='undefined'?globalThis:window);
+</script></body></html>
