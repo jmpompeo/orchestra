@@ -48,9 +48,10 @@ function derive(state,now=Date.now()){
  const eventAlerts=report.legacy?[]:legacy.filter(e=>['blocked','failed'].includes(e.status)&&(at===null||(timestamp(e.at)!==null&&timestamp(e.at)>at))).map(namedEvent);
  const started=timestamp(state.startedAt),end=report.phase==='completed'?at:now;
  const elapsed=started===null||end===null?null:Math.max(0,Math.floor((end-started)/1000));
+ const hookTime=timestamp(state.lastHookAt),hookStale=state.hookState==='active'&&hookTime!==null&&(now-hookTime)/1000>threshold;
  const timeExceeded=elapsed!==null&&Number(state.timeBudgetMinutes)>0&&elapsed>=Number(state.timeBudgetMinutes)*60;
  const tokenExceeded=state.tokensUsed!=null&&Number(state.tokenBudget)>0&&state.tokensUsed>=state.tokenBudget;
- return {...report,eventAlerts,runId:string(state.runId),age,stale,events:events.slice(-12).reverse().map(namedEvent),tokens:state.tokensUsed,tokenBudget:state.tokenBudget,usageSource:state.usageSource,usageUpdatedAt:state.usageUpdatedAt,hookState:state.hookState,hookAt:state.lastHookAt,elapsed,timeBudgetMinutes:state.timeBudgetMinutes,budgetWarning:report.phase!=='completed'&&(timeExceeded||tokenExceeded)?[timeExceeded?'Time budget reached':'',tokenExceeded?'Token budget reached':''].filter(Boolean).join(' · ')+'. Review whether remaining work can continue within the agreed limits.':''};
+ return {...report,eventAlerts,runId:string(state.runId),age,stale,events:events.slice(-12).reverse().map(namedEvent),tokens:state.tokensUsed,tokenBudget:state.tokenBudget,usageSource:state.usageSource,usageUpdatedAt:state.usageUpdatedAt,hookState:state.hookState,hookAt:state.lastHookAt,hookStale,elapsed,timeBudgetMinutes:state.timeBudgetMinutes,budgetWarning:report.phase!=='completed'&&(timeExceeded||tokenExceeded)?[timeExceeded?'Time budget reached':'',tokenExceeded?'Token budget reached':''].filter(Boolean).join(' · ')+'. Review whether remaining work can continue within the agreed limits.':''};
 }
 function render(doc,model){
  const el=id=>doc.getElementById(id),text=(id,value)=>{el(id).textContent=string(value);};
@@ -69,7 +70,7 @@ function render(doc,model){
  text('telemetry',model.tokens==null?'Native token telemetry unavailable.':Number(model.tokens).toLocaleString()+' native tokens · '+(string(model.usageSource)||'Unknown source')+' · Sample: '+date(model.usageUpdatedAt));
  text('elapsed',model.elapsed===null?'Wall-clock elapsed: Pending — begins with the first started event.':'Wall-clock elapsed: '+Math.floor(model.elapsed/3600)+'h '+Math.floor(model.elapsed%3600/60)+'m '+model.elapsed%60+'s'+(model.phase==='completed'?' · Frozen at final report time.':' · Since the first started event.'));
  text('budgets','Time budget: '+(model.timeBudgetMinutes||'Unknown')+' minutes · Token budget: '+(model.tokenBudget==null?'No cap':Number(model.tokenBudget).toLocaleString()));
- text('hook',timestamp(model.hookAt)===null?'Native liveness unavailable; no hook sample':'Native hook: '+(string(model.hookState)||'Unavailable')+' · Last hook: '+date(model.hookAt));
+ text('hook',timestamp(model.hookAt)===null?'Native liveness unavailable; no hook sample':'Native hook: '+(string(model.hookState)||'Unavailable')+(model.hookStale?' (stale activity sample)':'')+' · Last hook: '+date(model.hookAt));
  list('events',model.events,'No events reported.',event=>event.task+' · '+event.status+' — '+string(event.reason)+' · '+date(event.at));
 }
 function setupTheme(doc,storage){const control=doc.getElementById('theme');function apply(value){const choice=['light','dark','system'].includes(value)?value:'system';control.value=choice;if(choice==='system')doc.documentElement.removeAttribute('data-theme');else doc.documentElement.setAttribute('data-theme',choice);}try{apply(storage()?.getItem('orchestra-theme'));}catch{apply('system');}control.addEventListener('change',()=>{apply(control.value);try{storage()?.setItem('orchestra-theme',control.value);}catch{/* File URL storage may be unavailable. */}});}

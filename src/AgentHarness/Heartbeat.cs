@@ -105,8 +105,17 @@ public static partial class Heartbeat
         HeartbeatStore.RefuseLinkedFile(file);
         if (File.Exists(file)) throw new InvalidOperationException("Heartbeat run already exists; refusing to overwrite it.");
         CheckDashboard(file, state);
-        WriteDashboard(file, state);
-        HeartbeatStore.Write(file, state, overwrite: false);
+        WriteDashboard(file, state, overwrite: false);
+        try { HeartbeatStore.Write(file, state, overwrite: false); }
+        catch
+        {
+            // Roll back only the unchanged dashboard created by this initialization.
+            var dashboard = DashboardPath(file);
+            HeartbeatStore.RefuseLinkedFile(dashboard);
+            if (File.Exists(dashboard) && HashDashboard(dashboard) == state.DashboardHash)
+                File.Delete(dashboard);
+            throw;
+        }
         Console.WriteLine(file);
         return 0;
     }

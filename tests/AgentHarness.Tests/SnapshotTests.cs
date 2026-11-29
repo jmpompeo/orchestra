@@ -85,6 +85,9 @@ internal static class SnapshotTests
         var conflict = Path.Combine(root, "dashboard-conflict"); Directory.CreateDirectory(conflict);
         File.WriteAllText(Path.Combine(conflict, "dashboard.html"), "user file");
         Check(Run("init", "--dir", conflict, "--run-id", "conflict", "--total-tasks", "1", "--time-budget-minutes", "1", "--stale-after-seconds", "1") == 2 && !File.Exists(Path.Combine(conflict, "heartbeat.js")), "init preserves pre-existing dashboard without half initializing run");
+        var rollback = Path.Combine(root, "snapshot-init-rollback");
+        Directory.CreateDirectory(Path.Combine(rollback, "heartbeat.js"));
+        Check(Run("init", "--dir", rollback, "--run-id", "rollback", "--total-tasks", "1", "--time-budget-minutes", "1", "--stale-after-seconds", "1") == 2 && !File.Exists(Path.Combine(rollback, "dashboard.html")), "failed heartbeat initialization rolls back only its generated dashboard");
         if (!OperatingSystem.IsWindows())
         {
             File.Delete(dashboard); File.CreateSymbolicLink(dashboard, input);

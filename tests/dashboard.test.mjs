@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const html = readFileSync(new URL('../src/AgentHarness/Dashboard.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../skills/prep/templates/dashboard.html', import.meta.url), 'utf8');
 const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 function api() { const context = vm.createContext({}); vm.runInContext(code, context); return context.OrchestraDashboard; }
 const now = Date.parse('2026-11-29T12:00:00Z');
@@ -165,4 +165,50 @@ test('newer event attention and event details use human task names when availabl
   assert.match(doc.getElementById('event-warning').textContent, /Preview interaction · blocked/);
   assert.match(doc.getElementById('events').children[0].textContent, /Preview interaction · blocked/);
   assert.equal(doc.getElementById('summary').textContent, 'Implementation in progress · Validation pending · Outcome unverified');
+});
+
+// Preserve main's compatible regressions while keeping event fallback explicitly limited.
+test('zero native usage remains available and budgets wait for first task start', () => {
+  const { derive, render } = api(), doc = document(), input = state();
+  input.tokensUsed = 0; input.usageSource = 'cursor-sdk'; input.usageUpdatedAt = '2026-11-29T11:59:45Z';
+  input.timeBudgetMinutes = 1;
+  const model = derive(input, now); render(doc, model);
+  assert.equal(model.elapsed, null); assert.equal(model.budgetWarning, '');
+  assert.match(doc.getElementById('telemetry').textContent, /0 native tokens · cursor-sdk/);
+  assert.match(doc.getElementById('elapsed').textContent, /Pending/);
+});
+test('legacy retry follows append order instead of timestamps or old completion', () => {
+  const { derive } = api(), input = state(); delete input.snapshot;
+  input.events = [
+    {task:'a',status:'finished',reason:'Earlier finish',at:'2026-11-29T11:59:50Z'},
+    {task:'a',status:'started',reason:'Retry',at:'2026-11-29T11:59:00Z'},
+    {task:'b',status:'blocked',reason:'Decision needed',at:'2026-11-29T11:59:10Z'}
+  ];
+  const model = derive(input, now);
+  assert.equal(model.tasks.find(t=>t.id==='a').state, 'in-progress');
+  assert.match(model.action.needed, /Decision needed/);
+  assert.equal(model.validation, 'unknown');
+});
+test('only active native hooks flag stale activity, independent of report freshness', () => {
+  const { derive, render } = api(), doc = document(), input = state();
+  input.lastHookAt = '2026-11-29T11:00:00Z';
+  for (const hookState of ['waiting', 'stopped']) {
+    input.hookState = hookState;
+    assert.equal(derive(input, now).hookStale, false);
+  }
+  input.hookState = 'active';
+  const model = derive(input, now); render(doc, model);
+  assert.equal(model.hookStale, true); assert.equal(model.stale, false);
+  assert.match(doc.getElementById('hook').textContent, /stale activity sample/);
+});
+test('all theme choices persist and local dashboard keeps safe script loading', () => {
+  const { setupTheme } = api(), doc = document(), values = new Map([['orchestra-theme','dark']]);
+  setupTheme(doc,()=>({getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)}));
+  const control = doc.getElementById('theme'); assert.equal(control.value,'dark');
+  for (const choice of ['light','dark','system']) {
+    control.value=choice;control.change();assert.equal(values.get('orchestra-theme'),choice);
+    assert.equal(doc.documentElement.attributes['data-theme'],choice==='system'?undefined:choice);
+  }
+  assert.doesNotMatch(code,/innerHTML|fetch\(|XMLHttpRequest/);
+  assert.match(html,/<script src="heartbeat.js"><\/script>/);
 });

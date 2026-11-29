@@ -104,18 +104,17 @@ public static partial class Heartbeat
             throw new InvalidOperationException("Preserving modified or unowned dashboard.html; move it aside explicitly before generating the canonical dashboard.");
     }
 
-    private static void WriteDashboard(string file, HeartbeatState state)
+    private static void WriteDashboard(string file, HeartbeatState state, bool overwrite = true)
     {
         var path = DashboardPath(file);
         var temporary = Path.Combine(Path.GetDirectoryName(file)!, $".dashboard.{Guid.NewGuid():N}.tmp");
         try
         {
-            using (var input = typeof(Heartbeat).Assembly.GetManifestResourceStream("AgentHarness.Dashboard.html")
-                ?? throw new InvalidOperationException("Bundled dashboard asset unavailable."))
+            var template = new AssetStore().ReadBytes("skills/prep/templates/dashboard.html");
             using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                input.CopyTo(output);
+                output.Write(template);
             CheckDashboard(file, state);
-            File.Move(temporary, path, overwrite: true);
+            File.Move(temporary, path, overwrite: overwrite);
             state.DashboardHash = HashDashboard(path);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }

@@ -101,15 +101,17 @@ Prep asks for the outcome, allowed scope and decisions, a branch, time budget,
 stop conditions, and explicit commands for the done check, baseline tests, and
 an app smoke check when applicable. It verifies the done check is runnable,
 then requires the baseline tests and app smoke check to pass. It also verifies
-that required permissions and heartbeat hooks work before starting a fresh
-native session where the host supports it. Cursor can launch through the
+required permissions before starting a fresh native session where the host
+supports it. Native liveness hooks are opt-in; without verified hooks, task
+progress still works and native liveness is unavailable. Cursor can launch through the
 measured SDK runner or receive instructions for `/kickoff` in a new IDE Agent
 chat. Orchestra does not supervise the native loop.
 
 Prep keeps the brief, plan, progress ledger, decisions, heartbeat data, and
 local dashboard under `.orchestra/runs/<run-id>/`. These files are ignored by
-Git for that project. `heartbeat init` generates canonical `dashboard.html`
-and `heartbeat.js`; open the HTML over `file://` without a server. It shows
+Git for that project. `heartbeat init` emits the canonical reusable dashboard
+template as `dashboard.html` beside `heartbeat.js`; open the HTML over
+`file://` without a server. It shows
 the accepted outcome, current work, next step, changes, task evidence, required
 human action, and separate implementation, validation, and outcome status.
 Prep initializes a pending report from the accepted brief; kickoff updates it
@@ -196,16 +198,30 @@ usage feed, and kickoff parks a capped run if that feed later stops.
 `orchestrate heartbeat` records explicit reports, task events, hook timestamps,
 and native usage samples in the dashboard's script file. `heartbeat collect-codex` reads a
 Codex JSONL stream, while `heartbeat collect-claude` listens for local Claude
-telemetry. Neither starts or supervises an agent. Hooks are configured for
-the selected project and run during prep, not enabled globally by
+telemetry. Neither starts or supervises an agent. When requested, hooks are
+configured for the selected project and run during prep, not enabled globally by
 `orchestrate install`. [Codex requires review and
 trust](https://learn.chatgpt.com/docs/hooks) of a new hook definition before
-it runs. Prep verifies an actual hook
-probe, then binds future stamps to the launched session ID so another session
-in the same project cannot make this run appear live. Claude background
+it runs. For requested hooks, prep verifies an actual hook probe, then binds
+future stamps to the launched session ID so another session
+in the same project cannot make this run appear live. An unverified hook does
+not block ordinary work; it blocks only a run that explicitly requires verified
+monitoring. Claude background
 sessions [normally move into a new worktree](https://code.claude.com/docs/en/agent-view#how-file-edits-are-isolated)
 on their first edit; prep uses a
 verified dedicated linked worktree for an automatic Claude launch.
+
+After successful tasks and final checks, kickoff retires run-owned temporary
+worktrees and scratch resources, retaining the final deliverable and concise
+validation/run evidence, including `dashboard.html` and its sibling
+`heartbeat.js`. The pair is retained together after success, even when a
+worktree is retired. Prep and kickoff provide a clickable **Open dashboard in
+agent** file link and a separate **Open in browser** action or platform command;
+completion repeats those choices at the retained path. Rendering depends on the
+host's HTML preview support; a blocked preview is reported without preventing
+implementation. Cleanup preserves uncommitted work, active resources and
+resumable runs, and asks before uncertain removal. Pre-existing worktrees are
+outside this cleanup scope.
 
 Refactor audits and independent model correctness reviews run only when you
 request them for a task or a standing project rule opts in. The agent may
@@ -226,7 +242,16 @@ orchestrate install --tools codex,claude --dry-run
 ```
 
 The CLI creates missing files, updates only unchanged CLI-owned files, and
-never silently overwrites a different file. It refuses links/reparse points and
+never silently overwrites a different file. The one exception to skipping is
+your global `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`: if one exists and
+the CLI doesn't own it, the policy is appended between `<!-- orchestra:begin -->`
+and `<!-- orchestra:end -->` markers and the rest of your file is untouched.
+Later installs rewrite only that block, and `uninstall` removes only that block.
+These operations preserve UTF-8 BOMs and user whitespace, and stage replacement
+bytes in the same directory before atomically replacing the file. Non-UTF-8
+instruction files are a conflict; convert them to UTF-8 before re-running.
+The dry run reports these as `APPEND` or `UPDATE`. Unmatched markers are a
+conflict. It refuses links/reparse points and
 records SHA-256 ownership data in its per-user state directory. To explicitly
 replace a conflicting file while retaining a timestamped sibling backup:
 
@@ -336,9 +361,22 @@ orchestrate uninstall --tools codex,claude --dry-run
 orchestrate uninstall --tools codex,claude
 ```
 
-Only unchanged, CLI-owned global files are removed. Retired skill files are
+Only unchanged, CLI-owned global files are removed, and the Orchestra block
+is stripped from a `CLAUDE.md` or `AGENTS.md` it was appended to. Retired skill files are
 removed only when their ownership hash still matches. Modified, unknown, or
 unsafe files and all project-local harness files are preserved.
+
+## Measure workflow efficiency
+
+See [the efficiency guide](docs/efficiency.md) for dependency-aware local validation,
+model assignment diagnostics and report-only candidate evaluation, and observed
+productivity trials. The portable Node tools require Node.js 22 or newer; normal
+CLI installation and heartbeat dashboards remain self-contained.
+
+`orchestrate models inspect --tool codex` (or `claude`) compares bundled assignments
+with installed role definitions. `orchestrate models candidate --config PATH`
+validates a proposed models.conf without adopting it. Requested and runtime-reported
+models remain separate; configuration and token totals do not prove execution.
 
 ## Developing and releasing
 

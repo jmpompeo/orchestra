@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.10.0](https://github.com/jmpompeo/orchestra/compare/v2.9.0...v2.10.0) (2026-11-10)
+
+
+### Features
+
+* prioritize correctness in subagent delegation ([#45](https://github.com/jmpompeo/orchestra/issues/45)) ([661e497](https://github.com/jmpompeo/orchestra/commit/661e4977d5f041e024aa641e75c72e7bd17c75a8))
+
+## [2.9.0](https://github.com/jmpompeo/orchestra/compare/v2.8.0...v2.9.0) (2026-11-09)
+
+
+### Features
+
+* clean up successful runs and make liveness hooks optional ([#43](https://github.com/jmpompeo/orchestra/issues/43)) ([7e21d76](https://github.com/jmpompeo/orchestra/commit/7e21d768b7c21891ecd54668c4d1e008011dbff1))
+
+## [2.8.0](https://github.com/jmpompeo/orchestra/compare/v2.7.0...v2.8.0) (2026-11-09)
+
+
+### Features
+
+* streamline validation, model diagnostics, and run dashboards ([#40](https://github.com/jmpompeo/orchestra/issues/40)) ([eeb4930](https://github.com/jmpompeo/orchestra/commit/eeb49309d852f5f4a04e371081c80e90de8165a5))
+
+## [2.7.0](https://github.com/jmpompeo/orchestra/compare/v2.6.0...v2.7.0) (2026-10-09)
+
+
+### Features
+
+* append managed block to existing global instruction files ([#37](https://github.com/jmpompeo/orchestra/issues/37)) ([c583cbf](https://github.com/jmpompeo/orchestra/commit/c583cbf44d0b3986558e59ff58a2f145aacda947))
+
 ## [2.6.0](https://github.com/jmpompeo/orchestra/compare/v2.5.0...v2.6.0) (2026-09-29)
 
 
