@@ -11,6 +11,11 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Skill\SKILL.md" LogicalName="SKILL.md" />
+    <!-- the workflow files install writes. same set as the previous implementation -->
+    <EmbeddedResource Include="../../global/**/*" LogicalName="Orchestrate.Assets/global/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../skills/**/*" LogicalName="Orchestrate.Assets/skills/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../project-template/**/*" LogicalName="Orchestrate.Assets/project-template/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../models.conf" LogicalName="Orchestrate.Assets/models.conf" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="XenoAtom.CommandLine" />

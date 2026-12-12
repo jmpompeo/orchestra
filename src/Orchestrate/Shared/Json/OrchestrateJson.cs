@@ -1,26 +1,10 @@
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using System.Text.Json.Serialization;
-using Orchestrate.Features.Stats;
+using Orchestrate.Shared.Ownership;
 
 namespace Orchestrate.Shared.Json;
 
-// every json shape the cli prints goes through this source-generated context
-[JsonSerializable(typeof(StatsResult))]
-[JsonSerializable(typeof(ErrorLine))]
-[JsonSerializable(typeof(StepLine))]
-[JsonSerializable(typeof(DoneLine))]
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-public partial class OrchestrateJson : JsonSerializerContext
-{
-    // the default encoder writes ' as ', which makes error lines hard to read. this is a terminal, not html
-    public static OrchestrateJson Readable { get; } = new(new JsonSerializerOptions
-    {
-        // same rules as the attribute above, a context built from options ignores it
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    });
-}
+// every json shape the cli reads or writes goes through this source-generated context.
+// kept from previous implementation: default property names and the default encoder, indented, so state.json stays byte-identical
+[JsonSerializable(typeof(StateDocument))]
+[JsonSourceGenerationOptions(WriteIndented = true)]
+public partial class OrchestrateJson : JsonSerializerContext;

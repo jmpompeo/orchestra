@@ -1,8 +1,7 @@
-using System.Text;
 using Orchestrate.Cli;
 
-// redirected output on windows otherwise falls back to the oem code page
-Console.OutputEncoding = new UTF8Encoding(false);
+// kept from previous implementation: the console encoding is left alone. on windows redirected output uses the
+// oem code page, as the previous release did, so output bytes (non-ascii paths included) did not change
 
 // first ctrl+c cancels and lets the current step finish; the second one kills the process
 using var cancel = new CancellationTokenSource();
