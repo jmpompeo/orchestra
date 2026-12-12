@@ -1,94 +1,141 @@
 # CLI spec
 
-Reference for every command, flag and output mode. Behavior described here is the contract the tests check. When behavior and spec disagree, fix one of them in the same change.
+Reference for every `orchestrate` command except `heartbeat`, which has its own section when its port lands. Behavior described here is the contract the tests check. When behavior and spec disagree, fix one of them in the same change.
+
+Everything except `--help`, `help` and `--version` is byte-for-byte what the previous release printed and wrote: same stdout, same stderr, same exit code, same files. The sections below mark the parts that look odd but are kept on purpose.
 
 ## Commands
 
 | command | does |
 |---|---|
-| `orchestrate stats <dir>` | Count the files under a directory, add up their size and list the largest. |
-| `orchestrate doctor` | Check that `dotnet` and `git` are installed, with a fix for each failure. Add `--json` for one line per check. |
-| `orchestrate skill` | Print the agent skill (`skills/orchestrate/SKILL.md`, embedded in the exe) to stdout. |
+| `orchestrate install [--tools T] [--dry-run] [--backup]` | Write the Orchestra skills, subagent definitions and shared policy into the home directory for Codex and Claude Code, and record what was written. |
+| `orchestrate uninstall --tools T [--dry-run]` | Remove the files install wrote and the user has not changed. |
+| `orchestrate status` | Print the state file path and how many files are tracked per tool. |
+| `orchestrate doctor` | Print the home and state paths and the bundled skills. |
+| `orchestrate init-project [--tools T] [--apply]` | Preview, or with `--apply` create, the agent files in the current directory. |
+| `orchestrate cursor-rules --print` | Print the rules to paste into Cursor's user rules. |
+| `orchestrate update [--dry-run]` | Replace this executable with the latest GitHub release. |
+| `orchestrate models inspect --tool T [--evidence FILE]` | Compare bundled model assignments with installed agents and supplied evidence. Read-only. |
+| `orchestrate models candidate --config FILE [--tool T] [--results FILE]` | Check a proposed `models.conf`. Read-only. |
+| `orchestrate heartbeat <verb> ...` | Track a long-running agent run. |
+| `orchestrate skill` | Print the agent skill (`src/Orchestrate/Skill/SKILL.md`, embedded in the exe) to stdout. |
 | `orchestrate help [command]` | The same text as `orchestrate <command> --help`. |
+
+`T` is a comma-separated list of `codex`, `claude`, `cursor`, or `all`. Command names are case-insensitive (`INSTALL` works) except `help`.
 
 ## Flags
 
 | flag | commands | meaning |
 |---|---|---|
-| `--limit <n>` | `stats` | List the largest `n` files. Default 20, `0` for all. Anything else is a usage error. |
-| `--json` | `stats`, `doctor` | JSON on stdout, one object per line. Errors go to stderr as JSON. |
-| `--agent` | all | Force agent mode, even without an agent env var. |
-| `--plain` | all | Plain output even on a terminal. |
-| `--verbose` | all | Show child process output on stderr and turn live widgets off. |
-| `--help` | all | One screen: usage, flags, examples and the exit codes. Every command has its own examples. |
-| `--version` | root | Print the version and the runtime identifier: `0.1.0 (win-x64)`. The first word is the version. |
+| `--tools T` or `--tools=T` | install, uninstall, init-project | Which tools. install and init-project ask on a terminal when it is missing. Without a terminal that is exit 2. uninstall requires it. |
+| `--dry-run` | install, uninstall, update | Print what would happen and change nothing. |
+| `--backup` | install | Replace a file the user changed, after moving it to `<file>.backup.<yyyyMMddHHmmss>` (a numeric suffix if that name exists). |
+| `--apply` | init-project | Create the files. Without it the command only previews. |
+| `--print` | cursor-rules | Required. |
+| `--tool T` | models inspect, models candidate | `codex` or `claude`. Required for inspect. |
+| `--evidence FILE` | models inspect | JSON of observations, see below. |
+| `--config FILE` | models candidate | Required. The proposed `models.conf`. |
+| `--results FILE` | models candidate | An evaluate-efficiency v1 report to print next to the check. |
+| `--help`, `-h` | all | One screen: usage, flags, notes, examples and the exit codes. |
+| `--version` | root | Print the version and the runtime identifier: `2.11.0 (win-x64)`. The first word is the version. |
 
-## Output modes
+### How arguments are read
 
-| mode | when | shape |
-|---|---|---|
-| json | `--json` | One JSON object per line, snake_case keys, sorted, relative paths. |
-| plain | `--plain`, `CI` set, or stdout redirected | No escape bytes, stable line prefixes, no live widgets. |
-| agent | `--agent`, or an agent env var: `CLAUDECODE`, `CODEX_SANDBOX`, `CODEX_SANDBOX_NETWORK_DISABLED` | Plain output, never prompts, plus one summary line on stderr. |
-| pretty | everything else (a terminal) | Aligned columns, humanized sizes, counts and times, a spinner per step, clickable paths (OSC 8). `NO_COLOR` drops color. |
+This is hand-written, not the generic parser, so the errors stay identical to the previous release.
 
-The first match wins, in this order: `--json`, `--plain`, agent flag or env var, `CI` or redirected stdout, pretty. Only pretty mode may start live widgets.
+- The command name is lowercased, then the flags after it are read **before** the name is checked. `orchestrate nope --tools` is `--tools requires a value.`, not an unknown command.
+- Every config command (install, uninstall, status, doctor, init-project, cursor-rules, update, skill) accepts all of `--tools`, `--tools=`, `--dry-run`, `--backup`, `--apply` and `--print`, whether or not it uses them. Anything else, including a stray word, is `Unknown option '<arg>'.`.
+- `--tools` takes the next argument whatever it looks like (`--tools --dry-run` means the tool list is `--dry-run`). A repeated `--tools` keeps the last one. `--tools=` and `--tools ""` are an empty list: `At least one tool is required.`.
+- `models` options only come as `--name value` (no `=`), a value may not start with `--`, a repeat is `Duplicate option '--tool'.`, and an option the subcommand does not take is `Unknown models option '<arg>'.`.
+- `--help` or `-h` where an option is expected shows help instead of reading further.
 
-Results go to stdout. Progress, warnings, errors and the agent footer go to stderr.
+## Output
 
-### Pretty output
+Results go to stdout, one line per file or fact, with these prefixes. Messages are written exactly as shown. There is no color, no spinner and no `--json`.
 
-Color carries meaning and nothing else: green for a pass, red for a failure, yellow for a warning, dim for secondary data (sizes, times, labels). Sizes right-align in one column, counts get thousands separators, and every run ends with one summary line: `✓ 312 files, 56.7 MB in 12ms` for `stats`, `✓ all checks passed in 268ms` for `doctor`. Paths are cut from the left (`…/deeper/file.bin`) to fit the terminal width, so nothing wraps at 40 columns. The unit tests render both commands into a fixed-width in-memory terminal (`FakeTerminal`) and compare the text.
+| line | meaning |
+|---|---|
+| `CREATE <path>` | A new file was (or with `--dry-run`, would be) written. |
+| `UPDATE <path>` | A file the CLI owns and the user left alone was refreshed. |
+| `UNCHANGED <path>` | The file already has the wanted content. |
+| `CONFLICT <path>: <why>` | The file was left alone. Reasons: changed since install, a link or directory in the way, a linked parent folder, not valid UTF-8, unmatched block markers, or (init-project) it already exists. |
+| `APPEND <path> (Orchestra block; your content is kept)` | A managed block was added to the end of the user's `CLAUDE.md` or `AGENTS.md`. |
+| `UPDATE <path> (Orchestra block only)` | The block was refreshed, the rest of the file untouched. |
+| `BACKUP <path> -> <backup>` then `REPLACE <path>` | `--backup` moved the user's file aside and wrote the new one. The two lines are one write, separated by a bare `\n`. |
+| `REMOVE <path>` | uninstall deleted a file (or would). |
+| `REMOVE Orchestra block from <path>` | uninstall cut the block out of a user file. |
+| `PRESERVE <path>: <why>` | uninstall or install kept a file the user changed. |
 
-### Plain and agent output
+Closing lines: `Install complete: N file change(s)[ planned]. ` (the trailing space is part of the contract), `Uninstall complete: N unchanged CLI-owned file(s) [would be ]removed. Project files were not touched.`, `Project initialization complete: N file(s) created.`.
 
-`stats` prints `dir <path>`, `files <n>`, `bytes <n>`, then one `file <bytes> <relative path>` line per listed file, largest first. Steps print one line each: `ok name (1.2s)  detail`, `- name (skipped: why)` or `FAILED name (0.4s)`, and a final `done:` or `failed:` line. With `--verbose` a `> name` line comes first so child output streamed to stderr has a header.
+### Managed block
 
-Agent mode adds one footer line on stderr, always last: `stats: 1234 files, 56.7 MB, 12ms`. When a list was cut short, stderr also says how to get the rest: `showing 20 of 312 files, pass --limit 0 for all`.
+An existing `CLAUDE.md` or `AGENTS.md` that the CLI does not own is merged, never replaced. The block sits between a line that is exactly `<!-- orchestra:begin -->` and a line that is exactly `<!-- orchestra:end -->`. A marker mentioned inline in prose is not a marker. One begin and one end, in that order, is a block. Anything else is `CONFLICT ... unmatched Orchestra block markers`. The first line inside the block records how many newlines separated it from the text before, so uninstall restores the original bytes exactly, including a UTF-8 byte order mark and CRLF line endings. Files are written by staging a sibling and renaming it over the original. A file that is not valid UTF-8 is never rewritten.
 
-### JSON shapes
+### Ownership and the state file
 
-`stats --json` prints one object. Paths are relative to `dir`, which is the argument as given. `largest` is sorted by `bytes` descending, then `path`. `truncated` is true when more files exist than `--limit` listed.
-
-```json
-{"dir":"src","files":312,"bytes":58123,"largest":[{"path":"a/big.cs","bytes":9120}],"truncated":true}
-```
-
-`doctor --json` prints one `step` object per check, then one `done` object. `ms` is the elapsed time. A failed step carries `error` and `hint` and the run exits 1. `detail` and `hint` are omitted when empty.
-
-```json
-{"event":"step","name":"dotnet","status":"ok","ms":193,"detail":"10.0.401"}
-{"event":"step","name":"git","status":"failed","ms":2,"error":"git is not usable: could not start 'git': not found on PATH","hint":"fix: install git from https://git-scm.com"}
-{"event":"done","ok":false,"summary":"1 problem found","ms":196}
-```
-
-Keys keep the order shown and apostrophes are written as is, not escaped as `'`. There is no `schema_version` field: a shape only ever gains keys, never loses or renames one, and a breaking change bumps the major version of the tool and is recorded in `docs/decisions.md`. Read what you need and ignore the rest.
-
-In json mode an expected failure prints this to stderr instead of text. `hint` is omitted when there is none.
+Install records each file it writes in `state.json` as its absolute path and the SHA-256 of what it wrote. Uninstall and install trust only those records: a file is "owned" while its current hash still equals the recorded one. A file whose content merely matches (for example from an older installer) is not owned. The file is JSON written with indentation and property names `Version` and `Files`:
 
 ```json
-{"error":"directory 'nope' does not exist","hint":"try: orchestrate stats .","exit_code":2}
+{
+  "Version": 1,
+  "Files": {
+    "C:\\Users\\me\\.codex\\AGENTS.md": "3f5a..."
+  }
+}
 ```
 
-Errors from the argument parser itself (a missing positional, an unknown flag) are text on stderr, still exit 2.
+Paths compare case-insensitively on Windows. Two records for the same path with different hashes are an error: `State file has conflicting ownership records for <path>: <state file>. Review the records before re-running; configuration was not changed.` Invalid JSON is `State file is invalid JSON: <state file>. Move it aside after reviewing it; configuration was not changed.`
 
-### Errors
+## Where things live
 
-Text mode prints `orchestrate: message` to stderr, naming the value that was wrong, then one indented line with the hint. The hint carries its own label: `try: orchestrate stats .` is a literal next command, `fix: install git from https://git-scm.com` says how to repair a missing tool. A failed `doctor` check prints its message and fix the same way.
+| variable | meaning |
+|---|---|
+| `AGENT_HARNESS_HOME` | The home directory install writes under. Default is the user profile. An empty value still counts as set. |
+| `AGENT_HARNESS_STATE_HOME` | The folder holding `state.json`. |
+| `XDG_STATE_HOME` | Linux and macOS only: `$XDG_STATE_HOME/agent-harness/state.json` when `AGENT_HARNESS_STATE_HOME` is unset. Without it, `~/.local/state/agent-harness/state.json`. |
 
-### Prompts
+On Windows without `AGENT_HARNESS_STATE_HOME` the state file is `%LOCALAPPDATA%\agent-harness\state.json`.
 
-The example commands do not need confirmation, so no end-to-end test covers this path, and `RunContextTests` covers it as a unit.
+Codex files go to `~/.codex` (instructions, agents) and `~/.agents/skills`. Claude Code files go to `~/.claude` (instructions, agents, skills). Cursor has no global location: `init-project --tools cursor` writes `.cursor/` in the project and `cursor-rules --print` prints the user rules.
+
+## update
+
+`orchestrate update` downloads `orchestrate-<rid>.zip` and `SHA256SUMS` from `https://github.com/jmpompeo/orchestra/releases/latest/download/` without credentials, requires the zip's SHA-256 to match its `SHA256SUMS` line, unpacks it in a temp folder, and replaces the running executable. Any failure leaves the executable alone and is exit 2 (`Could not download <asset> from <url> ...`, `SHA256SUMS does not contain <zip>.`, `Downloaded release checksum did not match SHA256SUMS; executable was not replaced.`, `Duplicate SHA-256 manifest entry: <name>`). On Windows the replacement is a detached `move` that runs after this process exits. The runtime id is `win-x64`, `linux-x64`, `osx-arm64` or `osx-x64`; any other machine is exit 2.
+
+`--dry-run` prints one line and downloads nothing: `DRY-RUN: would anonymously download the latest stable public release for <rid>, verify SHA256SUMS, and replace this executable.` After a successful update it prints `Updated the CLI binary. Run 'orchestrate install --tools ... --dry-run' to preview configuration changes; update never changes configuration automatically.`
+
+## models
+
+`models inspect --tool T` prints, for each role (orchestrator, reviewer, worker, explorer, verifier), the configured and rendered model and effort, the installed agent file under `~/.<tool>/agents` with whether it drifted from the rendered template, and any evidence for the three stages `selected`, `requested`, `runtime-reported`. The orchestrator has no agent file. Missing evidence is `unavailable`. Nothing is created.
+
+Evidence is a JSON object with an `observations` array. Each observation has non-empty strings `tool` (`codex` or `claude`), `sessionId`, `role`, `source`, `stage`, `model` without control characters, and an optional `effort` (missing or `null` is `unavailable`). A file without `observations`, such as token totals, is rejected.
+
+`models candidate --config FILE` parses the proposed assignments (every `<TOOL>_<ROLE>_MODEL` once, ids matching `[A-Za-z0-9][A-Za-z0-9._:/-]*`), renders every agent template with them, and prints `unchanged` or `CHANGED` per role. The check is static and says so. `--results` takes an evaluate-efficiency report (`version` 1, `evidence` of `recorded-trials` or `synthetic-fixture-only`, `pooled`, `combined`, `batches`, `heldOut`, `unmatched`) and prints each comparison as reported and unverified.
+
+## Errors
+
+Every expected failure is one line on stderr, `Error: <message>`, exit 2. That covers bad arguments, rejected input, an unwritable path and a failed download. The message names the bad value and, where useful, what to run (`Unknown command 'x'. Run orchestrate --help.`). A stack trace means a bug.
 
 ## Exit codes
 
 | code | meaning |
 |---|---|
-| 0 | Success. |
-| 1 | A command ran and failed, for example a `doctor` check. |
-| 2 | Usage error: bad arguments, unknown command, a directory that does not exist, a missing `--yes`. |
-| 3 | Cancelled with ctrl+c. |
-| 4 | Declined a confirmation. |
+| 0 | Success. A `CONFLICT` that was left alone is still success. |
+| 2 | Bad usage, rejected input or any other failure the command reported. |
+
+## Prompts
+
+`install` and `init-project` without `--tools` ask `Install for [c]odex, [l]aude, curs[o]r, or [a]ll (comma-separated): ` (the `[l]aude` spelling is kept) and read one line. Accepted answers are the letters `c l o a`, the full names, or a comma-separated mix. Nothing else ever prompts. With redirected stdin the question is replaced by the error `Automated use requires --tools codex,claude,cursor (or all).`
+
+## Encoding
+
+The console encoding is left as the platform default, so on Windows redirected output uses the OEM code page exactly as before. The CLI's own text is ASCII.
+
+## Help
+
+`orchestrate --help` (also `-h`, `help`, and no arguments) is one screen: what Orchestra is, usage, every command with one line, four examples, the exit codes and a pointer to `orchestrate help <command>`. `orchestrate <command> --help`, `-h` and `orchestrate help <command>` print the same text for a command: usage, what it does, each flag with its meaning, notes that matter (what is never overwritten, what is a preview), two or three real examples and the exit codes. No help line is wider than 100 columns. `orchestrate models --help` lists the two subcommands, each with its own help. An unknown command after `help` is the usual `Error: Unknown command ...` exit 2.
 
 ## Agent skill
 
+`src/Orchestrate/Skill/SKILL.md` teaches an agent when to use the tool, every command and flag including a summary of the heartbeat verbs, the output prefixes and the exit codes. `orchestrate skill` prints it, so `orchestrate skill > ~/.claude/skills/orchestrate/SKILL.md` installs it. An end-to-end test fails when a command listed in `--help` is missing from it.
