@@ -140,10 +140,14 @@ static class Targets
     const string CLI = "src/Orchestrate";
     const string UNIT_TESTS = "tests/Orchestrate.Tests";
     const string E2E_TESTS = "tests/Orchestrate.E2E";
+    const string PARITY_TESTS = "tests/Orchestrate.Parity";
+    // the pre-rebuild implementation, kept as the parity oracle until the follow-up that deletes it
+    const string LEGACY = "src/AgentHarness/AgentHarness.csproj";
+    const string LEGACY_DIR = "artifacts/legacy";
     const string PUBLISH_DIR = "artifacts/publish";
     const string CONFIGURATION = "Release";
 
-    public static readonly string[] NAMES = ["restore", "build", "test", "e2e", "publish", "ci"];
+    public static readonly string[] NAMES = ["restore", "build", "test", "e2e", "publish", "parity", "ci"];
 
     public static Step[]? For(Options options) => options.Target switch
     {
@@ -152,6 +156,7 @@ static class Targets
         "test" => [UnitTests(noBuild: false)],
         "e2e" => [E2eTests(noBuild: false, exe: null)],
         "publish" => [Publish(options.Rid)],
+        "parity" => [Publish(options.Rid), LegacyBuild(), .. Parity(noBuild: false, options.Rid)],
         "ci" => Ci(options.Rid),
         _ => null,
     };
@@ -163,7 +168,23 @@ static class Targets
         Publish(rid),
         UnitTests(noBuild: true),
         E2eTests(noBuild: true, exe: PublishedExe(rid)),
+        LegacyBuild(),
+        .. Parity(noBuild: true, rid),
     ];
+
+    static Step LegacyBuild() => new("legacy", ["build", LEGACY, "-c", CONFIGURATION, "-o", LEGACY_DIR]);
+
+    // the corpus first proves its goldens still match the old exe, then judges the native one
+    static Step[] Parity(bool noBuild, string? rid)
+    {
+        var args = WithFlag(["test", "--project", PARITY_TESTS, "-c", CONFIGURATION], "--no-build", noBuild);
+        var legacyExe = Path.GetFullPath(Path.Combine(LEGACY_DIR, OperatingSystem.IsWindows() ? "orchestrate.exe" : "orchestrate"), Repo.Root);
+        return
+        [
+            new("parity-legacy", args, Env("ORCHESTRA_PARITY_EXE", legacyExe)),
+            new("parity-native", [.. args, "--no-build"], Env("ORCHESTRA_PARITY_EXE", PublishedExe(rid))),
+        ];
+    }
 
     static Step Restore(bool locked)
     {

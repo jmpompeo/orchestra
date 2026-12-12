@@ -59,8 +59,8 @@ jobs:
         include:
           - os: macos-15
             rid: osx-arm64
-          # Self-contained .NET publishing bundles the selected runtime host,
-          # so Apple Silicon can produce the Intel macOS distribution too.
+          # NativeAOT cross-compiles between arm64 and x64 on macOS, so Apple
+          # Silicon can produce the Intel macOS distribution too.
           - os: macos-15
             rid: osx-x64
           - os: ubuntu-latest
@@ -81,7 +81,15 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet publish src/AgentHarness/AgentHarness.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false --output artifacts/${{ matrix.rid }}
+      # NativeAOT: one native binary per rid, no runtime bundled. tags before the rebuild
+      # (recovery runs) still publish the legacy project the way they shipped
+      - shell: bash
+        run: |
+          if [[ -f src/Orchestrate/Orchestrate.csproj ]]; then
+            dotnet publish src/Orchestrate/Orchestrate.csproj --configuration Release --runtime ${{ matrix.rid }} -p:Version="${RELEASE_TAG#v}" -p:DebugType=None -p:DebugSymbols=false -p:StripSymbols=true --output artifacts/${{ matrix.rid }}
+          else
+            dotnet publish src/AgentHarness/AgentHarness.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false --output artifacts/${{ matrix.rid }}
+          fi
       - if: runner.os != 'Windows'
         shell: bash
         run: |
