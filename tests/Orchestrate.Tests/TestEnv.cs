@@ -16,6 +16,9 @@ static class TestEnv
             StdinRedirected: false,
             name => map.GetValueOrDefault(name),
             TimeProvider.System,
-            "0.0.0");
+            "0.0.0",
+            TextWriter.Null,
+            TextWriter.Null,
+            TextReader.Null);
     }
 }
