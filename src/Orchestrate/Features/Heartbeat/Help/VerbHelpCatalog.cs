@@ -74,6 +74,7 @@ static class VerbHelpCatalog
             "The path of dashboard.html.",
             [
                 "orchestrate heartbeat dashboard --dir /work/runs/api-cleanup",
+                "mv /work/runs/api-cleanup/dashboard.html /work/runs/api-cleanup/dashboard.mine.html && orchestrate heartbeat dashboard --dir /work/runs/api-cleanup",
             ]),
         new("usage",
             "Record an absolute token total from a native source.",
