@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-missing-tool
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=147 sha256=c565a2416366ad45c9ab12517c717785b113dc45849f696d1d8359ac4144dc4c
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit tool identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=147 sha256=c565a2416366ad45c9ab12517c717785b113dc45849f696d1d8359ac4144dc4c
+    content (eol=none final-newline=no):
+    | {"observations":[{"sessionId":"session-a","role":"worker","source":"user-log","stage":"runtime-reported","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,44 @@
+scenario: init-project/junction-parent
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project-elsewhere  D (empty directory)
+  + project/docs  L -> <PROJECT>-elsewhere
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools claude --apply
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CONFLICT <PROJECT>\docs\agent-context.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <PROJECT>\docs\harness-evolution.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <PROJECT>\docs\approved-fixtures\README.md: a parent directory is a symbolic link or reparse point
+| CREATE <PROJECT>\CLAUDE.md
+| Project initialization complete: 1 file(s) created.
+stderr: (empty)
+tree changes:
+  + project/CLAUDE.md  F size=492 sha256=44ae6c4a06894feef99f9d8288de65ee8d189aa1e8b137bd353208818bd72143
+
+== final tree
+home  D (empty directory)
+project-elsewhere  D (empty directory)
+project/CLAUDE.md  F size=492 sha256=44ae6c4a06894feef99f9d8288de65ee8d189aa1e8b137bd353208818bd72143
+    content (eol=LF final-newline=yes):
+    | # Repository instructions
+    | 
+    | @docs/agent-context.md
+    | 
+    | Read `docs/harness-evolution.md` when it exists and the work exposes a
+    | recurring agent or delivery failure.
+    | 
+    | Apply the user's global engineering workflow. These repository facts and any
+    | path-scoped rules take precedence over global preferences.
+    | 
+    | When completed work reveals durable repository knowledge that cannot be
+    | inferred cheaply from code, propose a small update to `docs/agent-context.md`.
+    | Do not accumulate one-off corrections here.
+project/docs  L -> <PROJECT>-elsewhere
+tmp  D (empty directory)
+xdg  D (empty directory)

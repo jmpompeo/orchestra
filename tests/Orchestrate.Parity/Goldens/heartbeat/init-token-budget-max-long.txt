@@ -1,0 +1,40 @@
+scenario: heartbeat/init-token-budget-max-long
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300 --token-budget 9223372036854775807
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=a7f2aa719b42a19ab6a5afaf4e28729cd81f8e4bd41a42a64940015307fcdb33
+  - project
+
+== step 2: run
+args: heartbeat status --dir {project}/run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"run-1","totalTasks":3,"done":0,"remaining":3,"blockedTasks":[],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":null,"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":300,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":null,"reportStale":false,"tokensUsed":null,"tokenBudget":9223372036854775807,"usageSource":null,"usageUpdatedAt":null,"failureCounts":{},"stopRecommended":false,"count":0}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=a7f2aa719b42a19ab6a5afaf4e28729cd81f8e4bd41a42a64940015307fcdb33
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":300,"tokenBudget":9223372036854775807,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

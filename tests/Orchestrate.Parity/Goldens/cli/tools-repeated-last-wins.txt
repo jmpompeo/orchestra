@@ -1,0 +1,40 @@
+scenario: cli/tools-repeated-last-wins
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools codex --tools claude --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.claude\CLAUDE.md
+| CREATE <HOME>\.claude\agents\workflow-explorer.md
+| CREATE <HOME>\.claude\agents\workflow-reviewer.md
+| CREATE <HOME>\.claude\agents\workflow-verifier.md
+| CREATE <HOME>\.claude\agents\workflow-worker.md
+| CREATE <HOME>\.claude\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.claude\skills\grill-me\LICENSE
+| CREATE <HOME>\.claude\skills\grill-me\SKILL.md
+| CREATE <HOME>\.claude\skills\kickoff\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.claude\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.claude\skills\refactor-code\SKILL.md
+| Install complete: 17 file change(s) planned. 
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

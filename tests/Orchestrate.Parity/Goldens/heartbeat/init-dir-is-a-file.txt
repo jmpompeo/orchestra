@@ -1,0 +1,25 @@
+scenario: heartbeat/init-dir-is-a-file
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/run  F size=4 sha256=3b9c358f36f0a31b6ad3e14f309c7cf198ac9246e8316f9ce543d5b19ac02b80
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: A file blocks heartbeat directory <PROJECT>\run.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run  F size=4 sha256=3b9c358f36f0a31b6ad3e14f309c7cf198ac9246e8316f9ce543d5b19ac02b80
+    content (eol=none final-newline=no):
+    | file
+tmp  D (empty directory)
+xdg  D (empty directory)

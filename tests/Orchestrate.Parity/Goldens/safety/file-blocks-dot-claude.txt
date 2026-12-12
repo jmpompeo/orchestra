@@ -1,0 +1,26 @@
+scenario: safety/file-blocks-dot-claude
+deltas: (none)
+
+== seed
+  + home/.claude  F size=11 sha256=d1f8229fc1bc431d9627444b1a7b96b77d10ad9cd8c58ece839ff27ce1dab108
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude
+exit: 2
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.claude\CLAUDE.md
+stderr (eol=CRLF final-newline=yes):
+| Error: Cannot create '<HOME>\.claude' because a file or directory with the same name already exists.
+tree changes:
+  (none)
+
+== final tree
+home/.claude  F size=11 sha256=d1f8229fc1bc431d9627444b1a7b96b77d10ad9cd8c58ece839ff27ce1dab108
+    content (eol=none final-newline=no):
+    | i am a file
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

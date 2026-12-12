@@ -1,0 +1,78 @@
+scenario: init-project/apply-claude-cursor
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools claude,cursor --apply
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <PROJECT>\docs\agent-context.md
+| CREATE <PROJECT>\docs\harness-evolution.md
+| CREATE <PROJECT>\docs\approved-fixtures\README.md
+| CREATE <PROJECT>\CLAUDE.md
+| CREATE <PROJECT>\.cursor\rules\agentic-feature-workflow.mdc
+| CREATE <PROJECT>\.cursor\commands\agentic-debugging.md
+| CREATE <PROJECT>\.cursor\commands\agentic-feature-delivery.md
+| CREATE <PROJECT>\.cursor\commands\bootstrap-agent-harness.md
+| CREATE <PROJECT>\.cursor\commands\grill-me.md
+| CREATE <PROJECT>\.cursor\commands\kickoff.md
+| CREATE <PROJECT>\.cursor\commands\prep.md
+| CREATE <PROJECT>\.cursor\commands\refactor-code.md
+| CREATE <PROJECT>\.cursor\orchestra\cursor-sdk-run.mjs
+| CREATE <PROJECT>\.cursor\orchestra\validate.mjs
+| Project initialization complete: 14 file(s) created.
+stderr: (empty)
+tree changes:
+  + project/.cursor/commands/agentic-debugging.md  F size=5593 sha256=28b20bdaa0ede6b2d81d517b5a7ffc2660e51ca78050f5e04add7d4a76161e00
+  + project/.cursor/commands/agentic-feature-delivery.md  F size=6673 sha256=458ba63157c140d79f7e38a9ce2635818dd8bc2f695569529a65681c38dd8ca2
+  + project/.cursor/commands/bootstrap-agent-harness.md  F size=2357 sha256=3bc1b81bcb753c6ceb2dfb342fc54e2c5415c575edecc996268874b74505b236
+  + project/.cursor/commands/grill-me.md  F size=2671 sha256=56acf79223f01c5e18d1a503c78c245ae4babf3cdd25417d2bad1da4480d8cb2
+  + project/.cursor/commands/kickoff.md  F size=13952 sha256=b70a1ff542ceae047ebf8794cbe15b3966812fb697ac625a3a0dea58803ec423
+  + project/.cursor/commands/prep.md  F size=27447 sha256=b50717924e8fc06153bafa2fe02c42ac7cfaec78def7bfe993f82592a7bd3a17
+  + project/.cursor/commands/refactor-code.md  F size=5419 sha256=2afcf3228e1ed0082e31379db0eaca1fdd2cbd36441348f9f9ff66fc1e645a9d
+  + project/.cursor/orchestra/cursor-sdk-run.mjs  F size=12298 sha256=ab5271b22d7142fa45f292db24e0c0ebab6be2e048fa9e3d16c1057ea7c64121
+  + project/.cursor/orchestra/validate.mjs  F size=8959 sha256=ee5050d0dd048d4d23d5b8e11debd005f795cf6b33c809cebf7f012b833d556e
+  + project/.cursor/rules/agentic-feature-workflow.mdc  F size=9408 sha256=4ee1c941352ee9a60fc2bc1657011a14c3781e86cbd4fb6b8b0779befcddc633
+  + project/CLAUDE.md  F size=492 sha256=44ae6c4a06894feef99f9d8288de65ee8d189aa1e8b137bd353208818bd72143
+  + project/docs/agent-context.md  F size=2554 sha256=a9b87d4dc36a4a578fda45e668a73f55d747a8425befb5f5005f490bcc425ec8
+  + project/docs/approved-fixtures/README.md  F size=591 sha256=09a3c263fcf29f2e0e9502a27cab77bbff2e9948aef55957e217b2929ba9f67d
+  + project/docs/harness-evolution.md  F size=960 sha256=089a5c137f8d7186958a527467c20e893a493f8da30ce08a63e138c5ac88f1eb
+  - project
+
+== final tree
+home  D (empty directory)
+project/.cursor/commands/agentic-debugging.md  F size=5593 sha256=28b20bdaa0ede6b2d81d517b5a7ffc2660e51ca78050f5e04add7d4a76161e00
+project/.cursor/commands/agentic-feature-delivery.md  F size=6673 sha256=458ba63157c140d79f7e38a9ce2635818dd8bc2f695569529a65681c38dd8ca2
+project/.cursor/commands/bootstrap-agent-harness.md  F size=2357 sha256=3bc1b81bcb753c6ceb2dfb342fc54e2c5415c575edecc996268874b74505b236
+project/.cursor/commands/grill-me.md  F size=2671 sha256=56acf79223f01c5e18d1a503c78c245ae4babf3cdd25417d2bad1da4480d8cb2
+project/.cursor/commands/kickoff.md  F size=13952 sha256=b70a1ff542ceae047ebf8794cbe15b3966812fb697ac625a3a0dea58803ec423
+project/.cursor/commands/prep.md  F size=27447 sha256=b50717924e8fc06153bafa2fe02c42ac7cfaec78def7bfe993f82592a7bd3a17
+project/.cursor/commands/refactor-code.md  F size=5419 sha256=2afcf3228e1ed0082e31379db0eaca1fdd2cbd36441348f9f9ff66fc1e645a9d
+project/.cursor/orchestra/cursor-sdk-run.mjs  F size=12298 sha256=ab5271b22d7142fa45f292db24e0c0ebab6be2e048fa9e3d16c1057ea7c64121
+project/.cursor/orchestra/validate.mjs  F size=8959 sha256=ee5050d0dd048d4d23d5b8e11debd005f795cf6b33c809cebf7f012b833d556e
+project/.cursor/rules/agentic-feature-workflow.mdc  F size=9408 sha256=4ee1c941352ee9a60fc2bc1657011a14c3781e86cbd4fb6b8b0779befcddc633
+project/CLAUDE.md  F size=492 sha256=44ae6c4a06894feef99f9d8288de65ee8d189aa1e8b137bd353208818bd72143
+    content (eol=LF final-newline=yes):
+    | # Repository instructions
+    | 
+    | @docs/agent-context.md
+    | 
+    | Read `docs/harness-evolution.md` when it exists and the work exposes a
+    | recurring agent or delivery failure.
+    | 
+    | Apply the user's global engineering workflow. These repository facts and any
+    | path-scoped rules take precedence over global preferences.
+    | 
+    | When completed work reveals durable repository knowledge that cannot be
+    | inferred cheaply from code, propose a small update to `docs/agent-context.md`.
+    | Do not accumulate one-off corrections here.
+project/docs/agent-context.md  F size=2554 sha256=a9b87d4dc36a4a578fda45e668a73f55d747a8425befb5f5005f490bcc425ec8
+project/docs/approved-fixtures/README.md  F size=591 sha256=09a3c263fcf29f2e0e9502a27cab77bbff2e9948aef55957e217b2929ba9f67d
+project/docs/harness-evolution.md  F size=960 sha256=089a5c137f8d7186958a527467c20e893a493f8da30ce08a63e138c5ac88f1eb
+tmp  D (empty directory)
+xdg  D (empty directory)

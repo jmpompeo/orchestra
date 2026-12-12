@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-observation-not-an-object
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=20 sha256=c4a128fb2b292849d27997744c1d22196966173050c9a65f89590ba1710d4c64
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit tool identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=20 sha256=c4a128fb2b292849d27997744c1d22196966173050c9a65f89590ba1710d4c64
+    content (eol=none final-newline=no):
+    | {"observations":[5]}
+tmp  D (empty directory)
+xdg  D (empty directory)

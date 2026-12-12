@@ -1,0 +1,30 @@
+scenario: models/candidate-tool-filter-codex
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf --tool codex
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Candidate source: <PROJECT>\cand.conf; no files changed, no adoption performed.
+| codex/orchestrator: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered unavailable; effort unavailable.
+| codex/reviewer: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered gpt-6.1-sol; effort high.
+| codex/worker: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered gpt-6.1-sol; effort medium.
+| codex/explorer: unchanged configured gpt-6-luna -> gpt-6-luna; rendered gpt-6-luna; effort medium.
+| codex/verifier: unchanged configured gpt-6-luna -> gpt-6-luna; rendered gpt-6-luna; effort low.
+| Compatibility: static template substitution passed; runtime availability, supported effort, quality, latency, and cost are unverified. Static compatibility does not prove runtime compatibility.
+| Experiment results: unavailable; runtime-reported actual model and effort unavailable.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+tmp  D (empty directory)
+xdg  D (empty directory)

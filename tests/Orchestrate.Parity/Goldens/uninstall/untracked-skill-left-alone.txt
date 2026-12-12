@@ -1,0 +1,31 @@
+scenario: uninstall/untracked-skill-left-alone
+deltas: (none)
+
+== seed
+  + home/.claude/skills/agentic-debugging/SKILL.md  F size=5 sha256=fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Uninstall complete: 0 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  + state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+
+== final tree
+home/.claude/skills/agentic-debugging/SKILL.md  F size=5 sha256=fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda
+    content (eol=LF final-newline=yes):
+    | mine
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

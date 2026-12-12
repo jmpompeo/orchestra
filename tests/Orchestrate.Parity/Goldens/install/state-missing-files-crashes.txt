@@ -1,0 +1,27 @@
+scenario: install/state-missing-files-crashes
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude --dry-run
+exit: -1073741819
+stdout: (empty)
+stderr (first line only) (eol=LF final-newline=yes):
+| Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+    content (eol=none final-newline=no):
+    | {}
+tmp  D (empty directory)
+xdg  D (empty directory)

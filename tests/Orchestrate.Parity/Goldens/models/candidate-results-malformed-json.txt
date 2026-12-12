@@ -1,0 +1,39 @@
+scenario: models/candidate-results-malformed-json
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+  + project/results.json  F size=1 sha256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf --results {project}/results.json
+exit: 2
+stdout (eol=CRLF final-newline=yes):
+| Candidate source: <PROJECT>\cand.conf; no files changed, no adoption performed.
+| codex/orchestrator: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered unavailable; effort unavailable.
+| codex/reviewer: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered gpt-6.1-sol; effort high.
+| codex/worker: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered gpt-6.1-sol; effort medium.
+| codex/explorer: unchanged configured gpt-6-luna -> gpt-6-luna; rendered gpt-6-luna; effort medium.
+| codex/verifier: unchanged configured gpt-6-luna -> gpt-6-luna; rendered gpt-6-luna; effort low.
+| claude/orchestrator: unchanged configured claude-opus-5-5 -> claude-opus-5-5; rendered unavailable; effort unavailable.
+| claude/reviewer: unchanged configured claude-opus-5-5 -> claude-opus-5-5; rendered claude-opus-5-5; effort unavailable.
+| claude/worker: unchanged configured claude-sonnet-5-5 -> claude-sonnet-5-5; rendered claude-sonnet-5-5; effort unavailable.
+| claude/explorer: unchanged configured claude-haiku-5-5 -> claude-haiku-5-5; rendered claude-haiku-5-5; effort unavailable.
+| claude/verifier: unchanged configured claude-haiku-5-5 -> claude-haiku-5-5; rendered claude-haiku-5-5; effort unavailable.
+| Compatibility: static template substitution passed; runtime availability, supported effort, quality, latency, and cost are unverified. Static compatibility does not prove runtime compatibility.
+stderr (eol=CRLF final-newline=yes):
+| Error: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 1.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+project/results.json  F size=1 sha256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
+    content (eol=none final-newline=no):
+    | {
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,72 @@
+scenario: heartbeat/usage-after-replace-uses-new-session
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=666bfbdaf107f2fb118bb40d79b44c5bb100704318f159b5919fbf7d50ae3fa5
+  - project
+
+== step 2: run
+args: heartbeat bind --dir {project}/run --session-id sess-1
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=6078b56abe3f7fe6f2cacd4ab93304a78f50606b77a2ae6f6b69f99f8c0003f9
+
+== step 3: run
+args: heartbeat usage --dir {project}/run --source cursor-sdk --session-id sess-1 --tokens-used 10
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=3d0e1de7fb53080fd64e0f30f7d1499d8b17288faf0f597d2a9574d0eb9c01dc
+
+== step 4: run
+args: heartbeat bind --dir {project}/run --session-id sess-2 --replace
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=3c40459f8e54ac170f3955cd0ba79091bebd2971e3df7c950b2e4f3866255a20
+
+== step 5: run
+args: heartbeat usage --dir {project}/run --source cursor-sdk --session-id sess-2 --tokens-used 5
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=c23dda0d010820705a3491fb5404919c8dc1269cdb042ae225930fec70345b8b
+
+== step 6: run
+args: heartbeat status --dir {project}/run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"run-1","totalTasks":3,"done":0,"remaining":3,"blockedTasks":[],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":null,"boundSessionId":"sess-2","lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":300,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":null,"reportStale":false,"tokensUsed":15,"tokenBudget":null,"usageSource":"cursor-sdk","usageUpdatedAt":"<TIMESTAMP>","failureCounts":{},"stopRecommended":false,"count":0}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=c23dda0d010820705a3491fb5404919c8dc1269cdb042ae225930fec70345b8b
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":300,"tokenBudget":null,"tokensUsed":15,"usageSource":"cursor-sdk","usageUpdatedAt":"<TIMESTAMP>","usageTotals":{"sess-1":10,"sess-2":5},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":"sess-2","lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

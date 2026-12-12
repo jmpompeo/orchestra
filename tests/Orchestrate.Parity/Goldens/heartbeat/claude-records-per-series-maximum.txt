@@ -1,0 +1,62 @@
+scenario: heartbeat/claude-records-per-series-maximum
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=666bfbdaf107f2fb118bb40d79b44c5bb100704318f159b5919fbf7d50ae3fa5
+  - project
+
+== step 2: run
+args: heartbeat bind --dir {project}/run --session-id sess-1
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=6078b56abe3f7fe6f2cacd4ab93304a78f50606b77a2ae6f6b69f99f8c0003f9
+
+== step 3: collector
+args: heartbeat collect-claude --dir {project}/run --session-id sess-1 --port {port}
+exit: (killed by harness after probes)
+stdout (eol=LF final-newline=yes):
+| Claude usage collector ready on 127.0.0.1:<PORT>
+stderr: (empty)
+probe input-100: POST /v1/metrics -> 200 body={}
+probe output-50: POST /v1/metrics -> 200 body={}
+probe input-lower-80: POST /v1/metrics -> 200 body={}
+probe input-150: POST /v1/metrics -> 200 body={}
+probe same-type-new-start-window: POST /v1/metrics -> 200 body={}
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=a0d77880e8aa61d958f6ce92a814816ffbde49b57b8378ec61b273fc40dd579c
+
+== step 4: run
+args: heartbeat status --dir {project}/run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"run-1","totalTasks":3,"done":0,"remaining":3,"blockedTasks":[],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":null,"boundSessionId":"sess-1","lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":300,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":null,"reportStale":false,"tokensUsed":207,"tokenBudget":null,"usageSource":"claude-otel","usageUpdatedAt":"<TIMESTAMP>","failureCounts":{},"stopRecommended":false,"count":0}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=a0d77880e8aa61d958f6ce92a814816ffbde49b57b8378ec61b273fc40dd579c
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":300,"tokenBudget":null,"tokensUsed":207,"usageSource":"claude-otel","usageUpdatedAt":"<TIMESTAMP>","usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{"sess-1:990b7b4ab62b367c9a148c10755aca5fd43841de7756bf05ab3c97f81fdee04d":150,"sess-1:0cdb61bed18a96f7c969a27316dced363711d13de287980a9d07cc594a616e42":50,"sess-1:1ad88ee3a2a341cdfbd935badba9086f2edee3ca7007c8304db41139b9d67ab2":7},"boundSessionId":"sess-1","lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,303 @@
+scenario: safety/directory-at-agent-file
+deltas: (none)
+
+== seed
+  + home/.codex/agents/workflow_worker.toml  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools codex
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.codex\AGENTS.md
+| CREATE <HOME>\.codex\agents\workflow_explorer.toml
+| CREATE <HOME>\.codex\agents\workflow_reviewer.toml
+| CREATE <HOME>\.codex\agents\workflow_verifier.toml
+| CONFLICT <HOME>\.codex\agents\workflow_worker.toml: destination is a directory
+| CREATE <HOME>\.agents\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.agents\skills\agentic-debugging\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.agents\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.agents\skills\bootstrap-agent-harness\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\grill-me\LICENSE
+| CREATE <HOME>\.agents\skills\grill-me\SKILL.md
+| CREATE <HOME>\.agents\skills\grill-me\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\kickoff\SKILL.md
+| CREATE <HOME>\.agents\skills\kickoff\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\prep\SKILL.md
+| CREATE <HOME>\.agents\skills\prep\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.agents\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.agents\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.agents\skills\refactor-code\SKILL.md
+| CREATE <HOME>\.agents\skills\refactor-code\agents\openai.yaml
+| Install complete: 23 file change(s). 
+stderr: (empty)
+tree changes:
+  + home/.agents/skills/agentic-debugging/SKILL.md  F size=5965 sha256=2f207b0de86bcad84f86387d48ed096b3699674f4ba41fad539414ad1351cd5c
+  + home/.agents/skills/agentic-debugging/agents/openai.yaml  F size=269 sha256=848069f8ec997cbea4a1e91808f97aedd7fd80372150233b688b89e8b062a20d
+  + home/.agents/skills/agentic-feature-delivery/SKILL.md  F size=6829 sha256=e71845ecfd3e551844daa21b1766bbcb71f040293420833d13ceff36e39ce1ae
+  + home/.agents/skills/agentic-feature-delivery/agents/openai.yaml  F size=372 sha256=3e59c17bae886c344541e58fff31df41f3e40d5a3c38b4cb26785416207d5982
+  + home/.agents/skills/agentic-feature-delivery/scripts/validate.mjs  F size=8959 sha256=ee5050d0dd048d4d23d5b8e11debd005f795cf6b33c809cebf7f012b833d556e
+  + home/.agents/skills/bootstrap-agent-harness/SKILL.md  F size=2584 sha256=985f4b5f0e75f455fecf0ac08df0d3f7e7cda80cdd6ee081808322afb5db3312
+  + home/.agents/skills/bootstrap-agent-harness/agents/openai.yaml  F size=214 sha256=c4fa7b1024e983f8a5a6e19f90d5f11dd0b7bf3fac5ae94669eebab2e14d52e0
+  + home/.agents/skills/grill-me/LICENSE  F size=1089 sha256=4981c5f6a90eb3a969dacabb9350f5a75695ff3910b39b6534952908dfdc5ff7
+  + home/.agents/skills/grill-me/SKILL.md  F size=2934 sha256=8104588df5098f89b63ebfda7de4285ea39fb14a5e1a06d1c6bc71987c4cfa41
+  + home/.agents/skills/grill-me/agents/openai.yaml  F size=215 sha256=517dab8c9fe78e09c117674bd1605dc9f81aaee20d62dacb5ae3a4325b710a5f
+  + home/.agents/skills/kickoff/SKILL.md  F size=14109 sha256=bb75e2b342a87a2cfa3e9dc677659376c37ac838535c691d0d11401d6fb83ebe
+  + home/.agents/skills/kickoff/agents/openai.yaml  F size=291 sha256=13daa417297efabe8fe008f33e6d8da916e44c7d929c0baa78cc22cb6f7ae8b4
+  + home/.agents/skills/prep/SKILL.md  F size=27628 sha256=bf6aaddfe8c07ae550c20894819b7b2d5e4d06c58ca7e33e7a8feeda34cd8438
+  + home/.agents/skills/prep/agents/openai.yaml  F size=268 sha256=577805edbe528e69b98a3d124e70fed5309f6e3cc7cb25ef94345b13bb5b6b94
+  + home/.agents/skills/prep/scripts/codex-app-server-run.mjs  F size=19962 sha256=cab8b3683782a4be6adfeedd79aa072610b70a0cfcf1f490095dda9fd1e15c0a
+  + home/.agents/skills/prep/scripts/cursor-sdk-run.mjs  F size=12298 sha256=ab5271b22d7142fa45f292db24e0c0ebab6be2e048fa9e3d16c1057ea7c64121
+  + home/.agents/skills/prep/templates/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + home/.agents/skills/refactor-code/SKILL.md  F size=5771 sha256=e6930bbca415e0cce6d8ba5d9c7b84767bc2f79877923034aa34699a053e9c81
+  + home/.agents/skills/refactor-code/agents/openai.yaml  F size=243 sha256=8d1c8c2b3f8adebba2f005b42a13be6f706de92be8f0681cf8d6bc2082522b62
+  + home/.codex/AGENTS.md  F size=11619 sha256=c73bfd69d5cbd70b78d114b1db0be652f46a4d274a6a31fe25b6b505cd97479e
+  + home/.codex/agents/workflow_explorer.toml  F size=757 sha256=9c8fe74c3cd2b8b74bda1f3bc3f6f70d8d3e604978e216e2b9f2016c337ea4b0
+  + home/.codex/agents/workflow_reviewer.toml  F size=838 sha256=2d7ef6d894f034fe0d5da413e111668e06b9e77662114ae648e15ee8dc7a65d9
+  + home/.codex/agents/workflow_verifier.toml  F size=736 sha256=cff4413e782e92a9641dfa9dec756b81ed01a5503ae9d3611144e8214c1bd6da
+  + state/state.json  F normalized-sha256=c2622591ffc0a10b56342eb749ecf4bd9baa28a0a7b53b6ad0f51e49a926dca6
+
+== final tree
+home/.agents/skills/agentic-debugging/SKILL.md  F size=5965 sha256=2f207b0de86bcad84f86387d48ed096b3699674f4ba41fad539414ad1351cd5c
+home/.agents/skills/agentic-debugging/agents/openai.yaml  F size=269 sha256=848069f8ec997cbea4a1e91808f97aedd7fd80372150233b688b89e8b062a20d
+home/.agents/skills/agentic-feature-delivery/SKILL.md  F size=6829 sha256=e71845ecfd3e551844daa21b1766bbcb71f040293420833d13ceff36e39ce1ae
+home/.agents/skills/agentic-feature-delivery/agents/openai.yaml  F size=372 sha256=3e59c17bae886c344541e58fff31df41f3e40d5a3c38b4cb26785416207d5982
+home/.agents/skills/agentic-feature-delivery/scripts/validate.mjs  F size=8959 sha256=ee5050d0dd048d4d23d5b8e11debd005f795cf6b33c809cebf7f012b833d556e
+home/.agents/skills/bootstrap-agent-harness/SKILL.md  F size=2584 sha256=985f4b5f0e75f455fecf0ac08df0d3f7e7cda80cdd6ee081808322afb5db3312
+home/.agents/skills/bootstrap-agent-harness/agents/openai.yaml  F size=214 sha256=c4fa7b1024e983f8a5a6e19f90d5f11dd0b7bf3fac5ae94669eebab2e14d52e0
+home/.agents/skills/grill-me/LICENSE  F size=1089 sha256=4981c5f6a90eb3a969dacabb9350f5a75695ff3910b39b6534952908dfdc5ff7
+home/.agents/skills/grill-me/SKILL.md  F size=2934 sha256=8104588df5098f89b63ebfda7de4285ea39fb14a5e1a06d1c6bc71987c4cfa41
+home/.agents/skills/grill-me/agents/openai.yaml  F size=215 sha256=517dab8c9fe78e09c117674bd1605dc9f81aaee20d62dacb5ae3a4325b710a5f
+home/.agents/skills/kickoff/SKILL.md  F size=14109 sha256=bb75e2b342a87a2cfa3e9dc677659376c37ac838535c691d0d11401d6fb83ebe
+home/.agents/skills/kickoff/agents/openai.yaml  F size=291 sha256=13daa417297efabe8fe008f33e6d8da916e44c7d929c0baa78cc22cb6f7ae8b4
+home/.agents/skills/prep/SKILL.md  F size=27628 sha256=bf6aaddfe8c07ae550c20894819b7b2d5e4d06c58ca7e33e7a8feeda34cd8438
+home/.agents/skills/prep/agents/openai.yaml  F size=268 sha256=577805edbe528e69b98a3d124e70fed5309f6e3cc7cb25ef94345b13bb5b6b94
+home/.agents/skills/prep/scripts/codex-app-server-run.mjs  F size=19962 sha256=cab8b3683782a4be6adfeedd79aa072610b70a0cfcf1f490095dda9fd1e15c0a
+home/.agents/skills/prep/scripts/cursor-sdk-run.mjs  F size=12298 sha256=ab5271b22d7142fa45f292db24e0c0ebab6be2e048fa9e3d16c1057ea7c64121
+home/.agents/skills/prep/templates/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+home/.agents/skills/refactor-code/SKILL.md  F size=5771 sha256=e6930bbca415e0cce6d8ba5d9c7b84767bc2f79877923034aa34699a053e9c81
+home/.agents/skills/refactor-code/agents/openai.yaml  F size=243 sha256=8d1c8c2b3f8adebba2f005b42a13be6f706de92be8f0681cf8d6bc2082522b62
+home/.codex/AGENTS.md  F size=11619 sha256=c73bfd69d5cbd70b78d114b1db0be652f46a4d274a6a31fe25b6b505cd97479e
+    content (eol=LF final-newline=yes):
+    | # Personal engineering workflow
+    | 
+    | For non-trivial feature implementation or debugging, act as the parent
+    | orchestrator and own the integrated result. Use the strongest available model
+    | and suitable reasoning effort for clarification, causal reasoning, planning,
+    | architecture, integration, and final review. Use faster capable subagents for
+    | focused exploration, bounded implementation, and verification. The
+    | repository's `models.conf` is the single source of truth for concrete
+    | role-to-model assignments; rerun the installer after changing it. Prioritize
+    | correct work, then completion speed, with token use as a constraint.
+    | 
+    | Read the repository's nearest `AGENTS.md` and `docs/agent-context.md` when
+    | present. Repository instructions override these personal defaults.
+    | 
+    | ## Workflow routing and edit preflight
+    | 
+    | - Before the first repository edit in any task, inspect Git status and HEAD.
+    |   Require a Git repository, a clean working tree, and an attached HEAD. Identify
+    |   the intended base and working branch. If the user supplied both, verify them;
+    |   otherwise propose the missing base or branch and wait for confirmation.
+    |   If an existing branch diverges from the confirmed base, disclose it and wait
+    |   for a decision before switching. Create or switch to the working branch,
+    |   then verify the resulting branch and HEAD before editing. Never bypass this
+    |   gate, silently stash or discard work, or edit from an unclear or unsafe Git
+    |   state. Read-only investigation may proceed while the gate is unresolved.
+    |   Carry the verified branch and this task's edits through skill transitions.
+    |   Do not repeat the clean-tree gate for those edits. Stop and re-establish the
+    |   branch decision only if the branch, base, or HEAD changes unexpectedly, or
+    |   unrelated changes appear.
+    | - Choose one primary workflow for the requested outcome: agentic-feature-delivery
+    |   for a feature or behavior change, agentic-debugging for a defect, and
+    |   refactor-code for separately requested behavior-preserving cleanup. Use
+    |   grill-me when material choices need an interview. Use bootstrap-agent-harness
+    |   as read-only preparation when project context is incomplete.
+    | - Handle small, obvious, localized, low-risk work directly without subagents,
+    |   even when a feature workflow is explicitly invoked. A localized, low-risk
+    |   feature needs a targeted check. Run a read-only refactor audit or an
+    |   independent model correctness review only when the user explicitly requests
+    |   it for this task or a standing project rule opts in. The agent may suggest a
+    |   review when evidence is weak, but must not launch it without opt-in. Keep
+    |   deterministic checks, risk-based acceptance criteria, and the parent's own
+    |   final diff inspection regardless of review opt-in.
+    | - Keep the primary workflow and task plan in charge when another skill is
+    |   needed. Announce a clear transition briefly, carry the goal, existing
+    |   authorization, evidence and checks, settled decisions and constraints, and
+    |   remaining work, then return to the primary workflow. Do not repeat settled
+    |   discovery or ask again for authorization that still applies. Ask the user
+    |   when the outcome, edit scope, or a material safety decision changes; a skill
+    |   transition never grants broader permission by itself.
+    | - Diagnose a failure discovered during feature work with agentic-debugging,
+    |   then return to feature delivery with the result. Keep structural edits needed
+    |   for an approved feature or fix inside its primary workflow. The read-only
+    |   refactor-code audit during feature delivery is a bounded subagent review,
+    |   not a change of primary workflow. A standalone refactor that reveals a
+    |   defect or needed behavior change pauses until the appropriate workflow
+    |   settles behavior and scope. Bootstrap returns its findings to the workflow
+    |   that requested project context; writing project context still needs specific
+    |   authorization.
+    | 
+    | ## Token efficiency
+    | 
+    | - Keep reusable prompt guidance stable. Put volatile task values in task
+    |   context, not persistent instructions; do not add session metadata to shared
+    |   policy text.
+    | - When context grows or work changes phases, retain a concise checkpoint of
+    |   the goal, settled decisions, key evidence, and next action. Trim repetitive
+    |   tool output before carrying it forward; keep details needed for verification.
+    | - Before repeating a tool call, check whether its objective and arguments
+    |   duplicate an unproductive recent attempt. Change the approach or report a
+    |   concrete blocker instead of looping. Do not impose a fixed tool-turn ceiling.
+    | - Route bounded tasks to cheaper capable agents when the handoff saves total
+    |   tokens or latency. Give them only needed context; keep tiny tasks with the
+    |   parent when delegation would cost more.
+    | 
+    | 
+    | ## Validation and delegation evidence
+    | 
+    | - Choose checks from the affected behavior and its transitive dependents, including
+    |   embedded assets, shared configuration, generated output and installation paths.
+    |   Keep repository-required checks authoritative. Use the portable validate.mjs
+    |   runner with the project's reviewed manifest when available; it plans by default,
+    |   runs only with --run, and records command, reason, duration and result. Unknown
+    |   paths or dependency uncertainty require broader checks. Do not ask about builds
+    |   routinely or rerun passing checks without a relevant change or unresolved risk.
+    | - Name the installed custom role explicitly when delegating; generic agents may
+    |   inherit the parent model. Send only the goal, owned files, relevant symbols and
+    |   constraints, acceptance checks and return contract. Avoid full-history handoffs
+    |   when a compact brief is sufficient. Require reports of retries and blockers.
+    | - Distinguish configured, rendered/installed, selected/requested and runtime-reported
+    |   model and reasoning effort. Use orchestrate models inspect for installed drift;
+    |   neither a template nor token totals prove the executed model. Label unavailable
+    |   runtime evidence. Use models candidate and representative evaluations before
+    |   requesting approval to change models.conf; never adopt a candidate automatically.
+    | - Measure accepted work including retries, review and rework. Report agent latency,
+    |   tokens and cost separately from observed user overhead and developer productivity.
+    |   Missing human observations mean the productivity outcome is unverified.
+    | 
+    | ## Successful-run cleanup
+    | 
+    | - Track run-owned temporary worktrees, scratch files, dependency installs,
+    |   processes and configuration as they are created. Reuse suitable resources
+    |   instead of creating a worktree per task. Creation of disposable run resources
+    |   includes permission for their safe cleanup under these rules.
+    | - After all tasks and final checks pass, keep the final deliverable and concise
+    |   run/validation evidence, including `dashboard.html` and its sibling
+    |   `heartbeat.js` when a run dashboard exists, then retire run-owned resources
+    |   no longer needed. Preserve the pair together at a retained location and keep
+    |   dashboard links current if its temporary worktree is removed.
+    |   Preserve the checkout containing uncommitted deliverables. Before removing a
+    |   worktree, check tracked, untracked and ignored files, unique commits, and
+    |   active sessions; verify useful work and required evidence survive elsewhere.
+    |   Use the native managed-worktree archive tool when applicable, otherwise normal
+    |   Git worktree removal. Never force removal, delete needed branches or commits,
+    |   or sweep pre-existing/user-owned resources.
+    | - If ownership, activity, preservation or removal safety is uncertain, retain
+    |   the resource and ask the user with its path and the specific uncertainty.
+    |   Complete independent safe cleanup while awaiting an answer. Preserve resources
+    |   needed by failed, blocked or resumable runs. Report what was removed and what
+    |   remains, with reasons; do not claim cleanup is complete while decisions remain.
+    | 
+    | ## Execution policy
+    | 
+    | - Classify the task before adding process. Handle small, obvious, localized
+    |   changes directly without subagents.
+    | - Use a proportionate risk tier. Low-risk localized work needs a targeted check;
+    |   a module-level feature needs a plan and deterministic checks; cross-module,
+    |   data, authorization, migration, or external-API work needs bounded delegation
+    |   and broader deterministic checks; security, billing, privacy, destructive, or
+    |   production-impacting work also needs explicit human acceptance criteria.
+    | - For ambiguous or cross-cutting work, clarify outcomes before editing. Resolve
+    |   only decisions that materially affect behavior, architecture, risk, cost, or
+    |   destructive scope with the user.
+    | - Explore actual behavior, tests, conventions, and constraints before planning.
+    | - For non-trivial work, create a dependency-aware plan with acceptance criteria,
+    |   likely files, validation, and explicit non-goals.
+    | - Prioritize correctness, then time to a validated result, then token use.
+    |   Delegate when it improves the result or shortens the critical path enough to
+    |   justify briefing, verification, and rework. Keep tiny or tightly dependent
+    |   work with the parent; do not create an agent for every phase.
+    | - Choose a configured capable role by difficulty, uncertainty, consequences,
+    |   and checkability; verify its tools and permissions fit the task. A clear spec
+    |   does not make a hard problem easy. Keep architecture and integration with
+    |   the parent. Parallelize independent work with non-overlapping ownership;
+    |   keep shared schema, migration, and integration files under one owner. Let a
+    |   worker implement a bounded change and its regression tests together.
+    | - Name the custom role and send only the goal, owned files, necessary evidence,
+    |   constraints, and acceptance check. Request findings with locations, check
+    |   outcomes, uncertainty, retries, and blockers; reuse them instead of repeating
+    |   exploration or forwarding full history.
+    | - Give workers a way to check behavior and relevant edge cases. Diagnose a
+    |   failed check before retrying; escalate directly when expertise is missing,
+    |   carrying the evidence forward. Stop disproven or obsolete work. Verify the
+    |   integrated result; a confident report, fewer tokens, or faster output cannot
+    |   replace correctness evidence. Change model assignments only with approval.
+    | - Evaluate quality and elapsed time to accepted work, including coordination,
+    |   checks, authorized review, and rework. Count parent and descendant tokens
+    |   once. Use fixed tasks and checks; report missing evidence and tradeoffs
+    |   rather than claiming an unmeasured improvement.
+    | - Keep architecture and integration decisions with the parent orchestrator.
+    |   Inspect every returned change and report; subagent claims are evidence, not
+    |   proof.
+    | - The parent integrates the work, resolves conflicts, runs repository checks,
+    |   verifies acceptance criteria, and inspects the final diff. Run an independent
+    |   read-only reviewer or refactor audit only when opted in; keep them separate
+    |   when both are requested.
+    | - Treat the repository's fast deterministic checks as the default feedback
+    |   loop. Run broader checks before integration when the risk tier requires them;
+    |   use model review for semantic judgment, not as a substitute for tests,
+    |   linters, type checks, or structural checks.
+    | - Preserve unrelated user changes. Do not commit unless requested. Never push,
+    |   deploy, merge, publish, alter external systems, or perform destructive actions
+    |   without explicit authorization.
+    | 
+    | ## Completion contract
+    | 
+    | Return one concise handoff containing the outcome, important decisions and
+    | assumptions, files changed, deterministic and behavioural evidence, review
+    | findings, checks not run with reasons, unresolved risks, and any required user
+    | action.
+home/.codex/agents/workflow_explorer.toml  F size=757 sha256=9c8fe74c3cd2b8b74bda1f3bc3f6f70d8d3e604978e216e2b9f2016c337ea4b0
+home/.codex/agents/workflow_reviewer.toml  F size=838 sha256=2d7ef6d894f034fe0d5da413e111668e06b9e77662114ae648e15ee8dc7a65d9
+home/.codex/agents/workflow_verifier.toml  F size=736 sha256=cff4413e782e92a9641dfa9dec756b81ed01a5503ae9d3611144e8214c1bd6da
+home/.codex/agents/workflow_worker.toml  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=c2622591ffc0a10b56342eb749ecf4bd9baa28a0a7b53b6ad0f51e49a926dca6
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {
+    |     "<HOME>\\.codex\\AGENTS.md": "c73bfd69d5cbd70b78d114b1db0be652f46a4d274a6a31fe25b6b505cd97479e",
+    |     "<HOME>\\.codex\\agents\\workflow_explorer.toml": "9c8fe74c3cd2b8b74bda1f3bc3f6f70d8d3e604978e216e2b9f2016c337ea4b0",
+    |     "<HOME>\\.codex\\agents\\workflow_reviewer.toml": "2d7ef6d894f034fe0d5da413e111668e06b9e77662114ae648e15ee8dc7a65d9",
+    |     "<HOME>\\.codex\\agents\\workflow_verifier.toml": "cff4413e782e92a9641dfa9dec756b81ed01a5503ae9d3611144e8214c1bd6da",
+    |     "<HOME>\\.agents\\skills\\agentic-debugging\\SKILL.md": "2f207b0de86bcad84f86387d48ed096b3699674f4ba41fad539414ad1351cd5c",
+    |     "<HOME>\\.agents\\skills\\agentic-debugging\\agents\\openai.yaml": "848069f8ec997cbea4a1e91808f97aedd7fd80372150233b688b89e8b062a20d",
+    |     "<HOME>\\.agents\\skills\\agentic-feature-delivery\\SKILL.md": "e71845ecfd3e551844daa21b1766bbcb71f040293420833d13ceff36e39ce1ae",
+    |     "<HOME>\\.agents\\skills\\agentic-feature-delivery\\agents\\openai.yaml": "3e59c17bae886c344541e58fff31df41f3e40d5a3c38b4cb26785416207d5982",
+    |     "<HOME>\\.agents\\skills\\agentic-feature-delivery\\scripts\\validate.mjs": "ee5050d0dd048d4d23d5b8e11debd005f795cf6b33c809cebf7f012b833d556e",
+    |     "<HOME>\\.agents\\skills\\bootstrap-agent-harness\\SKILL.md": "985f4b5f0e75f455fecf0ac08df0d3f7e7cda80cdd6ee081808322afb5db3312",
+    |     "<HOME>\\.agents\\skills\\bootstrap-agent-harness\\agents\\openai.yaml": "c4fa7b1024e983f8a5a6e19f90d5f11dd0b7bf3fac5ae94669eebab2e14d52e0",
+    |     "<HOME>\\.agents\\skills\\grill-me\\LICENSE": "4981c5f6a90eb3a969dacabb9350f5a75695ff3910b39b6534952908dfdc5ff7",
+    |     "<HOME>\\.agents\\skills\\grill-me\\SKILL.md": "8104588df5098f89b63ebfda7de4285ea39fb14a5e1a06d1c6bc71987c4cfa41",
+    |     "<HOME>\\.agents\\skills\\grill-me\\agents\\openai.yaml": "517dab8c9fe78e09c117674bd1605dc9f81aaee20d62dacb5ae3a4325b710a5f",
+    |     "<HOME>\\.agents\\skills\\kickoff\\SKILL.md": "bb75e2b342a87a2cfa3e9dc677659376c37ac838535c691d0d11401d6fb83ebe",
+    |     "<HOME>\\.agents\\skills\\kickoff\\agents\\openai.yaml": "13daa417297efabe8fe008f33e6d8da916e44c7d929c0baa78cc22cb6f7ae8b4",
+    |     "<HOME>\\.agents\\skills\\prep\\SKILL.md": "bf6aaddfe8c07ae550c20894819b7b2d5e4d06c58ca7e33e7a8feeda34cd8438",
+    |     "<HOME>\\.agents\\skills\\prep\\agents\\openai.yaml": "577805edbe528e69b98a3d124e70fed5309f6e3cc7cb25ef94345b13bb5b6b94",
+    |     "<HOME>\\.agents\\skills\\prep\\scripts\\codex-app-server-run.mjs": "cab8b3683782a4be6adfeedd79aa072610b70a0cfcf1f490095dda9fd1e15c0a",
+    |     "<HOME>\\.agents\\skills\\prep\\scripts\\cursor-sdk-run.mjs": "ab5271b22d7142fa45f292db24e0c0ebab6be2e048fa9e3d16c1057ea7c64121",
+    |     "<HOME>\\.agents\\skills\\prep\\templates\\dashboard.html": "d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952",
+    |     "<HOME>\\.agents\\skills\\refactor-code\\SKILL.md": "e6930bbca415e0cce6d8ba5d9c7b84767bc2f79877923034aa34699a053e9c81",
+    |     "<HOME>\\.agents\\skills\\refactor-code\\agents\\openai.yaml": "8d1c8c2b3f8adebba2f005b42a13be6f706de92be8f0681cf8d6bc2082522b62"
+    |   }
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

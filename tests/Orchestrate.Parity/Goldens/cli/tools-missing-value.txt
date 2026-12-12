@@ -1,0 +1,23 @@
+scenario: cli/tools-missing-value
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: --tools requires a value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

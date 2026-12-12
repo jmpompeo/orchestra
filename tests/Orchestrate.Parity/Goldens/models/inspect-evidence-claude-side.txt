@@ -1,0 +1,51 @@
+scenario: models/inspect-evidence-claude-side
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=151 sha256=079818e485cb3c79a183881e3faa09d23fb1712240166d97383a2d75bcf0df93
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool claude --evidence {project}/evidence.json
+exit: 0
+stdout (eol=mixed final-newline=yes):
+| Assignments source: bundled models.conf (rerun installer after assignment changes).
+| Installed definitions do not prove runtime selection. Native token totals are not model evidence.<CR>
+| claude/orchestrator: configured=claude-opus-5-5; configured effort=unavailable (fixed by template); rendered=unavailable; rendered effort=unavailable<CR>
+|   advisory only: primary model is selected in tool UI/config; installed definition unavailable.<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/reviewer: configured=claude-opus-5-5; configured effort=unavailable (fixed by template); rendered=claude-opus-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-reviewer.md<CR>
+|   selected=claude-x; effort=low; session=session-a; role=reviewer; source=user-log; reported/unverified (supplied file, authenticity not verified)<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/worker: configured=claude-sonnet-5-5; configured effort=unavailable (fixed by template); rendered=claude-sonnet-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-worker.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/explorer: configured=claude-haiku-5-5; configured effort=unavailable (fixed by template); rendered=claude-haiku-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-explorer.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/verifier: configured=claude-haiku-5-5; configured effort=unavailable (fixed by template); rendered=claude-haiku-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-verifier.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=151 sha256=079818e485cb3c79a183881e3faa09d23fb1712240166d97383a2d75bcf0df93
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"claude","sessionId":"session-a","role":"reviewer","source":"user-log","stage":"selected","model":"claude-x","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

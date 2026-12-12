@@ -1,0 +1,32 @@
+scenario: heartbeat/help-no-args
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat
+exit: 0
+stdout (eol=mixed final-newline=yes):
+| heartbeat init --dir PATH --run-id ID --total-tasks N --time-budget-minutes N --stale-after-seconds N [--token-budget N]
+| heartbeat event --dir PATH --task ID --status started|finished|blocked|failed --reason TEXT [--total-tasks N]
+| heartbeat report --dir PATH --file SNAPSHOT.json --source TEXT (atomic substantive report)
+| heartbeat dashboard --dir PATH (create or refresh an unchanged owned dashboard)
+| heartbeat usage --dir PATH --source SOURCE --session-id ID --tokens-used N (absolute native total)
+| heartbeat collect-codex --dir PATH [--session-id ID] [--stream-id ID] (reads Codex JSONL on stdin)
+| heartbeat collect-claude --dir PATH --session-id ID --port N
+| heartbeat bind --dir PATH --session-id ID [--replace --expected-session-id OLD]
+| heartbeat hook --dir PATH (reads hook JSON on stdin)
+| heartbeat status --dir PATH<CR>
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

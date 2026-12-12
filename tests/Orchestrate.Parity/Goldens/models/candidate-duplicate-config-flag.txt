@@ -1,0 +1,23 @@
+scenario: models/candidate-duplicate-config-flag
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf --config {project}/cand.conf
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Duplicate option '--config'.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+tmp  D (empty directory)
+xdg  D (empty directory)

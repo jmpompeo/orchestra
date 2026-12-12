@@ -1,0 +1,80 @@
+scenario: heartbeat/status-after-events-and-bind
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=666bfbdaf107f2fb118bb40d79b44c5bb100704318f159b5919fbf7d50ae3fa5
+  - project
+
+== step 2: run
+args: heartbeat bind --dir {project}/run --session-id sess-1
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=6078b56abe3f7fe6f2cacd4ab93304a78f50606b77a2ae6f6b69f99f8c0003f9
+
+== step 3: run
+args: heartbeat event --dir {project}/run --task T1 --status started --reason go
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=d35219c63dbad74fb9f8fddbd26857da341a24fd78ff97cc476812261e57c328
+
+== step 4: run
+args: heartbeat event --dir {project}/run --task T1 --status finished --reason done
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=b0b31bf3ac7ee9cd58b0219924d42e34ee2230420ff804d44f902acde6a53bd3
+
+== step 5: run
+args: heartbeat event --dir {project}/run --task T2 --status blocked --reason waiting
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=04acd79ecbb055a4b880cae0371fe054ae981350fd37d1770704ebe09435e9a4
+
+== step 6: run
+args: heartbeat event --dir {project}/run --task T3 --status failed --reason boom
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=2c88b5ffe32b6613ec0bfcbfa6952cdbceacd225192c5144ef928aa83e8e5e8b
+
+== step 7: run
+args: heartbeat status --dir {project}/run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"run-1","totalTasks":3,"done":1,"remaining":2,"blockedTasks":["T2"],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":"<TIMESTAMP>","boundSessionId":"sess-1","lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":300,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":null,"reportStale":false,"tokensUsed":null,"tokenBudget":null,"usageSource":null,"usageUpdatedAt":null,"failureCounts":{"T3":1},"stopRecommended":false,"count":4}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=2c88b5ffe32b6613ec0bfcbfa6952cdbceacd225192c5144ef928aa83e8e5e8b
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":"<TIMESTAMP>","totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":300,"tokenBudget":null,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":"sess-1","lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[{"task":"T1","status":"started","reason":"go","at":"<TIMESTAMP>"},{"task":"T1","status":"finished","reason":"done","at":"<TIMESTAMP>"},{"task":"T2","status":"blocked","reason":"waiting","at":"<TIMESTAMP>"},{"task":"T3","status":"failed","reason":"boom","at":"<TIMESTAMP>"}],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)
