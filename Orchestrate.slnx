@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Orchestrate/Orchestrate.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Orchestrate.Tests/Orchestrate.Tests.csproj" />
+    <Project Path="tests/Orchestrate.E2E/Orchestrate.E2E.csproj" />
+  </Folder>
+</Solution>

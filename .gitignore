@@ -86,3 +86,8 @@ id_ed25519.*
 TestResults/
 artifacts/
 release-assets/
+
+# dotnet-cli-template additions
+out/
+*.user
+.vs/
