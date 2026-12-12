@@ -8,37 +8,56 @@ public sealed record CliRun(int ExitCode, string Stdout, byte[] StdoutBytes, str
     public string[] Lines => Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
 
+// where and how to run the exe. env is added on top of the inherited environment
+public sealed record RunOptions(string? WorkingDirectory = null, IReadOnlyDictionary<string, string>? Env = null, bool Agent = false);
+
 public static class OrchestrateProcess
 {
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
     static readonly string[] AgentEnvVars = ["CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED"];
 
-    public static ProcessStartInfo StartInfo(string[] args, bool agent = false)
+    public static ProcessStartInfo StartInfo(string[] args, RunOptions? options = null)
     {
         var psi = new ProcessStartInfo(NativeExe.Path, args)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            RedirectStandardInput = true,
             StandardErrorEncoding = Encoding.UTF8,
         };
+        if (options?.WorkingDirectory is { } directory)
+        {
+            psi.WorkingDirectory = directory;
+        }
+
         // the suite may itself run under an agent, which would change the output mode
         foreach (var name in AgentEnvVars)
         {
             psi.Environment.Remove(name);
         }
-        if (agent)
+
+        if (options?.Agent == true)
         {
             psi.Environment["CLAUDECODE"] = "1";
+        }
+
+        foreach (var (name, value) in options?.Env ?? new Dictionary<string, string>())
+        {
+            psi.Environment[name] = value;
         }
         return psi;
     }
 
-    public static Task<CliRun> RunAsync(params string[] args) => RunAsync(args, agent: false);
+    public static Task<CliRun> RunAsync(params string[] args) => RunAsync(args, new RunOptions());
 
-    public static async Task<CliRun> RunAsync(string[] args, bool agent)
+    public static Task<CliRun> RunAsync(string[] args, bool agent) => RunAsync(args, new RunOptions(Agent: agent));
+
+    public static async Task<CliRun> RunAsync(string[] args, RunOptions options)
     {
-        using var process = Process.Start(StartInfo(args, agent))!;
+        using var process = Process.Start(StartInfo(args, options))!;
+        // nothing is typed at a script, so stdin is closed straight away and counts as redirected
+        process.StandardInput.Close();
         using var stdout = new MemoryStream();
         var copy = process.StandardOutput.BaseStream.CopyToAsync(stdout);
         var stderr = process.StandardError.ReadToEndAsync();

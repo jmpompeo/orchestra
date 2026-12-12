@@ -12,7 +12,10 @@ public sealed record CliEnvironment(
     string Version,
     TextWriter Out,
     TextWriter Error,
-    TextReader In)
+    TextReader In,
+    string UserProfile = "",
+    string LocalAppData = "",
+    string? ProcessPath = null)
 {
     public static CliEnvironment FromProcess() => new(
         Environment.CurrentDirectory,
@@ -23,5 +26,8 @@ public sealed record CliEnvironment(
         typeof(CliEnvironment).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
         Console.Out,
         Console.Error,
-        Console.In);
+        Console.In,
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        Environment.ProcessPath);
 }

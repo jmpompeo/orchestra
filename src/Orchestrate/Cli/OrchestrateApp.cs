@@ -1,99 +1,132 @@
 using System.Runtime.InteropServices;
-using System.Text.Json;
-using Orchestrate.Features.Doctor;
-using Orchestrate.Features.Stats;
+using Orchestrate.Cli.Arguments;
+using Orchestrate.Features.Heartbeat;
 using Orchestrate.Shared;
-using Orchestrate.Shared.Json;
-using Orchestrate.Shared.Output;
 using XenoAtom.CommandLine;
 
 namespace Orchestrate.Cli;
 
-// one option or positional, added through the matching Command.Add overload
-sealed record Opt(string Prototype, string Description, Action<string?>? OnValue = null, List<string>? Values = null)
-{
-    public Opt(string prototype, string description, List<string> values) : this(prototype, description, null, values) { }
-
-    public void AddTo(Command command)
-    {
-        if (Values is not null)
-        {
-            command.Add(Prototype, Description, Values);
-        }
-        else
-        {
-            command.Add(Prototype, Description, OnValue!);
-        }
-    }
-}
-
-// options every command accepts
-sealed class CommonArgs
-{
-    public bool Plain { get; set; }
-
-    public bool Json { get; set; }
-
-    public bool Agent { get; set; }
-
-    public bool Verbose { get; set; }
-}
-
 public sealed class OrchestrateApp(CliEnvironment env, CancellationToken ct)
 {
-    const string BLANK_LINE = "";
+    const int HELP_WIDTH = 100;
+    const int HELP_OPTION_WIDTH = 28;
+
     ExitCode? _result;
 
     public async Task<ExitCode> RunAsync(string[] args)
     {
+        try
+        {
+            var route = Route.From(args);
+            var app = Build(route);
+            var config = new CommandRunConfig(HELP_WIDTH, HELP_OPTION_WIDTH) { Out = env.Out, Error = env.Error };
+            var parserExit = await app.RunAsync(route.ParserArgs, config);
+            // the parser reports bad args as 1, which is our "failed"; commands always set _result
+            return _result ?? (parserExit == 0 ? ExitCode.Success : ExitCode.Usage);
+        }
+        catch (OrchestrateException e)
+        {
+            return WriteError(e.Message, e.ExitCode);
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            // kept from previous implementation: every expected failure is "Error: <message>" and exit 2
+            return WriteError(e.Message, ExitCode.Usage);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return WriteError("cancelled", ExitCode.Aborted);
+        }
+    }
+
+    // the single error boundary: expected failures print one line, a stack trace means a bug
+    ExitCode WriteError(string message, ExitCode exitCode)
+    {
+        env.Error.WriteLine($"Error: {message}");
+        return exitCode;
+    }
+
+    CommandApp Build(Route route)
+    {
         var app = new CommandApp(AppInfo.NAME)
         {
             new CommandUsage("Usage: {NAME} <command> [options]"),
-            BLANK_LINE,
-            "Describe what this tool does in one line.",
-            BLANK_LINE,
-            new HelpOption(),
-            new VersionOption($"{env.Version} ({RuntimeInformation.RuntimeIdentifier})"),
-            BLANK_LINE,
-            Stats(),
-            Doctor(),
-            Skill(),
+            HelpText.BLANK,
+            HelpText.DESCRIPTION,
+            HelpText.BLANK,
+            new HelpOption("h|help", "Show this message and exit"),
+            new VersionOption($"{env.Version} ({RuntimeInformation.RuntimeIdentifier})", "version", "Show the version and runtime id and exit"),
+            HelpText.BLANK,
         };
+
+        foreach (var spec in HelpText.Commands)
+        {
+            app.Add(ConfigCommand(spec, route));
+        }
+
+        app.Add(ModelsCommand(route));
+        app.Add(HeartbeatCli.Create(env, ct, code => _result = code));
         app.Add(Help(app));
-        app.Add(BLANK_LINE);
-        foreach (var line in HelpText.RootExamples)
+        foreach (var line in HelpText.RootFooter)
         {
             app.Add(line);
         }
-
-        var parserExit = await app.RunAsync(args);
-        // the parser reports bad args as 1, which is our "failed"; commands always set _result
-        return _result ?? (parserExit == 0 ? ExitCode.Success : ExitCode.Usage);
+        return app;
     }
 
-    Command Stats()
+    // flags are parsed by Route so their errors stay byte-identical, the options declared here are what --help shows
+    Command ConfigCommand(CommandSpec spec, Route route)
     {
-        var dir = new List<string>();
-        string? limit = null;
-        return Define("stats", "Count the files under a directory and list the largest",
-            [
-                new Opt("<dir>", "Directory to scan", dir),
-                new Opt("limit=", "List the largest {N} files, 0 for all (default 20)", v => limit = v),
-            ],
-            (run, token) => new StatsCommand(run).RunAsync(new StatsOptions(dir[0], ParseLimit(limit)), token),
-            json: true);
+        var command = Declare(new Command(spec.Name, spec.Summary), spec);
+        command.Add(async (_, _) => await Execute(route));
+        return command;
     }
 
-    Command Doctor() => Define("doctor", "Check that the tools this one needs are installed",
-        [],
-        (run, token) => new DoctorCommand(run).RunAsync(new DoctorOptions(), token),
-        json: true);
+    Command ModelsCommand(Route route)
+    {
+        var models = Declare(new Command(HelpText.Models.Name, HelpText.Models.Summary), HelpText.Models);
+        foreach (var spec in HelpText.ModelsCommands)
+        {
+            var sub = Declare(new Command(spec.Name, spec.Summary), spec);
+            sub.Add(async (_, _) => await Execute(route));
+            models.Add(sub);
+        }
 
-    Command Skill() => Define("skill", "Print the agent skill (SKILL.md) to stdout",
-        [],
-        (_, token) => new SkillCommand().RunAsync(new SkillOptions(), token));
+        // the subcommand list prints where the first subcommand was added, so the notes follow it
+        foreach (var line in HelpText.ModelsBody)
+        {
+            models.Add(line);
+        }
+        return models;
+    }
 
-    // long help: examples first, then the command's own --help
+    static Command Declare(Command command, CommandSpec spec)
+    {
+        command.Add(new CommandUsage());
+        command.Add(HelpText.BLANK);
+        command.Add(spec.Summary + ".");
+        command.Add(HelpText.BLANK);
+        foreach (var (prototype, description) in spec.Options)
+        {
+            command.Add(prototype, description, _ => { });
+        }
+
+        command.Add(new HelpOption("h|help", "Show this message and exit"));
+        command.Add(HelpText.BLANK);
+        foreach (var line in spec.Body)
+        {
+            command.Add(line);
+        }
+        return command;
+    }
+
+    async ValueTask<int> Execute(Route route)
+    {
+        _result = await route.Run!(new RunContext(env), ct);
+        return (int)_result;
+    }
+
+    // `orchestrate help` is the root help, `orchestrate help <command>` is that command's --help
     Command Help(CommandApp app)
     {
         var target = new List<string>();
@@ -110,106 +143,11 @@ public sealed class OrchestrateApp(CliEnvironment env, CancellationToken ct)
                     return ValueTask.FromResult((int)_result);
                 }
 
-                var command = app.OfType<Command>().FirstOrDefault(c => c.Name == target[0]);
-                if (command is null)
-                {
-                    ctx.Error.WriteLine($"{AppInfo.NAME} help: unknown command '{target[0]}'");
-                    ctx.Error.WriteLine($"  try: {AppInfo.NAME} --help");
-                    _result = ExitCode.Usage;
-                    return ValueTask.FromResult((int)_result);
-                }
-
+                var command = app.OfType<Command>().FirstOrDefault(c => c.Name == target[0])
+                    ?? throw OrchestrateException.Usage($"Unknown command '{target[0]}'. Run orchestrate --help.");
                 command.ShowHelp(ctx.RunConfig);
                 return ValueTask.FromResult((int)_result);
             },
         };
-    }
-
-    Command Define(string name, string description, IEnumerable<Opt> options, Func<RunContext, CancellationToken, Task<ExitCode>> action, bool json = false)
-    {
-        var common = new CommonArgs();
-        var command = new Command(name, description) { new HelpOption() };
-        foreach (var option in options)
-        {
-            option.AddTo(command);
-        }
-
-        if (json)
-        {
-            new Opt("json", "JSON on stdout, one object per line", _ => common.Json = true).AddTo(command);
-        }
-
-        new Opt("agent", "Agent output: plain, never prompts, summary line on stderr", _ => common.Agent = true).AddTo(command);
-        new Opt("plain", "Plain output even on a terminal", _ => common.Plain = true).AddTo(command);
-        new Opt("verbose", "Show child process output on stderr", _ => common.Verbose = true).AddTo(command);
-        foreach (var line in HelpText.CommandHelp(name))
-        {
-            command.Add(line);
-        }
-
-        command.Add(async (_, _) =>
-        {
-            _result = await Execute(name, common, action);
-            return (int)_result;
-        });
-        return command;
-    }
-
-    // the single error boundary: expected failures print message plus hint, a stack trace means a bug
-    async Task<ExitCode> Execute(string name, CommonArgs common, Func<RunContext, CancellationToken, Task<ExitCode>> action)
-    {
-        var mode = OutputModes.Detect(common.Json, common.Plain, common.Agent, env);
-        var reporter = OutputModes.Create(mode, common.Verbose, env);
-        var run = new RunContext(name, env, mode, reporter);
-        try
-        {
-            var exitCode = await action(run, ct);
-            WriteAgentFooter(run);
-            return exitCode;
-        }
-        catch (OrchestrateException e)
-        {
-            WriteError(mode, reporter, e.Message, e.Hint, e.ExitCode);
-            return e.ExitCode;
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-            WriteError(mode, reporter, "cancelled", null, ExitCode.Aborted);
-            return ExitCode.Aborted;
-        }
-    }
-
-    // one line an agent can read last: `stats: 1234 files, 56.7 MB, 12ms`
-    static void WriteAgentFooter(RunContext run)
-    {
-        if (run.Mode == OutputMode.Agent && run.Summary is { } summary)
-        {
-            Console.Error.WriteLine($"{run.Command}: {summary}, {Durations.Format(run.Elapsed)}");
-        }
-    }
-
-    static void WriteError(OutputMode mode, IReporter reporter, string message, string? hint, ExitCode exitCode)
-    {
-        if (mode == OutputMode.Json)
-        {
-            Console.Error.WriteLine(JsonSerializer.Serialize(new ErrorLine(message, hint, (int)exitCode), OrchestrateJson.Readable.ErrorLine));
-            return;
-        }
-
-        reporter.Error($"{AppInfo.NAME}: {message}", hint);
-    }
-
-    static int ParseLimit(string? text)
-    {
-        if (text is null)
-        {
-            return DirectoryStats.DEFAULT_LIMIT;
-        }
-
-        if (!int.TryParse(text, out var limit) || limit < 0)
-        {
-            throw OrchestrateException.Usage($"invalid limit '{text}'", $"try: {AppInfo.NAME} stats . --limit 0");
-        }
-        return limit;
     }
 }
