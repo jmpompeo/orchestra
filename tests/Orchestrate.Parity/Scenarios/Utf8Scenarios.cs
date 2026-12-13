@@ -3,6 +3,10 @@ namespace Orchestrate.Parity;
 // output that names a path with characters outside ascii. the old exe wrote redirected output in the console code page
 public static class Utf8Scenarios
 {
+    // the characters the scenarios use, and what the old exe wrote for them on windows
+    public const string NON_ASCII = "\u00e9\u65e5\u672c";
+    public const string LEGACY_MANGLED = "\uFFFD??";
+
     const string DIR = "{project}/run-é日本";
 
     public static IEnumerable<Scenario> Get()

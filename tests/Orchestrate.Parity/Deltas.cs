@@ -42,8 +42,7 @@ public static partial class Deltas
                 && hunk.Golden.Zip(hunk.Actual).All(pair => IsRelativeBecameDefault(pair.First, pair.Second))),
         new(UTF8_OUTPUT, "redirected output is UTF-8: characters the old exe wrote in the console code page (or lost) are written intact",
             hunk => hunk.Golden.Count == hunk.Actual.Count && hunk.Golden.Count > 0
-                && hunk.Golden.Zip(hunk.Actual).All(pair => IsMangledAsciiSkeleton(pair.First, pair.Second))
-                && hunk.Actual.Any(line => line.Any(c => c > '\u007f'))),
+                && hunk.Golden.Zip(hunk.Actual).All(pair => IsUtf8Fixed(hunk, pair.First, pair.Second))),
         new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
@@ -277,60 +276,21 @@ public static partial class Deltas
     static bool IsAbsolute(string path) =>
         path.Length > 0 && (path.StartsWith("<APPDATA>\\", StringComparison.Ordinal) || path[0] is '/' or '\\' || path.Length > 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '/' or '\\');
 
-    // two output lines that are the same text except where the old exe lost a character: both sides keep their ascii,
-    // the new side has real characters where the old one has '?' or U+FFFD or a code page character, or an en or em
-    // dash where the old one has a hyphen
-    static bool IsMangledAsciiSkeleton(string golden, string actual)
+    // the old exe lost the three characters of the scenarios' non-ASCII text in the console code page: a replacement character and two question marks
+    const string LEGACY_MANGLED = Utf8Scenarios.LEGACY_MANGLED;
+
+    // the one line of `cursor-rules --print` with dashes, which the console code page wrote as hyphens
+    const string RULES_LINE_OLD = "| establish root cause before editing, and recommend-or when requested, apply-the";
+    const string RULES_LINE_NEW = "| establish root cause before editing, and recommend\u2014or when requested, apply\u2014the";
+
+    static bool IsUtf8Fixed(DeltaHunk hunk, string golden, string actual)
     {
-        if (golden == actual || actual.Contains('\uFFFD'))
+        if (golden.Contains(LEGACY_MANGLED, StringComparison.Ordinal))
         {
-            return false;
+            return actual == golden.Replace(LEGACY_MANGLED, Utf8Scenarios.NON_ASCII, StringComparison.Ordinal);
         }
 
-        var before = 0;
-        var after = 0;
-        while (before < golden.Length || after < actual.Length)
-        {
-            // the console code page has no dash characters and wrote a hyphen for them
-            if (before < golden.Length && after < actual.Length && golden[before] == '-' && actual[after] is '\u2013' or '\u2014')
-            {
-                before++;
-                after++;
-                continue;
-            }
-
-            var oldIsAscii = before < golden.Length && golden[before] is > '\u0000' and < '\u007f' && golden[before] != '?';
-            var newIsAscii = after < actual.Length && actual[after] is > '\u0000' and < '\u007f';
-            if (oldIsAscii || newIsAscii)
-            {
-                // an ascii character must be the same on both sides
-                if (!(oldIsAscii && newIsAscii && golden[before] == actual[after]))
-                {
-                    return false;
-                }
-                before++;
-                after++;
-                continue;
-            }
-
-            // a run of non-ascii text on the new side stands for a run of lost characters on the old side
-            var oldStart = before;
-            var newStart = after;
-            while (before < golden.Length && !(golden[before] is > '\u0000' and < '\u007f' && golden[before] != '?'))
-            {
-                before++;
-            }
-            while (after < actual.Length && !(actual[after] is > '\u0000' and < '\u007f'))
-            {
-                after++;
-            }
-            if (before == oldStart || after == newStart)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return hunk.ScenarioId.StartsWith("cli/cursor-rules-print", StringComparison.Ordinal) && golden == RULES_LINE_OLD && actual == RULES_LINE_NEW;
     }
 
     // a stream with mixed line endings shows a stray carriage return as <CR>, after the space

@@ -618,20 +618,22 @@ public class HarnessTests
         await Assert.That(extraLine.Passed).IsFalse();
     }
 
-    static Verdict Utf8(string golden, string actual) =>
-        Real.Judge("s", [Deltas.UTF8_OUTPUT], Step(0, Out(golden), STDERR_NONE), Step(0, Out(actual), STDERR_NONE));
+    const string NON_ASCII = Utf8Scenarios.NON_ASCII;
+    const string MANGLED = Utf8Scenarios.LEGACY_MANGLED;
+    const string DASH_OLD = "establish root cause before editing, and recommend-or when requested, apply-the";
+    const string DASH_NEW = "establish root cause before editing, and recommend—or when requested, apply—the";
+
+    static Verdict Utf8(string golden, string actual, string scenario = "utf8/doctor-with-a-non-ascii-home") =>
+        Real.Judge(scenario, [Deltas.UTF8_OUTPUT], Step(0, Out(golden), STDERR_NONE), Step(0, Out(actual), STDERR_NONE));
 
     [Test]
-    public async Task Utf8_output_accepts_lost_characters_coming_back()
+    public async Task Utf8_output_accepts_the_lost_characters_coming_back_exactly()
     {
         foreach (var (before, after) in new[]
         {
-            ("<PROJECT>\\run-\uFFFD??\\heartbeat.js", "<PROJECT>\\run-\u00e9\u65e5\u672c\\heartbeat.js"),
-            ("Home: <HOME>/\uFFFD??", "Home: <HOME>/\u00e9\u65e5\u672c"),
-            ("State: a-??-b", "State: a-\u00e9\u65e5-b"),
-            ("State: a-\u0082-b", "State: a-\u00e9-b"),
-            ("recommend-or when requested, apply-the", "recommend\u2014or when requested, apply\u2014the"),
-            ("a-b", "a\u2013b"),
+            ($"<PROJECT>\\run-{MANGLED}\\heartbeat.js", $"<PROJECT>\\run-{NON_ASCII}\\heartbeat.js"),
+            ($"Home: <HOME>/{MANGLED}", $"Home: <HOME>/{NON_ASCII}"),
+            ($"Error: State file is invalid JSON: <STATE>/{MANGLED}\\state.json. Move it aside", $"Error: State file is invalid JSON: <STATE>/{NON_ASCII}\\state.json. Move it aside"),
         })
         {
             var verdict = Utf8(before, after);
@@ -641,19 +643,33 @@ public class HarnessTests
     }
 
     [Test]
+    public async Task Utf8_output_rejects_mojibake_and_any_other_text_for_the_lost_characters()
+    {
+        foreach (var after in new[]
+        {
+            "Home: <HOME>/Ã©æ—¥æœ¬",
+            "Home: <HOME>/é日",
+            "Home: <HOME>/é日本本",
+            "Home: <HOME>/e日本",
+            "Home: <HOME>/é??",
+            "Home: <HOME>/",
+            "Home: <HOME>/x",
+            $"Home: <HOME>/{NON_ASCII} ",
+            $"Home:<HOME>/{NON_ASCII}",
+        })
+        {
+            await Assert.That(Utf8($"Home: <HOME>/{MANGLED}", after).Passed).IsFalse();
+        }
+    }
+
+    [Test]
     public async Task Utf8_output_rejects_a_change_to_the_ascii_around_the_characters()
     {
         foreach (var (before, after) in new[]
         {
-            ("Home: <HOME>/\uFFFD??", "Home: <HOMES>/\u00e9\u65e5\u672c"),
-            ("Home: <HOME>/\uFFFD??", "Home: <HOME>/\u00e9\u65e5\u672c/more"),
-            ("Home: <HOME>/\uFFFD??", "Home:<HOME>/\u00e9\u65e5\u672c"),
-            ("run-\uFFFD??\\heartbeat.js", "run-\u00e9\u65e5\u672c\\other.js"),
-            ("Error: x", "Error: y\u00e9"),
-            ("a+b", "a\u2014b"),
-            ("a b", "a\u2014b"),
-            ("a-b", "a\u2014\u2014b"),
-            ("a-b", "a\u2212b"),
+            ($"Home: <HOME>/{MANGLED}", $"Home: <HOMES>/{NON_ASCII}"),
+            ($"run-{MANGLED}\\heartbeat.js", $"run-{NON_ASCII}\\other.js"),
+            ("Error: x", "Error: yé"),
         })
         {
             await Assert.That(Utf8(before, after).Passed).IsFalse();
@@ -661,18 +677,23 @@ public class HarnessTests
     }
 
     [Test]
-    public async Task Utf8_output_rejects_output_that_is_still_mangled_or_has_nothing_non_ascii()
+    public async Task Utf8_output_accepts_the_two_dashes_of_the_cursor_rules_and_nothing_else()
     {
-        await Assert.That(Utf8("Home: <HOME>/\uFFFD??", "Home: <HOME>/\uFFFD??x").Passed).IsFalse();
-        await Assert.That(Utf8("Home: <HOME>/\u00e9\u65e5", "Home: <HOME>/\u00e9\uFFFD").Passed).IsFalse();
-        await Assert.That(Utf8("Home: <HOME>/??", "Home: <HOME>/ok").Passed).IsFalse();
-        await Assert.That(Utf8("Home: <HOME>/??", "Home: <HOME>/").Passed).IsFalse();
+        await Assert.That(Utf8(DASH_OLD, DASH_NEW, "cli/cursor-rules-print").Passed).IsTrue();
+
+        // any other hyphen turning into a dash, in the rules or anywhere else, is a regression
+        await Assert.That(Utf8(DASH_OLD, DASH_NEW.Replace("apply—the", "apply-the", StringComparison.Ordinal), "cli/cursor-rules-print").Passed).IsFalse();
+        await Assert.That(Utf8(DASH_OLD, DASH_NEW.Replace("recommend—or", "recommend-or", StringComparison.Ordinal), "cli/cursor-rules-print").Passed).IsFalse();
+        await Assert.That(Utf8(DASH_OLD, DASH_NEW.Replace("before", "be—fore", StringComparison.Ordinal), "cli/cursor-rules-print").Passed).IsFalse();
+        await Assert.That(Utf8("| a-b", "| a—b", "cli/cursor-rules-print").Passed).IsFalse();
+        await Assert.That(Utf8("| a-b", "| a–b", "cli/cursor-rules-print").Passed).IsFalse();
+        await Assert.That(Utf8(DASH_OLD, DASH_NEW, "install/fresh-codex").Passed).IsFalse();
     }
 
     [Test]
     public async Task Utf8_output_rejects_a_different_number_of_lines()
     {
-        var verdict = Real.Judge("s", [Deltas.UTF8_OUTPUT], Step(0, Out("a \uFFFD"), STDERR_NONE), Step(0, Out("a \u00e9\n| b"), STDERR_NONE));
+        var verdict = Real.Judge("utf8/doctor-with-a-non-ascii-home", [Deltas.UTF8_OUTPUT], Step(0, Out($"a {MANGLED}"), STDERR_NONE), Step(0, Out($"a {NON_ASCII}\n| b"), STDERR_NONE));
         await Assert.That(verdict.Passed).IsFalse();
     }
 
