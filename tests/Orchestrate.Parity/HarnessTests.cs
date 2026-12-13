@@ -63,6 +63,125 @@ public class HarnessTests
         await Assert.That(verdict.Passed).IsFalse();
     }
 
+    // the real registry, judged against golden-shaped text, so a loose matcher shows up here
+    static readonly DeltaJudge Real = new(Deltas.All);
+
+    static string Step(int exit, string stdout, string stderr) =>
+        $"== step 1: run\nargs: x\nexit: {exit}\n{stdout}\n{stderr}\ntree changes:\n  (none)";
+
+    const string STDOUT_OLD = "stdout (eol=LF final-newline=yes):\n| old help";
+    const string STDOUT_NEW = "stdout (eol=LF final-newline=yes):\n| new help\n| more help";
+    const string STDOUT_NONE = "stdout: (empty)";
+    const string STDERR_NONE = "stderr: (empty)";
+    const string STDERR_UNKNOWN = "stderr (eol=CRLF final-newline=yes):\n| Error: Unknown command '--version'. Run orchestrate --help.";
+
+    [Test]
+    public async Task Help_text_accepts_a_change_confined_to_stdout()
+    {
+        var verdict = Real.Judge("s", [Deltas.HELP_TEXT], Step(0, STDOUT_OLD, STDERR_NONE), Step(0, STDOUT_NEW, STDERR_NONE));
+        await Assert.That(verdict.Passed).IsTrue();
+    }
+
+    [Test]
+    public async Task Help_text_rejects_an_exit_code_change()
+    {
+        var verdict = Real.Judge("s", [Deltas.HELP_TEXT], Step(2, STDOUT_NONE, STDERR_NONE), Step(0, STDOUT_NEW, STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Help_text_rejects_an_error_turning_into_help()
+    {
+        var verdict = Real.Judge("s", [Deltas.HELP_TEXT], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(0, STDOUT_NEW, STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Help_text_rejects_a_new_stderr_header()
+    {
+        var verdict = Real.Judge("s", [Deltas.HELP_TEXT], Step(0, STDOUT_OLD, STDERR_NONE), Step(0, STDOUT_OLD, "stderr (eol=LF final-newline=yes):\n| warning"));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Help_text_rejects_a_rewording_of_the_stderr_message_itself()
+    {
+        var verdict = Real.Judge("s", [Deltas.HELP_TEXT], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(2, STDOUT_NONE, STDERR_UNKNOWN.Replace("Unknown command", "No such command", StringComparison.Ordinal)));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Version_flag_accepts_the_version_line_and_nothing_else()
+    {
+        var verdict = Real.Judge("s", [Deltas.VERSION_FLAG], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(0, "stdout (eol=LF final-newline=yes):\n| 1.2.3 (win-x64)", STDERR_NONE));
+        await Assert.That(verdict.Passed).IsTrue();
+    }
+
+    [Test]
+    public async Task Version_flag_rejects_added_stderr_lines()
+    {
+        var verdict = Real.Judge("s", [Deltas.VERSION_FLAG], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(0, "stdout (eol=LF final-newline=yes):\n| 1.2.3 (win-x64)", "stderr (eol=LF final-newline=yes):\n| warning: something"));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Version_flag_rejects_a_malformed_version_line()
+    {
+        foreach (var line in new[] { "| 1.2 (win-x64)", "| 1.2.3", "| version 1.2.3 (win-x64)", "| 1.2.3 (WIN)" })
+        {
+            var verdict = Real.Judge("s", [Deltas.VERSION_FLAG], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(0, "stdout (eol=LF final-newline=yes):\n" + line, STDERR_NONE));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Version_flag_rejects_extra_stdout_lines()
+    {
+        var verdict = Real.Judge("s", [Deltas.VERSION_FLAG], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(0, "stdout (eol=LF final-newline=yes):\n| 1.2.3 (win-x64)\n| and more", STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Version_flag_rejects_a_failing_exit_code()
+    {
+        var verdict = Real.Judge("s", [Deltas.VERSION_FLAG], Step(2, STDOUT_NONE, STDERR_UNKNOWN), Step(2, "stdout (eol=LF final-newline=yes):\n| 1.2.3 (win-x64)", STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Crash_exit_code_accepts_one_crash_code_becoming_another()
+    {
+        var verdict = Real.Judge("s", [Deltas.CRASH_EXIT_CODE], Step(-1073741819, STDOUT_NONE, STDERR_NONE), Step(-6, STDOUT_NONE, STDERR_NONE));
+        await Assert.That(verdict.Passed).IsTrue();
+    }
+
+    [Test]
+    public async Task Crash_exit_code_rejects_a_golden_that_was_not_a_crash()
+    {
+        foreach (var (before, after) in new[] { (0, -1), (2, -1), (1, -6) })
+        {
+            var verdict = Real.Judge("s", [Deltas.CRASH_EXIT_CODE], Step(before, STDOUT_NONE, STDERR_NONE), Step(after, STDOUT_NONE, STDERR_NONE));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Crash_exit_code_rejects_a_crash_that_stopped_crashing()
+    {
+        foreach (var after in new[] { 0, 1, 2 })
+        {
+            var verdict = Real.Judge("s", [Deltas.CRASH_EXIT_CODE], Step(-1073741819, STDOUT_NONE, STDERR_NONE), Step(after, STDOUT_NONE, STDERR_NONE));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Crash_exit_code_rejects_a_hunk_that_changes_more_than_the_exit_line()
+    {
+        var verdict = Real.Judge("s", [Deltas.CRASH_EXIT_CODE], Step(-1073741819, STDOUT_NONE, STDERR_NONE), Step(-6, STDOUT_OLD, STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
     [Test]
     public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
     {
