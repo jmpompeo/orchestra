@@ -3,31 +3,31 @@ using Orchestrate.Shared;
 
 namespace Orchestrate.Features.Update;
 
+public enum PlatformOs
+{
+    Windows,
+    Linux,
+    MacOs,
+    Other,
+}
+
 // the release asset suffix for this machine
 public static class RuntimeIds
 {
-    public static string Current()
+    public static string Current() => For(CurrentOs(), RuntimeInformation.ProcessArchitecture, RuntimeInformation.OSDescription);
+
+    public static PlatformOs CurrentOs() =>
+        OperatingSystem.IsWindows() ? PlatformOs.Windows
+        : OperatingSystem.IsLinux() ? PlatformOs.Linux
+        : OperatingSystem.IsMacOS() ? PlatformOs.MacOs
+        : PlatformOs.Other;
+
+    public static string For(PlatformOs os, Architecture architecture, string osDescription) => (os, architecture) switch
     {
-        var architecture = RuntimeInformation.ProcessArchitecture;
-        if (OperatingSystem.IsMacOS() && architecture == Architecture.Arm64)
-        {
-            return "osx-arm64";
-        }
-
-        if (OperatingSystem.IsMacOS() && architecture == Architecture.X64)
-        {
-            return "osx-x64";
-        }
-
-        if (OperatingSystem.IsLinux() && architecture == Architecture.X64)
-        {
-            return "linux-x64";
-        }
-
-        if (OperatingSystem.IsWindows() && architecture == Architecture.X64)
-        {
-            return "win-x64";
-        }
-        throw OrchestrateException.Usage($"No self-contained release asset is available for {RuntimeInformation.OSDescription} / {architecture}.");
-    }
+        (PlatformOs.MacOs, Architecture.Arm64) => "osx-arm64",
+        (PlatformOs.MacOs, Architecture.X64) => "osx-x64",
+        (PlatformOs.Linux, Architecture.X64) => "linux-x64",
+        (PlatformOs.Windows, Architecture.X64) => "win-x64",
+        _ => throw OrchestrateException.Usage($"No self-contained release asset is available for {osDescription} / {architecture}."),
+    };
 }
