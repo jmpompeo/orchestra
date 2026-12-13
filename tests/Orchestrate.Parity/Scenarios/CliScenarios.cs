@@ -13,6 +13,9 @@ public static class CliScenarios
             ("cli/help-word", ["help"]),
             ("cli/help-ignores-extra-args", ["--help", "bogus"]),
             ("cli/help-uppercase-is-unknown", ["HELP"]),
+            ("cli/help-unknown-topic", ["help", "bogus"]),
+            ("cli/help-known-topic-extra-args", ["help", "install", "extra"]),
+            ("cli/install-help-with-bad-tools", ["install", "--tools", "bogus", "--help"]),
             ("cli/unknown-command", ["bogus"]),
             ("cli/unknown-command-uppercase", ["BOGUS"]),
             ("cli/unknown-option", ["status", "--bogus"]),
@@ -80,7 +83,7 @@ public static class CliScenarios
 
     static string[] ExpectedDeltas(string id) => id switch
     {
-        "cli/no-args" or "cli/help-long" or "cli/help-short" or "cli/help-word" or "cli/help-ignores-extra-args" or "cli/models-uppercase-dispatches" => [Deltas.HELP_TEXT],
+        "cli/no-args" or "cli/help-long" or "cli/help-short" or "cli/help-word" or "cli/help-ignores-extra-args" or "cli/help-unknown-topic" or "cli/help-known-topic-extra-args" or "cli/models-uppercase-dispatches" => [Deltas.HELP_TEXT],
         "cli/version-flag-is-unknown" => [Deltas.VERSION_FLAG],
         _ => [],
     };
