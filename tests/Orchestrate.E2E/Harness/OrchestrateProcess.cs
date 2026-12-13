@@ -24,6 +24,8 @@ public static class OrchestrateProcess
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             RedirectStandardInput = true,
+            // a child with no window gets its own console on windows, with the OEM code page, like a script run by a service
+            CreateNoWindow = true,
             StandardErrorEncoding = Encoding.UTF8,
         };
         if (options?.WorkingDirectory is { } directory)
