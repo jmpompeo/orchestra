@@ -2,11 +2,35 @@ using System.Collections.Concurrent;
 
 namespace Orchestrate.Parity;
 
-// stage 4 fills this in. each entry is one approved behavior change with a matcher that accepts only that change.
-// empty on purpose while the suite pins the legacy exe.
-public static class Deltas
+// each entry is one approved behavior change of the rebuild, with a matcher that accepts only that change.
+// a scenario opts in with .Expect(id); anything else that differs fails
+public static partial class Deltas
 {
-    public static readonly IReadOnlyList<Delta> All = [];
+    public const string HELP_TEXT = "help-text";
+    public const string VERSION_FLAG = "version-flag";
+    public const string CRASH_EXIT_CODE = "crash-exit-code";
+
+    public static readonly IReadOnlyList<Delta> All =
+    [
+        new(HELP_TEXT, "help requests print the new per-command help; only stdout text changes, exit code and stderr do not",
+            hunk => hunk.Golden.Concat(hunk.Actual).All(IsStdoutLine)),
+        new(VERSION_FLAG, "--version prints '<version> (<rid>)' and exits 0 instead of 'Unknown command'",
+            hunk => hunk.Golden.Any(line => line.Contains("Unknown command '--version'", StringComparison.Ordinal))
+                && hunk.Actual.Contains("exit: 0")
+                && hunk.Actual.Any(line => VersionLine().IsMatch(line))),
+        // an unhandled exception still crashes; the clr and a nativeaot fail-fast report different negative codes
+        new(CRASH_EXIT_CODE, "a crash exits with the native fail-fast code instead of the clr one",
+            hunk => hunk.Golden.Count == 1 && hunk.Actual.Count == 1
+                && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
+    ];
+
+    static bool IsStdoutLine(string line) => line.StartsWith("stdout", StringComparison.Ordinal) || line.StartsWith("| ", StringComparison.Ordinal) || line == "|";
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| \d+\.\d+\.\d+\S* \([a-z]+-[a-z0-9]+\)$")]
+    private static partial System.Text.RegularExpressions.Regex VersionLine();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^exit: -\d+$")]
+    private static partial System.Text.RegularExpressions.Regex CrashExit();
 }
 
 public static class DeltaLedger

@@ -92,13 +92,13 @@ public static class InstallScenarios
             .Seed(sb => sb.Write("state/state.json", "null"))
             .Run(Fx.Install("cursor"))
             .Run(Fx.Install("claude", "--dry-run"));
-        yield return ScenarioBuilder.New("install/state-missing-files-crashes")
+        yield return ScenarioBuilder.New("install/state-missing-files-crashes").Expect(Deltas.CRASH_EXIT_CODE)
             .Seed(sb => sb.Write("state/state.json", "{}"))
             .RunCrash(Fx.Install("claude", "--dry-run"));
-        yield return ScenarioBuilder.New("install/state-null-files-crashes")
+        yield return ScenarioBuilder.New("install/state-null-files-crashes").Expect(Deltas.CRASH_EXIT_CODE)
             .Seed(sb => sb.Write("state/state.json", "{\"Version\":1,\"Files\":null}"))
             .RunCrash(Fx.Install("claude", "--dry-run"));
-        yield return ScenarioBuilder.New("install/state-lowercase-keys")
+        yield return ScenarioBuilder.New("install/state-lowercase-keys").Expect(Deltas.CRASH_EXIT_CODE)
             .Seed(sb => sb.Write("state/state.json", "{\"version\":1,\"files\":{}}"))
             .RunCrash(Fx.Install("cursor"));
         yield return ScenarioBuilder.New("install/state-extra-properties-and-version")

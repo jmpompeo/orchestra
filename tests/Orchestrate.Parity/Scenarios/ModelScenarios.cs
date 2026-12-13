@@ -36,7 +36,7 @@ public static class ModelScenarios
     {
         foreach (var help in new[] { new string[] { }, ["help"], ["--help"], ["-h"], ["help", "extra"] })
         {
-            yield return ScenarioBuilder.New("models/help-" + (help.Length == 0 ? "no-args" : string.Join('-', help))).Run(["models", .. help]);
+            yield return ScenarioBuilder.New("models/help-" + (help.Length == 0 ? "no-args" : string.Join('-', help))).Expect(Deltas.HELP_TEXT).Run(["models", .. help]);
         }
         yield return ScenarioBuilder.New("models/unknown-subcommand").Run("models", "bogus");
         yield return ScenarioBuilder.New("models/subcommand-is-case-sensitive").Run("models", "INSPECT", "--tool", "codex");

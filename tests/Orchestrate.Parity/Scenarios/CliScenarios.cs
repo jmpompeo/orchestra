@@ -58,11 +58,11 @@ public static class CliScenarios
         ];
         foreach (var (id, args) in simple)
         {
-            yield return ScenarioBuilder.New(id).Run(args);
+            yield return ScenarioBuilder.New(id).Expect(ExpectedDeltas(id)).Run(args);
         }
         yield return ScenarioBuilder.New("cli/install-without-tools-ignores-piped-answer").RunIn("c\n", "install");
         yield return ScenarioBuilder.New("cli/init-project-without-tools-ignores-piped-answer").RunIn("all\n", "init-project");
-        yield return ScenarioBuilder.New("cli/help-ignores-stdin").RunIn("whatever\n", "--help");
+        yield return ScenarioBuilder.New("cli/help-ignores-stdin").Expect(Deltas.HELP_TEXT).RunIn("whatever\n", "--help");
 
         yield return ScenarioBuilder.New("status/after-install-all").Run(Fx.Install("all")).Run("status");
         yield return ScenarioBuilder.New("status/after-install-codex").Run(Fx.Install("codex")).Run("status");
@@ -77,4 +77,11 @@ public static class CliScenarios
         yield return ScenarioBuilder.New("doctor/ignores-invalid-state").Seed(sb => sb.Write("state/state.json", "{")).Run("doctor");
         yield return ScenarioBuilder.New("doctor/does-not-create-anything").Run("doctor").Run("status");
     }
+
+    static string[] ExpectedDeltas(string id) => id switch
+    {
+        "cli/no-args" or "cli/help-long" or "cli/help-short" or "cli/help-word" or "cli/help-ignores-extra-args" or "cli/models-uppercase-dispatches" => [Deltas.HELP_TEXT],
+        "cli/version-flag-is-unknown" => [Deltas.VERSION_FLAG],
+        _ => [],
+    };
 }

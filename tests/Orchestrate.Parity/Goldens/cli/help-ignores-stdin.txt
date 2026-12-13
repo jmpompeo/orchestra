@@ -1,5 +1,5 @@
 scenario: cli/help-ignores-stdin
-deltas: (none)
+deltas: help-text
 
 == seed
   + home  D (empty directory)

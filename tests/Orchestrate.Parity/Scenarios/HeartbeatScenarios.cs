@@ -9,7 +9,7 @@ public static class HeartbeatScenarios
     {
         foreach (var args in new[] { new string[] { }, ["--help"], ["-h"], ["--help", "extra"] })
         {
-            yield return ScenarioBuilder.New("heartbeat/help-" + (args.Length == 0 ? "no-args" : string.Join('-', args).Replace("--", "", StringComparison.Ordinal))).Run(["heartbeat", .. args]);
+            yield return ScenarioBuilder.New("heartbeat/help-" + (args.Length == 0 ? "no-args" : string.Join('-', args).Replace("--", "", StringComparison.Ordinal))).Expect(Deltas.HELP_TEXT).Run(["heartbeat", .. args]);
         }
         yield return ScenarioBuilder.New("heartbeat/unknown-verb").Run("heartbeat", "bogus");
         yield return ScenarioBuilder.New("heartbeat/help-word-is-an-unknown-verb").Run("heartbeat", "help");

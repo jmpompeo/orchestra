@@ -1,5 +1,5 @@
 scenario: heartbeat/help--h
-deltas: (none)
+deltas: help-text
 
 == seed
   + home  D (empty directory)
