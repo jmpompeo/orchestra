@@ -19,7 +19,5 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="XenoAtom.CommandLine" />
-    <PackageReference Include="XenoAtom.Terminal" />
-    <PackageReference Include="XenoAtom.Terminal.UI" />
   </ItemGroup>
 </Project>

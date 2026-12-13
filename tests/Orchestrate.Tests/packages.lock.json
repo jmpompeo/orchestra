@@ -106,25 +106,10 @@
           "TUnit.Core": "1.90.6"
         }
       },
-      "Wcwidth": {
-        "type": "Transitive",
-        "resolved": "4.0.1",
-        "contentHash": "PMU8u3pGf9nUkee39KMrB8qqId7u7kyGWaZpOh9E4Mal3xChq+relS/hHQOicGAswyzi7F5DjXjac0mTnRBX8Q=="
-      },
-      "XenoAtom.Ansi": {
-        "type": "Transitive",
-        "resolved": "1.7.1",
-        "contentHash": "TXxP5wKT4kMJBEG72crUoMPPntykmZhCizq2LNO21gk/GgGBxzcKA+CoewJNKe/qfncS3Zkd4ss4VbHsdE5BKA==",
-        "dependencies": {
-          "Wcwidth": "4.0.1"
-        }
-      },
       "orchestrate": {
         "type": "Project",
         "dependencies": {
-          "XenoAtom.CommandLine": "[2.1.0, )",
-          "XenoAtom.Terminal": "[2.5.0, )",
-          "XenoAtom.Terminal.UI": "[3.12.0, )"
+          "XenoAtom.CommandLine": "[2.1.0, )"
         }
       },
       "XenoAtom.CommandLine": {
@@ -132,25 +117,6 @@
         "requested": "[2.1.0, )",
         "resolved": "2.1.0",
         "contentHash": "/A3Sn+n8ld+vAFmWJniCcqRlPM0e+bF9yxb+NAfIM2Fun1XEVXWKpsZXXjYBn2XkNvcTvl6waerEFmRn6odmGg=="
-      },
-      "XenoAtom.Terminal": {
-        "type": "CentralTransitive",
-        "requested": "[2.5.0, )",
-        "resolved": "2.5.0",
-        "contentHash": "Y4Ty4VLsz5G52ovVdI9IDzLVg0hC3Qp/3YPaDg0CjQxbWSMnl4Fpy9NRucMPM7okjwZFqcxyQ3WiTbfeQP+PWg==",
-        "dependencies": {
-          "XenoAtom.Ansi": "1.7.1"
-        }
-      },
-      "XenoAtom.Terminal.UI": {
-        "type": "CentralTransitive",
-        "requested": "[3.12.0, )",
-        "resolved": "3.12.0",
-        "contentHash": "xYATFMVpCZQT+yGxuwx4AU8ZYFqP4kS5SIbl2jCwfQbps/TbiD/NDDghMSZ1fBY1D1KSM3jzjDAIsFYzofoGeA==",
-        "dependencies": {
-          "XenoAtom.Ansi": "1.7.1",
-          "XenoAtom.Terminal": "2.5.0"
-        }
       }
     }
   }
