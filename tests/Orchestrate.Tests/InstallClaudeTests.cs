@@ -82,7 +82,7 @@ public class InstallClaudeTests
         var install = await new Features.Install.InstallCommand(new Orchestrate.Shared.RunContext(env)).RunAsync(new Features.Install.InstallOptions(null, DryRun: true, Backup: false), CancellationToken.None);
 
         await Assert.That((int)install).IsEqualTo(0);
-        await Assert.That(output.ToString()).StartsWith("Install for [c]odex, [l]aude, curs[o]r, or [a]ll (comma-separated): ");
+        await Assert.That(output.ToString()).StartsWith("Install for [c]odex, c[l]aude, curs[o]r, or [a]ll (comma-separated): ");
         await Assert.That(output.ToString()).Contains(".claude");
         await Check.That(!output.ToString().Contains(".codex", StringComparison.Ordinal), "the answer l selects Claude only");
     }

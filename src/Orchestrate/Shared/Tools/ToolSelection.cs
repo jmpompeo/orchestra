@@ -30,7 +30,7 @@ public static class ToolSelection
         return result;
     }
 
-    // --tools wins, otherwise ask on a terminal. kept from previous implementation: the prompt text and its [l]aude typo
+    // --tools wins, otherwise ask on a terminal
     public static Tool FromOptionOrPrompt(string? tools, CliEnvironment env)
     {
         if (tools is not null)
@@ -43,7 +43,7 @@ public static class ToolSelection
             throw OrchestrateException.Usage("Automated use requires --tools codex,claude,cursor (or all).");
         }
 
-        env.Out.Write("Install for [c]odex, [l]aude, curs[o]r, or [a]ll (comma-separated): ");
+        env.Out.Write("Install for [c]odex, c[l]aude, curs[o]r, or [a]ll (comma-separated): ");
         var answer = env.In.ReadLine()?.Trim().ToLowerInvariant() ?? "";
         var expanded = string.Join(',', answer.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(item => item switch
         {
