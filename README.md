@@ -1,6 +1,6 @@
 # Orchestra
 
-Orchestra is a self-contained .NET 10 CLI, `orchestrate`, for installing
+Orchestra is a single native binary built with .NET 10, `orchestrate`, for installing
 portable personal defaults, project adapters, subagent definitions, and skills
 for evidence-driven debugging, feature delivery, project-harness bootstrapping,
 and long-running sessions across Codex, Claude Code, and Cursor. The public
@@ -35,6 +35,15 @@ for setup, monitoring, budgets, and tool-specific behavior.
 
 See [INSTALL.md](INSTALL.md) for setup, updates, project adoption, model
 assignments, work/personal boundaries, and safe uninstall instructions.
+
+## Develop
+
+Run `dotnet build.cs ci` to restore, build, test, publish the native exe, and
+check it against the legacy one (`dotnet build.cs <target>` runs a single step).
+Commands live in `src/Orchestrate/Features/<Command>/`, with shared code in
+`src/Orchestrate/Shared/`; the parity corpus is `tests/Orchestrate.Parity`.
+`orchestrate <command> --help`, `orchestrate help <command>` and
+`orchestrate skill` print per-command help and the agent skill text.
 
 See [delegation evaluation](docs/delegation-evaluation.md) for the quality,
 completion-speed, and token targets and the executable coding evals.
