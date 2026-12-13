@@ -6,8 +6,6 @@ namespace Orchestrate.Shared.Ownership;
 
 public sealed class StateStore(string statePath)
 {
-    public string FilePath => statePath;
-
     public StateDocument Load()
     {
         if (!File.Exists(statePath))

@@ -6,7 +6,7 @@ Newest first. Each entry says what was decided, why, and the evidence. Supersede
 
 `orchestrate` was rebuilt from `src/AgentHarness` onto the dotnet-cli-template layout (vertical slices under `src/Orchestrate/Features`, XenoAtom.CommandLine, NativeAOT). For every input that is not a help or version request, stdout, stderr, exit code and written files stay byte-identical to the old exe. The prep and kickoff skills, the Node launchers (`JSON.parse` of `heartbeat status`), the installers and people's scripts all read that output, and nothing in the rebuild needed it to change.
 
-What did change, on purpose: per-command and per-verb help (`orchestrate <command> --help`, `orchestrate help <command>`, `orchestrate heartbeat <verb> --help`), `--version`, `orchestrate skill`, ctrl+c during `update` and `collect-claude` exits cleanly, and the release binary is NativeAOT instead of a self-contained single-file bundle.
+What did change, on purpose: per-command and per-verb help (`orchestrate <command> --help`, `orchestrate help <command>`, `orchestrate heartbeat <verb> --help`), `--version`, `orchestrate skill`, and the release binary is NativeAOT instead of a self-contained single-file bundle.
 
 Evidence: the parity corpus in `tests/Orchestrate.Parity` runs the same scenarios against the old exe (to prove the goldens) and the native exe, in `dotnet build.cs ci`.
 

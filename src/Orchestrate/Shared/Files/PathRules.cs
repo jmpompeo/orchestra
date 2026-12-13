@@ -1,6 +1,6 @@
 namespace Orchestrate.Shared.Files;
 
-// windows and macos paths compare case-insensitively in the state file, linux does not
+// only windows compares paths case-insensitively; macos and linux compare ordinally (kept from previous implementation)
 public static class PathRules
 {
     public static StringComparer Comparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;

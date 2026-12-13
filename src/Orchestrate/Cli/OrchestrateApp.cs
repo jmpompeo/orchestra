@@ -33,10 +33,6 @@ public sealed class OrchestrateApp(CliEnvironment env, CancellationToken ct)
             // kept from previous implementation: every expected failure is "Error: <message>" and exit 2
             return WriteError(e.Message, ExitCode.Usage);
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-            return WriteError("cancelled", ExitCode.Aborted);
-        }
     }
 
     // the single error boundary: expected failures print one line, a stack trace means a bug
