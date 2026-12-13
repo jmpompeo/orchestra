@@ -1,6 +1,6 @@
 namespace Orchestrate.Tests;
 
-// kept from the previous release on purpose: scripts and installers depend on these exact messages and exit codes
+// the exact messages and exit codes scripts and installers see for a bad command line. the eight deliberate changes are in docs/decisions.md
 public class ArgumentQuirkTests
 {
     static string Err(string message) => $"Error: {message}" + Environment.NewLine;

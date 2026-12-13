@@ -2,7 +2,7 @@
 
 Reference for every `orchestrate` command except `heartbeat`, which has its own section when its port lands. Behavior described here is the contract the tests check. When behavior and spec disagree, fix one of them in the same change.
 
-Everything except `--help`, `help` and `--version` is byte-for-byte what the previous release printed and wrote: same stdout, same stderr, same exit code, same files. The sections below mark the parts that look odd but are kept on purpose.
+Apart from the help text, `--version`, `orchestrate skill` and the eight corrections listed in [decisions.md](../decisions.md) (`prompt-typo`, `summary-space`, `unknown-command`, `help-anywhere`, `strict-flags`, `tools-value`, `empty-env`, `utf8-output`), what a command prints and writes is what the previous release printed and wrote: same stdout, same stderr, same exit code, same files. The sections below mark the parts that look odd but are kept on purpose.
 
 ## Commands
 
@@ -41,13 +41,23 @@ Everything except `--help`, `help` and `--version` is byte-for-byte what the pre
 
 ### How arguments are read
 
-This is hand-written, not the generic parser, so the errors stay identical to the previous release.
+This is hand-written, not the generic parser, so the errors stay the ones scripts already handle.
 
-- The command name is lowercased, then the flags after it are read **before** the name is checked. `orchestrate nope --tools` is `--tools requires a value.`, not an unknown command.
-- Every config command (install, uninstall, status, doctor, init-project, cursor-rules, update, skill) accepts all of `--tools`, `--tools=`, `--dry-run`, `--backup`, `--apply` and `--print`, whether or not it uses them. Anything else, including a stray word, is `Unknown option '<arg>'.`.
-- `--tools` takes the next argument whatever it looks like (`--tools --dry-run` means the tool list is `--dry-run`). A repeated `--tools` keeps the last one. `--tools=` and `--tools ""` are an empty list: `At least one tool is required.`.
+- A command name is matched case-insensitively (`INSTALL` works), except `help`, which only works in lowercase. An unknown name is reported first, before any flag is looked at: `orchestrate nope --bad` is `Unknown command 'nope'. Run orchestrate --help.` The name is echoed as typed. When a command (any of the table above, `models`, `heartbeat` or `help`) is within two edits of it, the message is `Unknown command 'instal'. Did you mean 'install'? Run orchestrate --help.` After an unknown command, `--help` or `-h` as the very next argument still prints the root help, exit 0.
+- A config command accepts only the flags it reads. Anything else, including a stray word, is `Unknown option '<arg>'.`, exit 2, and the first one met is the one reported. `--tools=` is the same flag as `--tools`.
+
+  | command | flags |
+  |---|---|
+  | install | `--tools`, `--dry-run`, `--backup` |
+  | uninstall | `--tools`, `--dry-run` |
+  | init-project | `--tools`, `--apply` |
+  | cursor-rules | `--print` |
+  | update | `--dry-run` |
+  | status, doctor, skill | none |
+
+- `--tools` takes the next argument, which may not start with `-`: `--tools --dry-run` is `--tools requires a value.` (`--tools=--dry-run` is the tool `--dry-run`, which is unknown). A repeated `--tools` keeps the last one. `--tools=` and `--tools ""` are an empty list: `At least one tool is required.`.
+- `--help` or `-h` anywhere after a config command prints that command's help and exits 0, whatever else is on the line (a bad flag, a bad value, a flag the command does not take). Under `models`, a help word where an option is expected does the same (`models inspect --tool codex --help`), and under `heartbeat <verb>` a help word that is not the value of an option does (`heartbeat status --dir run -h`). A value that happens to be `-h` (`--reason -h`) stays a value. `heartbeat` with an unknown verb stays `Unknown heartbeat action '<verb>'.`
 - `models` options only come as `--name value` (no `=`), a value may not start with `--`, a repeat is `Duplicate option '--tool'.`, and an option the subcommand does not take is `Unknown models option '<arg>'.`.
-- `--help` or `-h` as the first argument after a command shows that command's help. After any other flag it is `Unknown option '--help'.`, as before.
 
 ## Output
 
@@ -66,7 +76,7 @@ Results go to stdout, one line per file or fact, with these prefixes. Messages a
 | `REMOVE Orchestra block from <path>` | uninstall cut the block out of a user file. |
 | `PRESERVE <path>: <why>` | uninstall or install kept a file the user changed. |
 
-Closing lines: `Install complete: N file change(s)[ planned]. ` (the trailing space is part of the contract), `Uninstall complete: N unchanged CLI-owned file(s) [would be ]removed. Project files were not touched.`, `Project initialization complete: N file(s) created.`.
+Closing lines: `Install complete: N file change(s)[ planned].`, `Uninstall complete: N unchanged CLI-owned file(s) [would be ]removed. Project files were not touched.`, `Project initialization complete: N file(s) created.`.
 
 ### Managed block
 
@@ -91,9 +101,9 @@ Paths compare case-insensitively on Windows. Two records for the same path with 
 
 | variable | meaning |
 |---|---|
-| `AGENT_HARNESS_HOME` | The home directory install writes under. Default is the user profile. An empty value still counts as set. |
-| `AGENT_HARNESS_STATE_HOME` | The folder holding `state.json`. |
-| `XDG_STATE_HOME` | Linux and macOS only: `$XDG_STATE_HOME/agent-harness/state.json` when `AGENT_HARNESS_STATE_HOME` is unset. Without it, `~/.local/state/agent-harness/state.json`. |
+| `AGENT_HARNESS_HOME` | The home directory install writes under. Default is the user profile. An empty value counts as unset. |
+| `AGENT_HARNESS_STATE_HOME` | The folder holding `state.json`. An empty value counts as unset. |
+| `XDG_STATE_HOME` | Linux and macOS only: `$XDG_STATE_HOME/agent-harness/state.json` when `AGENT_HARNESS_STATE_HOME` is unset. Without it, `~/.local/state/agent-harness/state.json`. An empty value counts as unset. |
 
 On Windows without `AGENT_HARNESS_STATE_HOME` the state file is `%LOCALAPPDATA%\agent-harness\state.json`.
 
@@ -126,15 +136,15 @@ Every expected failure is one line on stderr, `Error: <message>`, exit 2. That c
 
 ## Prompts
 
-`install` and `init-project` without `--tools` ask `Install for [c]odex, [l]aude, curs[o]r, or [a]ll (comma-separated): ` (the `[l]aude` spelling is kept) and read one line. Accepted answers are the letters `c l o a`, the full names, or a comma-separated mix. Nothing else ever prompts. With redirected stdin the question is replaced by the error `Automated use requires --tools codex,claude,cursor (or all).`
+`install` and `init-project` without `--tools` ask `Install for [c]odex, c[l]aude, curs[o]r, or [a]ll (comma-separated): ` and read one line. Accepted answers are the letters `c l o a`, the full names, or a comma-separated mix. Nothing else ever prompts. With redirected stdin the question is replaced by the error `Automated use requires --tools codex,claude,cursor (or all).`
 
 ## Encoding
 
-The console encoding is left as the platform default, so on Windows redirected output uses the OEM code page exactly as before. The CLI's own text is ASCII.
+When stdout or stderr is redirected, the CLI writes UTF-8 without a byte order mark on every platform, so a path with non-ASCII characters reaches a script intact (`JSON.parse` of `heartbeat status`, for one). The console code page is never changed, and a terminal keeps showing Unicode as before. Line endings are the platform's.
 
 ## Help
 
-`orchestrate --help` (also `-h`, `help`, and no arguments) is one screen: what Orchestra is, usage, every command with one line, four examples, the exit codes and a pointer to `orchestrate help <command>`. `orchestrate <command> --help`, `-h` and `orchestrate help <command>` print the same text for a command: usage, what it does, each flag with its meaning, notes that matter (what is never overwritten, what is a preview), two or three real examples and the exit codes. No help line is wider than 100 columns. `orchestrate models --help` lists the two subcommands, each with its own help. Anything else after `help` (an unknown name, extra words) is the root help, exit 0, as before; a known command followed by extra words prints that command's help.
+`orchestrate --help` (also `-h`, `help`, and no arguments) is one screen: what Orchestra is, usage, every command with one line, four examples, the exit codes and a pointer to `orchestrate help <command>`. `orchestrate <command> --help`, `-h` and `orchestrate help <command>` print the same text for a command: usage, what it does, each flag with its meaning, notes that matter (what is never overwritten, what is a preview), two or three real examples and the exit codes. No help line is wider than 100 columns. `orchestrate models --help` lists the two subcommands, each with its own help. Anything else after `help` (an unknown name, extra words) is the root help, exit 0, as before; a known command followed by extra words prints that command's help. A help word after a command's other arguments prints that command's help too, see How arguments are read.
 
 ## Agent skill
 

@@ -7,7 +7,7 @@ description: Use when you need to install, update, inspect or remove the Orchest
 
 The CLI behind Orchestra, a portable AI engineering workflow. It writes skills, subagent definitions and a shared policy into a user's home directory or a project, and records what it wrote so it never overwrites a file the user changed. Output is plain text. Every failure is one line on stderr, `Error: <message>`, with exit code 2.
 
-Install and init commands take `--tools` (`codex`, `claude`, `cursor`, comma-separated, or `all`). Always pass it: without a terminal the command exits 2 instead of asking. Preview with `--dry-run` (install, uninstall) or without `--apply` (init-project) before changing anything.
+Install and init commands take `--tools` (`codex`, `claude`, `cursor`, comma-separated, or `all`). Always pass it: without a terminal the command exits 2 instead of asking. Preview with `--dry-run` (install, uninstall) or without `--apply` (init-project) before changing anything. A command takes only the flags listed for it below; any other is `Unknown option '<flag>'.` (exit 2). `--help` or `-h` anywhere on the line prints that command's help.
 
 ## Commands
 
