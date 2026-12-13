@@ -566,19 +566,22 @@ public class HarnessTests
         await Assert.That(Judged(Unknown("bogus"), Unknown("BOGUS") + "\n| second").Passed).IsFalse();
     }
 
+    static readonly string Profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    const string DEFAULT_STATE = @"<APPDATA>\local\agent-harness\state.json";
+
     static Verdict EmptyEnv(string golden, string actual) =>
         Real.Judge("s", [Deltas.EMPTY_ENV], Step(0, Out(golden), STDERR_NONE), Step(0, Out(actual), STDERR_NONE));
 
     [Test]
-    public async Task Empty_env_accepts_a_relative_path_becoming_the_absolute_default()
+    public async Task Empty_env_accepts_exactly_the_default_location()
     {
         foreach (var (before, after) in new[]
         {
-            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me\.codex"),
-            ("State file: state.json", @"State file: C:\Users\me\AppData\Local\agent-harness\state.json"),
-            ("Home: ", @"Home: C:\Users\me"),
-            ("State: state.json", "State: /home/me/.local/state/agent-harness/state.json"),
-            ("State file: state.json", @"State file: <APPDATA>\local\agent-harness\state.json"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 0 CLI-owned file(s) tracked at {Path.Combine(Profile, ".codex")}"),
+            ("Claude: 0 CLI-owned file(s) tracked at .claude", $"Claude: 0 CLI-owned file(s) tracked at {Path.Combine(Profile, ".claude")}"),
+            ("Home: ", $"Home: {Profile}"),
+            ("State file: state.json", $"State file: {DEFAULT_STATE}"),
+            ("State: state.json", $"State: {DEFAULT_STATE}"),
         })
         {
             var verdict = EmptyEnv(before, after);
@@ -588,20 +591,27 @@ public class HarnessTests
     }
 
     [Test]
-    public async Task Empty_env_rejects_a_new_path_that_is_not_the_old_one_made_absolute()
+    public async Task Empty_env_rejects_any_other_absolute_path()
     {
+        var elsewhere = OperatingSystem.IsWindows() ? @"C:\Users\somebody-else" : "/home/somebody-else";
         foreach (var (before, after) in new[]
         {
-            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me\.claude"),
-            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me.codex"),
-            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at sub\.codex"),
-            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 3 CLI-owned file(s) tracked at C:\Users\me\.codex"),
-            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me\.codex and more"),
-            ("State file: state.json", @"State file: C:\Users\me\other.json"),
-            ("Home: ", "Home: relative"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 0 CLI-owned file(s) tracked at {Path.Combine(elsewhere, ".codex")}"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 0 CLI-owned file(s) tracked at {Path.Combine(Profile, ".claude")}"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 0 CLI-owned file(s) tracked at {Profile}.codex"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 0 CLI-owned file(s) tracked at {Path.Combine(Profile, "sub", ".codex")}"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 0 CLI-owned file(s) tracked at {Path.Combine(Profile, ".codex")} and more"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", $"Codex: 3 CLI-owned file(s) tracked at {Path.Combine(Profile, ".codex")}"),
             ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at <PROJECT>\.codex"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at sub\.codex"),
+            ("State file: state.json", @"State file: C:\Users\me\AppData\Local\agent-harness\state.json"),
+            ("State file: state.json", @"State file: <APPDATA>\local\other\state.json"),
             ("State file: state.json", @"State file: <STATE>\state.json"),
+            ("State file: state.json", @"State file: <APPDATA>\local\agent-harness\state.jsonx"),
+            ("Home: ", $"Home: {elsewhere}"),
+            ("Home: ", "Home: relative"),
             ("Home: ", "Home: ."),
+            ("Home: ", "Home: <HOME>"),
         })
         {
             await Assert.That(EmptyEnv(before, after).Passed).IsFalse();

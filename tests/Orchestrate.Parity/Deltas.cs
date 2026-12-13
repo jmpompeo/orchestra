@@ -242,39 +242,29 @@ public static partial class Deltas
         return table[a.Length, b.Length];
     }
 
-    // one output line whose path was relative (".codex", "state.json", or nothing) and is now that path under an absolute folder
+    // where the new exe puts the user's folders when the variable is empty: the profile of whoever runs the suite, and the state folder
+    // under the sandbox's local app data (which the harness hides as <APPDATA>)
+    static readonly string UserProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    const string DEFAULT_STATE_FILE = "<APPDATA>\\local\\agent-harness\\state.json";
+
+    // one output line whose path was relative to the working directory (".codex", ".claude", "state.json", or nothing for the home) and is now exactly the default
     static bool IsRelativeBecameDefault(string golden, string actual)
     {
-        if (!golden.StartsWith("| ", StringComparison.Ordinal) || !actual.StartsWith("| ", StringComparison.Ordinal))
+        foreach (var tool in new[] { ".codex", ".claude" })
         {
-            return false;
-        }
-
-        var common = 0;
-        while (common < golden.Length && common < actual.Length && golden[common] == actual[common])
-        {
-            common++;
-        }
-
-        // the first two characters are the "| " marker, so a split never lands inside it
-        for (var split = common; split >= 2; split--)
-        {
-            var before = golden[split..];
-            var after = actual[split..];
-            if (before.Length == 0 ? IsAbsolute(after) : after.Length > before.Length + 1 && after.EndsWith(before, StringComparison.Ordinal)
-                && after[^(before.Length + 1)] is '\\' or '/' && IsAbsolute(after[..^(before.Length + 1)]))
+            if (golden.EndsWith(" " + tool, StringComparison.Ordinal))
             {
-                return true;
+                return actual == golden[..^tool.Length] + Path.Combine(UserProfile, tool);
             }
         }
 
-        return false;
-    }
+        if (golden.EndsWith("Home: ", StringComparison.Ordinal))
+        {
+            return actual == golden + UserProfile;
+        }
 
-    // a drive path or a rooted posix path, whatever platform the golden was judged on. the sandbox's own local app data
-    // is the one place the harness hides, and it is where the state folder defaults to on windows
-    static bool IsAbsolute(string path) =>
-        path.Length > 0 && (path.StartsWith("<APPDATA>\\", StringComparison.Ordinal) || path[0] is '/' or '\\' || path.Length > 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '/' or '\\');
+        return golden.EndsWith(": state.json", StringComparison.Ordinal) && actual == golden[..^"state.json".Length] + DEFAULT_STATE_FILE;
+    }
 
     // the old exe lost the three characters of the scenarios' non-ASCII text in the console code page: a replacement character and two question marks
     const string LEGACY_MANGLED = Utf8Scenarios.LEGACY_MANGLED;
