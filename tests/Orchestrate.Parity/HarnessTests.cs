@@ -235,6 +235,34 @@ public class HarnessTests
         await Assert.That(Real.Judge("s", [Deltas.SUMMARY_SPACE], golden, actual).Passed).IsFalse();
     }
 
+    static string Err(string line) => $"stderr (eol=CRLF final-newline=yes):\n| {line}";
+
+    [Test]
+    public async Task Tools_value_accepts_a_dash_word_that_was_taken_as_the_value()
+    {
+        foreach (var word in new[] { "--dry-run", "-x", "-" })
+        {
+            var verdict = Real.Judge("s", [Deltas.TOOLS_VALUE], Step(2, STDOUT_NONE, Err($"Error: Unknown tool '{word}'. Use codex, claude, cursor, or all.")), Step(2, STDOUT_NONE, Err("Error: --tools requires a value.")));
+            await Assert.That(verdict.Passed).IsTrue();
+        }
+    }
+
+    [Test]
+    public async Task Tools_value_rejects_an_unknown_tool_that_does_not_start_with_a_dash()
+    {
+        var verdict = Real.Judge("s", [Deltas.TOOLS_VALUE], Step(2, STDOUT_NONE, Err("Error: Unknown tool 'bogus'. Use codex, claude, cursor, or all.")), Step(2, STDOUT_NONE, Err("Error: --tools requires a value.")));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Tools_value_rejects_any_other_new_message_or_a_changed_exit_code()
+    {
+        const string OLD = "Error: Unknown tool '--dry-run'. Use codex, claude, cursor, or all.";
+        await Assert.That(Real.Judge("s", [Deltas.TOOLS_VALUE], Step(2, STDOUT_NONE, Err(OLD)), Step(2, STDOUT_NONE, Err("Error: --tools requires a value. "))).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.TOOLS_VALUE], Step(2, STDOUT_NONE, Err(OLD)), Step(2, STDOUT_NONE, Err("Error: --tool requires a value."))).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.TOOLS_VALUE], Step(2, STDOUT_NONE, Err(OLD)), Step(0, STDOUT_NONE, Err("Error: --tools requires a value."))).Passed).IsFalse();
+    }
+
     [Test]
     public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
     {

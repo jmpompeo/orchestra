@@ -1,5 +1,5 @@
 scenario: cli/tools-value-looks-like-a-flag
-deltas: summary-space
+deltas: tools-value, summary-space
 
 == seed
   + home  D (empty directory)

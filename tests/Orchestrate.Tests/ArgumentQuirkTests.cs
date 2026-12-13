@@ -23,7 +23,11 @@ public class ArgumentQuirkTests
     [Arguments(new[] { "install", "--tools", "bogus" }, "Unknown tool 'bogus'. Use codex, claude, cursor, or all.")]
     [Arguments(new[] { "install", "--tools=" }, "At least one tool is required.")]
     [Arguments(new[] { "install", "--tools", "" }, "At least one tool is required.")]
-    [Arguments(new[] { "install", "--tools", "--dry-run" }, "Unknown tool '--dry-run'. Use codex, claude, cursor, or all.")]
+    [Arguments(new[] { "install", "--tools", "--dry-run" }, "--tools requires a value.")]
+    [Arguments(new[] { "install", "--tools", "-x" }, "--tools requires a value.")]
+    [Arguments(new[] { "uninstall", "--tools", "--dry-run" }, "--tools requires a value.")]
+    [Arguments(new[] { "init-project", "--tools", "--apply" }, "--tools requires a value.")]
+    [Arguments(new[] { "install", "--tools=--dry-run" }, "Unknown tool '--dry-run'. Use codex, claude, cursor, or all.")]
     [Arguments(new[] { "init-project", "--tools", "nope" }, "Unknown tool 'nope'. Use codex, claude, cursor, or all.")]
     public async Task A_rejected_command_line_prints_one_error_line_and_exits_2(string[] args, string message)
     {
@@ -70,7 +74,7 @@ public class ArgumentQuirkTests
     }
 
     [Test]
-    public async Task Tools_takes_the_next_argument_whatever_it_looks_like_and_the_last_one_wins()
+    public async Task Tools_takes_the_next_argument_and_the_last_one_wins()
     {
         using var sandbox = Sandbox.Create();
 

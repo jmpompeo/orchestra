@@ -26,8 +26,7 @@ public sealed class ConfigFlags
             var arg = args[i];
             if (arg == "--tools")
             {
-                // kept from previous implementation: --tools takes the next argument whatever it looks like
-                if (++i >= args.Length)
+                if (++i >= args.Length || args[i].StartsWith('-'))
                 {
                     throw OrchestrateException.Usage("--tools requires a value.");
                 }

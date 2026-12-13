@@ -10,6 +10,7 @@ public static partial class Deltas
     public const string VERSION_FLAG = "version-flag";
     public const string CRASH_EXIT_CODE = "crash-exit-code";
     public const string SUMMARY_SPACE = "summary-space";
+    public const string TOOLS_VALUE = "tools-value";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -25,6 +26,9 @@ public static partial class Deltas
         new(CRASH_EXIT_CODE, "a crash exits with the native fail-fast code instead of the clr one",
             hunk => hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
+        new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
+            hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
+                && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
         new(SUMMARY_SPACE, "the install summary line loses its trailing space; nothing else on the line changes",
             hunk => hunk.StartSection == "stdout" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && InstallSummary().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == WithoutSummarySpace(hunk.Golden[0])),
@@ -64,6 +68,9 @@ public static partial class Deltas
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| Install complete: \d+ file change\(s\)( planned)?\. (<CR>)?$")]
     private static partial System.Text.RegularExpressions.Regex InstallSummary();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: Unknown tool '-[^']*'\. Use codex, claude, cursor, or all\.$")]
+    private static partial System.Text.RegularExpressions.Regex DashToolError();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^exit: -\d+$")]
     private static partial System.Text.RegularExpressions.Regex CrashExit();
