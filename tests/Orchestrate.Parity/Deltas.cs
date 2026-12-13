@@ -63,31 +63,130 @@ public static partial class Deltas
         && actual.Skip(2).Take(actual.Count - 3).All(line => line.StartsWith("| ", StringComparison.Ordinal) || line == "|")
         && actual.Any(line => line.StartsWith("| Usage: orchestrate ", StringComparison.Ordinal));
 
-    // the whole step outcome becomes exit 2 with only "Unknown option '<one of the config flags>'." on stderr
+    // what each config command reads, by command name. the matcher keeps its own copy so a change to the code's table shows up
+    static readonly Dictionary<string, string[]> AcceptedFlags = new(StringComparer.Ordinal)
+    {
+        ["install"] = ["--tools", "--dry-run", "--backup"],
+        ["uninstall"] = ["--tools", "--dry-run"],
+        ["init-project"] = ["--tools", "--apply"],
+        ["cursor-rules"] = ["--print"],
+        ["update"] = ["--dry-run"],
+        ["status"] = [],
+        ["doctor"] = [],
+        ["skill"] = [],
+    };
+
+    // the first word of the command line that its command does not read, or null when it reads them all.
+    // --tools takes the next word, and a missing or dash-leading value is a different error, so no word is named then
+    static string? FirstUnusedFlag(IReadOnlyList<string>? args)
+    {
+        if (args is null || args.Count == 0 || !AcceptedFlags.TryGetValue(args[0].ToLowerInvariant(), out var accepted))
+        {
+            return null;
+        }
+
+        for (var i = 1; i < args.Count; i++)
+        {
+            var word = args[i];
+            if (word == "--tools" && accepted.Contains("--tools"))
+            {
+                if (i + 1 >= args.Count || args[i + 1].StartsWith('-'))
+                {
+                    return null;
+                }
+                i++;
+            }
+            else if (!(accepted.Contains(word) || word.StartsWith("--tools=", StringComparison.Ordinal) && accepted.Contains("--tools")))
+            {
+                // any other word is the same error before and after, so it is not this delta's to forgive
+                return IsConfigFlag(word) ? word : null;
+            }
+        }
+        return null;
+    }
+
+    static bool IsConfigFlag(string word) => word is "--tools" or "--dry-run" or "--backup" or "--apply" or "--print" || word.StartsWith("--tools=", StringComparison.Ordinal);
+
+    static string? ExpectedUnusedFlagError(DeltaHunk hunk) => FirstUnusedFlag(hunk.Args) is { } flag ? $"| Error: Unknown option '{flag}'." : null;
+
+    // the whole step outcome becomes exit 2 with only the "Unknown option" error for the first flag the command does not read
     static bool IsUnusedFlagOutcome(DeltaHunk hunk) =>
         hunk.Golden.Count >= 4 && hunk.Golden[0].StartsWith("exit: ", StringComparison.Ordinal) && hunk.Golden.Any(line => line.StartsWith("stdout", StringComparison.Ordinal))
         && hunk.Actual.Count == 4 && hunk.Actual[0] == "exit: 2" && hunk.Actual[1] == "stdout: (empty)" && hunk.Actual[2].StartsWith("stderr (eol=", StringComparison.Ordinal)
-        && IsUnusedFlagError(hunk.Actual[3]);
+        && hunk.Actual[3] == ExpectedUnusedFlagError(hunk);
 
     // only the error line differs: a run that already failed now fails on the unused flag first
     static bool IsUnusedFlagMessage(DeltaHunk hunk) =>
         hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
-        && hunk.Golden[0].StartsWith("| Error: ", StringComparison.Ordinal) && IsUnusedFlagError(hunk.Actual[0]);
-
-    static bool IsUnusedFlagError(string line) => UnusedFlagError().IsMatch(line);
+        && hunk.Golden[0].StartsWith("| Error: ", StringComparison.Ordinal) && hunk.Actual[0] == ExpectedUnusedFlagError(hunk);
 
     // the rejected run no longer changes the files the old run changed. only the scenarios named here ran such a
-    // command, and only lines of the tree listing may differ
-    static readonly HashSet<string> RejectedWriteScenarios = new(StringComparer.Ordinal)
-    {
+    // command; a hunk may only drop tree lines the old run produced or leave behind files the old run would have removed
+    public static readonly IReadOnlyList<string> RejectedWriteScenarioIds =
+    [
         "cli/install-ignores-apply-and-print",
         "init-project/dry-run-flag-is-ignored-by-apply",
         "init-project/backup-flag-is-ignored",
         "uninstall/extra-flags-accepted-and-ignored",
-    };
+    ];
 
-    static bool IsTreeChangeOfRejectedRun(DeltaHunk hunk) =>
-        RejectedWriteScenarios.Contains(hunk.ScenarioId) && hunk.Golden.Concat(hunk.Actual).All(IsTreeLine);
+    static bool IsTreeChangeOfRejectedRun(DeltaHunk hunk)
+    {
+        if (!RejectedWriteScenarioIds.Contains(hunk.ScenarioId) || FirstUnusedFlag(hunk.Args) is null || !hunk.Golden.All(IsTreeLine))
+        {
+            return false;
+        }
+
+        // every entry on the new side is one the golden has somewhere (a listing line with or without its change marker),
+        // and a content line only follows an entry
+        var known = (hunk.GoldenText ?? []).Select(TrimMarker).ToHashSet(StringComparer.Ordinal);
+        var afterEntry = ContinuesStateFileContent(hunk);
+        foreach (var line in hunk.Actual)
+        {
+            if (line.Length == 0 || line is "tree changes:" or "== final tree" or "  (none)")
+            {
+                afterEntry = false;
+            }
+            else if (line.StartsWith("    ", StringComparison.Ordinal))
+            {
+                if (!afterEntry)
+                {
+                    return false;
+                }
+            }
+            else if (TreeEntry().IsMatch(TrimMarker(line)) && known.Contains(TrimMarker(line)))
+            {
+                afterEntry = true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // the state file's entry line hides its content, so after an uninstall that did not run the content differs under an unchanged entry:
+    // a hunk that starts inside the content of state/state.json, and has content lines on both sides, is that
+    static bool ContinuesStateFileContent(DeltaHunk hunk)
+    {
+        if (hunk.Golden.Count == 0 || hunk.Actual.Count == 0 || !hunk.Golden[0].StartsWith("    ", StringComparison.Ordinal) || !hunk.Actual[0].StartsWith("    ", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var text = hunk.GoldenText ?? [];
+        for (var i = hunk.GoldenLine - 2; i >= 0 && i < text.Count; i--)
+        {
+            if (!text[i].StartsWith("    ", StringComparison.Ordinal))
+            {
+                return text[i].StartsWith("state/state.json  F ", StringComparison.Ordinal);
+            }
+        }
+        return false;
+    }
+
+    static string TrimMarker(string line) => line.StartsWith("  + ", StringComparison.Ordinal) || line.StartsWith("  ~ ", StringComparison.Ordinal) ? line[4..] : line;
 
     static bool IsTreeLine(string line) =>
         line.Length == 0 || line is "tree changes:" or "== final tree" or "  (none)"
@@ -274,9 +373,6 @@ public static partial class Deltas
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: (?:Unknown option '(?:--help|-h)'\.|Unknown models option '(?:--help|-h)'\.|--help requires a value\.|Unexpected argument '-h'\.)$")]
     private static partial System.Text.RegularExpressions.Regex RejectedHelpWord();
-
-    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: Unknown option '(?:--tools(?:=.*)?|--dry-run|--backup|--apply|--print)'\.$")]
-    private static partial System.Text.RegularExpressions.Regex UnusedFlagError();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\S.*  [A-Z] \S")]
     private static partial System.Text.RegularExpressions.Regex TreeEntry();

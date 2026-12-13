@@ -321,23 +321,72 @@ public class HarnessTests
 
     static string UnknownOption(string flag) => Err($"Error: Unknown option '{flag}'.");
 
+    static string StepArgs(string args, int exit, string stdout, string stderr, string tree = "tree changes:\n  (none)") =>
+        $"== step 1: run\nargs: {args}\nexit: {exit}\n{stdout}\n{stderr}\n{tree}";
+
+    const string FINE_STDOUT = "stdout (eol=CRLF final-newline=yes):\n| fine";
+
     [Test]
-    public async Task Strict_flags_accepts_a_run_that_now_stops_at_the_flag_it_does_not_use()
+    public async Task Strict_flags_accepts_a_run_that_now_stops_at_the_first_flag_it_does_not_use()
     {
-        foreach (var flag in new[] { "--tools", "--tools=codex", "--dry-run", "--backup", "--apply", "--print" })
+        foreach (var (args, flag) in new[]
         {
-            var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, "stdout (eol=CRLF final-newline=yes):\n| Home: x\n| Skills: y", STDERR_NONE), Step(2, STDOUT_NONE, UnknownOption(flag)));
+            ("install --tools codex --apply", "--apply"),
+            ("install --tools claude --dry-run --backup --apply", "--apply"),
+            ("install --print --apply", "--print"),
+            ("uninstall --backup", "--backup"),
+            ("init-project --tools codex --dry-run", "--dry-run"),
+            ("cursor-rules --tools codex", "--tools"),
+            ("cursor-rules --tools=codex --print", "--tools=codex"),
+            ("update --dry-run --backup", "--backup"),
+            ("status --tools x", "--tools"),
+            ("DOCTOR --dry-run", "--dry-run"),
+        })
+        {
+            var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], StepArgs(args, 0, FINE_STDOUT, STDERR_NONE), StepArgs(args, 2, STDOUT_NONE, UnknownOption(flag)));
             await Assert.That(verdict.Passed).IsTrue();
             await Assert.That(verdict.Fired).Contains(Deltas.STRICT_FLAGS);
         }
     }
 
     [Test]
-    public async Task Strict_flags_accepts_a_failing_run_whose_error_is_now_the_unused_flag()
+    public async Task Strict_flags_rejects_a_flag_the_command_does_accept_being_reported()
     {
-        var golden = Step(2, STDOUT_NONE, Err("Error: Unknown tool 'bogus'. Use codex, claude, cursor, or all."));
-        var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], golden, Step(2, STDOUT_NONE, UnknownOption("--apply")));
-        await Assert.That(verdict.Passed).IsTrue();
+        // the regression the matcher must not forgive: the command started rejecting --tools, which install reads
+        const string ARGS = "install --tools claude --dry-run --backup --apply";
+        foreach (var flag in new[] { "--tools", "--dry-run", "--backup", "--print" })
+        {
+            var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], StepArgs(ARGS, 0, FINE_STDOUT, STDERR_NONE), StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption(flag)));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Strict_flags_rejects_a_flag_that_is_not_the_first_one_the_command_does_not_use()
+    {
+        const string ARGS = "status --print --apply";
+        var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], StepArgs(ARGS, 0, FINE_STDOUT, STDERR_NONE), StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--apply")));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Strict_flags_rejects_a_rejection_when_the_command_line_has_no_unused_flag()
+    {
+        foreach (var args in new[] { "install --tools codex --dry-run", "status", "cursor-rules --print", "install --tools --dry-run" })
+        {
+            var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], StepArgs(args, 0, FINE_STDOUT, STDERR_NONE), StepArgs(args, 2, STDOUT_NONE, UnknownOption("--apply")));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Strict_flags_accepts_a_failing_run_whose_error_is_now_the_unused_flag_and_only_that_flag()
+    {
+        const string ARGS = "install --tools bogus --apply";
+        var golden = StepArgs(ARGS, 2, STDOUT_NONE, Err("Error: Unknown tool 'bogus'. Use codex, claude, cursor, or all."));
+        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], golden, StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--apply"))).Passed).IsTrue();
+        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], golden, StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--print"))).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], golden, StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--tools"))).Passed).IsFalse();
     }
 
     [Test]
@@ -345,7 +394,7 @@ public class HarnessTests
     {
         foreach (var word in new[] { "--bogus", "extra", "--help", "-h", "--version", "--tool", "--dry-run=1", "--Apply", "-t" })
         {
-            var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, "stdout (eol=CRLF final-newline=yes):\n| fine", STDERR_NONE), Step(2, STDOUT_NONE, UnknownOption(word)));
+            var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], StepArgs("status " + word, 0, FINE_STDOUT, STDERR_NONE), StepArgs("status " + word, 2, STDOUT_NONE, UnknownOption(word)));
             await Assert.That(verdict.Passed).IsFalse();
         }
     }
@@ -353,44 +402,97 @@ public class HarnessTests
     [Test]
     public async Task Strict_flags_rejects_a_different_exit_code_or_extra_output_for_the_rejection()
     {
-        const string GOLDEN = "stdout (eol=CRLF final-newline=yes):\n| fine";
-        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, GOLDEN, STDERR_NONE), Step(1, STDOUT_NONE, UnknownOption("--apply"))).Passed).IsFalse();
-        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, GOLDEN, STDERR_NONE), Step(2, "stdout (eol=CRLF final-newline=yes):\n| partial", UnknownOption("--apply"))).Passed).IsFalse();
-        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, GOLDEN, STDERR_NONE), Step(2, STDOUT_NONE, UnknownOption("--apply") + "\n| second line")).Passed).IsFalse();
-        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, GOLDEN, STDERR_NONE), Step(2, STDOUT_NONE, Err("Error: Unknown option '--apply'. Try --help."))).Passed).IsFalse();
+        const string ARGS = "status --apply";
+        var golden = StepArgs(ARGS, 0, FINE_STDOUT, STDERR_NONE);
+        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], golden, StepArgs(ARGS, 1, STDOUT_NONE, UnknownOption("--apply"))).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], golden, StepArgs(ARGS, 2, "stdout (eol=CRLF final-newline=yes):\n| partial", UnknownOption("--apply"))).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.STRICT_FLAGS], golden, StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--apply") + "\n| second line")).Passed).IsFalse();
     }
 
     [Test]
     public async Task Strict_flags_rejects_a_success_that_changes_without_becoming_the_rejection()
     {
-        var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], Step(0, "stdout (eol=CRLF final-newline=yes):\n| fine", STDERR_NONE), Step(0, "stdout (eol=CRLF final-newline=yes):\n| other", STDERR_NONE));
+        const string ARGS = "status --apply";
+        var verdict = Real.Judge("s", [Deltas.STRICT_FLAGS], StepArgs(ARGS, 0, FINE_STDOUT, STDERR_NONE), StepArgs(ARGS, 0, "stdout (eol=CRLF final-newline=yes):\n| other", STDERR_NONE));
         await Assert.That(verdict.Passed).IsFalse();
     }
 
-    const string WRITE_GOLDEN = "tree changes:\n  + project/CLAUDE.md  F size=492 sha256=ab\n\n== final tree\nproject/CLAUDE.md  F size=492 sha256=ab\n    content (eol=LF final-newline=yes):\n    | # Repository instructions";
-    const string WRITE_ACTUAL = "tree changes:\n  (none)\n\n== final tree\nproject  D (empty directory)";
     const string WRITING_SCENARIO = "init-project/backup-flag-is-ignored";
+    const string WRITE_ARGS = "init-project --tools claude --apply --backup";
+    const string WRITE_GOLDEN = "  + project/CLAUDE.md  F size=492 sha256=ab\n\n== final tree\nproject/CLAUDE.md  F size=492 sha256=ab\n    content (eol=LF final-newline=yes):\n    | # Repository instructions";
+    const string WRITE_ACTUAL = "  (none)\n\n== final tree\nproject  D (empty directory)";
+
+    static Verdict Tree(string scenario, string args, string goldenTree, string actualTree, string goldenSeed = "== seed\n  + project  D (empty directory)\n\n") =>
+        Real.Judge(scenario, [Deltas.STRICT_FLAGS], goldenSeed + StepArgs(args, 2, STDOUT_NONE, UnknownOption("--backup"), "tree changes:\n" + goldenTree), goldenSeed + StepArgs(args, 2, STDOUT_NONE, UnknownOption("--backup"), "tree changes:\n" + actualTree));
 
     [Test]
     public async Task Strict_flags_accepts_the_files_the_rejected_run_no_longer_writes()
     {
-        var verdict = Real.Judge(WRITING_SCENARIO, [Deltas.STRICT_FLAGS], WRITE_GOLDEN, WRITE_ACTUAL);
+        var verdict = Tree(WRITING_SCENARIO, WRITE_ARGS, WRITE_GOLDEN, WRITE_ACTUAL);
         await Assert.That(verdict.Passed).IsTrue();
         await Assert.That(verdict.Fired).Contains(Deltas.STRICT_FLAGS);
     }
 
     [Test]
-    public async Task Strict_flags_rejects_a_changed_tree_in_a_scenario_that_never_wrote_through_an_unused_flag()
+    public async Task Strict_flags_rejects_a_changed_tree_in_a_scenario_that_is_not_one_of_the_named_ones()
     {
-        var verdict = Real.Judge("init-project/never-writes-state-or-home", [Deltas.STRICT_FLAGS], WRITE_GOLDEN, WRITE_ACTUAL);
-        await Assert.That(verdict.Passed).IsFalse();
+        await Assert.That(Tree("init-project/never-writes-state-or-home", WRITE_ARGS, WRITE_GOLDEN, WRITE_ACTUAL).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Strict_flags_rejects_a_tree_change_when_the_command_line_has_no_unused_flag()
+    {
+        await Assert.That(Tree(WRITING_SCENARIO, "init-project --tools claude --apply", WRITE_GOLDEN, WRITE_ACTUAL).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Strict_flags_rejects_tree_lines_that_are_new_rather_than_missing()
+    {
+        // only what the old run wrote may disappear. a file the golden never had must not appear
+        const string ACTUAL_WITH_NEW_FILE = "  + project/stray.txt  F size=1 sha256=cd\n\n== final tree\nproject/stray.txt  F size=1 sha256=cd\n    content (eol=none final-newline=no):\n    | x";
+        await Assert.That(Tree(WRITING_SCENARIO, WRITE_ARGS, WRITE_GOLDEN, ACTUAL_WITH_NEW_FILE).Passed).IsFalse();
+        await Assert.That(Tree(WRITING_SCENARIO, WRITE_ARGS, WRITE_GOLDEN, WRITE_ACTUAL + "\nhome/x  F size=1 sha256=cd").Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Strict_flags_accepts_files_that_stay_because_the_old_run_would_have_removed_them()
+    {
+        const string ARGS = "uninstall --tools claude --backup";
+        const string SEED = "== step 0\ntree changes:\n  + home/.claude/CLAUDE.md  F size=9 sha256=aa\n\n";
+        const string GOLDEN_TREE = "  - home/.claude/CLAUDE.md\n\n== final tree\nhome  D (empty directory)";
+        const string ACTUAL_TREE = "  (none)\n\n== final tree\nhome/.claude/CLAUDE.md  F size=9 sha256=aa\n    content (eol=LF final-newline=yes):\n    | text";
+        await Assert.That(Tree("uninstall/extra-flags-accepted-and-ignored", ARGS, GOLDEN_TREE, ACTUAL_TREE, SEED).Passed).IsTrue();
+        await Assert.That(Tree("uninstall/extra-flags-accepted-and-ignored", ARGS, GOLDEN_TREE, ACTUAL_TREE.Replace("size=9", "size=8", StringComparison.Ordinal), SEED).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Strict_flags_accepts_changed_state_file_content_but_not_another_files()
+    {
+        const string ARGS = "uninstall --tools claude --backup";
+        static string Golden(string entry) => $"== final tree\n{entry}  F normalized-sha256=ab\n    content (eol=CRLF final-newline=no):\n    | {{\n    |   \"Files\": {{}}\n    | }}";
+        static string Actual(string entry) => $"== final tree\n{entry}  F normalized-sha256=ab\n    content (eol=CRLF final-newline=no):\n    | {{\n    |   \"Files\": {{ \"a\": \"b\" }}\n    | }}";
+        var state = Real.Judge("uninstall/extra-flags-accepted-and-ignored", [Deltas.STRICT_FLAGS], StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--backup"), Golden("state/state.json")), StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--backup"), Actual("state/state.json")));
+        var other = Real.Judge("uninstall/extra-flags-accepted-and-ignored", [Deltas.STRICT_FLAGS], StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--backup"), Golden("home/.claude/CLAUDE.md")), StepArgs(ARGS, 2, STDOUT_NONE, UnknownOption("--backup"), Actual("home/.claude/CLAUDE.md")));
+        await Assert.That(state.Passed).IsTrue();
+        await Assert.That(other.Passed).IsFalse();
     }
 
     [Test]
     public async Task Strict_flags_rejects_a_tree_difference_that_is_not_a_tree_line()
     {
-        var verdict = Real.Judge(WRITING_SCENARIO, [Deltas.STRICT_FLAGS], WRITE_GOLDEN + "\nstderr: (empty)", WRITE_ACTUAL + "\nstderr: something");
+        var verdict = Tree(WRITING_SCENARIO, WRITE_ARGS, WRITE_GOLDEN + "\nstderr: (empty)", WRITE_ACTUAL + "\nstderr: something");
         await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task The_scenarios_named_for_rejected_writes_exist_and_declare_the_delta()
+    {
+        var scenarios = AllScenarios.Get().ToDictionary(s => s.Id, StringComparer.Ordinal);
+        foreach (var id in Deltas.RejectedWriteScenarioIds)
+        {
+            await Assert.That(scenarios.ContainsKey(id)).IsTrue();
+            await Assert.That(scenarios[id].Deltas).Contains(Deltas.STRICT_FLAGS);
+        }
     }
 
     static string Unknown(string typed, string? suggestion = null) =>

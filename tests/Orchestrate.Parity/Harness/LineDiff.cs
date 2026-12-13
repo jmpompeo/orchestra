@@ -1,7 +1,8 @@
 namespace Orchestrate.Parity;
 
-// StartSection is the golden section ("stdout", "stderr" or "other") the hunk begins in, so a matcher can tell a stdout line from a stderr line that looks the same
-public sealed record DeltaHunk(string ScenarioId, int GoldenLine, IReadOnlyList<string> Golden, IReadOnlyList<string> Actual, string StartSection = "other");
+// StartSection is the golden section ("stdout", "stderr" or "other") the hunk begins in, so a matcher can tell a stdout line from a stderr line that looks the same.
+// Args are the words of the nearest "args:" line above the hunk (the command line of the step it belongs to), and GoldenText is every golden line
+public sealed record DeltaHunk(string ScenarioId, int GoldenLine, IReadOnlyList<string> Golden, IReadOnlyList<string> Actual, string StartSection = "other", IReadOnlyList<string>? Args = null, IReadOnlyList<string>? GoldenText = null);
 
 // line diff by longest common subsequence, grouped into hunks of adjacent changes
 public static class LineDiff
@@ -36,7 +37,7 @@ public static class LineDiff
         {
             if (removed.Count > 0 || added.Count > 0)
             {
-                hunks.Add(new DeltaHunk(scenarioId, start + 1, removed, added, SectionAt(golden, start)));
+                hunks.Add(new DeltaHunk(scenarioId, start + 1, removed, added, SectionAt(golden, start), ArgsAt(golden, start), golden));
                 removed = [];
                 added = [];
             }
@@ -66,6 +67,20 @@ public static class LineDiff
         }
         Flush();
         return hunks;
+    }
+
+    const string ARGS_PREFIX = "args: ";
+
+    static IReadOnlyList<string>? ArgsAt(IReadOnlyList<string> golden, int start)
+    {
+        for (var i = Math.Min(start, golden.Count - 1); i >= 0; i--)
+        {
+            if (golden[i].StartsWith(ARGS_PREFIX, StringComparison.Ordinal))
+            {
+                return golden[i][ARGS_PREFIX.Length..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            }
+        }
+        return null;
     }
 
     // the nearest header line above the hunk decides which stream the content lines under it belong to
