@@ -63,7 +63,7 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
             return IsCommand(command) ? new Route([command, ROOT_HELP]) : new Route([ROOT_HELP]);
         }
 
-        var flags = ConfigFlags.Parse(rest);
+        var flags = ConfigFlags.Parse(rest, Accepted(command));
 
         RouteAction action = command switch
         {
@@ -79,6 +79,18 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
         };
         return new Route([command], action);
     }
+
+    // what each command reads, and so all it accepts
+    static ConfigOption Accepted(string command) => command switch
+    {
+        "install" => ConfigOption.Tools | ConfigOption.DryRun | ConfigOption.Backup,
+        "uninstall" => ConfigOption.Tools | ConfigOption.DryRun,
+        "init-project" => ConfigOption.Tools | ConfigOption.Apply,
+        "cursor-rules" => ConfigOption.Print,
+        "update" => ConfigOption.DryRun,
+        "status" or "doctor" or "skill" => ConfigOption.None,
+        _ => ConfigOption.Tools | ConfigOption.DryRun | ConfigOption.Backup | ConfigOption.Apply | ConfigOption.Print,
+    };
 
     static bool IsHelpWord(string word) => word is "--help" or "-h";
 

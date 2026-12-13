@@ -61,16 +61,70 @@ public class ArgumentQuirkTests
         await Assert.That(run.Stdout).StartsWith($"Home: {sandbox.Home}");
     }
 
+    // the flags each config command reads, from docs/specs/cli.md
+    static readonly (string Command, string[] Accepted)[] Table =
+    [
+        ("install", ["--tools", "--dry-run", "--backup"]),
+        ("uninstall", ["--tools", "--dry-run"]),
+        ("status", []),
+        ("doctor", []),
+        ("init-project", ["--tools", "--apply"]),
+        ("cursor-rules", ["--print"]),
+        ("update", ["--dry-run"]),
+        ("skill", []),
+    ];
+
+    static readonly string[] AllFlags = ["--tools", "--dry-run", "--backup", "--apply", "--print"];
+
+    public static IEnumerable<(string Command, string Flag)> UnusedFlags() =>
+        Table.SelectMany(row => AllFlags.Where(flag => !row.Accepted.Contains(flag)).Select(flag => (row.Command, flag)));
+
     [Test]
-    public async Task Every_config_command_accepts_every_config_flag()
+    [MethodDataSource(nameof(UnusedFlags))]
+    public async Task A_config_command_rejects_a_flag_it_does_not_use(string command, string flag)
     {
         using var sandbox = Sandbox.Create();
 
-        var status = await sandbox.RunAsync("status", "--tools", "zzz", "--dry-run", "--backup", "--apply", "--print");
-        var doctor = await sandbox.RunAsync("doctor", "--tools=zzz", "--dry-run");
+        var bare = await sandbox.RunAsync(command, flag);
+        var withValue = await sandbox.RunAsync(command, flag, "codex");
+        var equals = await sandbox.RunAsync(command, flag == "--tools" ? "--tools=codex" : flag);
 
-        await Assert.That(status.ExitCode).IsEqualTo(0);
-        await Assert.That(doctor.ExitCode).IsEqualTo(0);
+        await Assert.That(bare.ExitCode).IsEqualTo(2);
+        await Assert.That(bare.Stdout).IsEmpty();
+        await Assert.That(bare.Stderr).IsEqualTo(Err($"Unknown option '{flag}'."));
+        await Assert.That(withValue.Stderr).IsEqualTo(Err($"Unknown option '{flag}'."));
+        await Assert.That(equals.Stderr).IsEqualTo(Err($"Unknown option '{(flag == "--tools" ? "--tools=codex" : flag)}'."));
+        await Assert.That(File.Exists(sandbox.StatePath)).IsFalse();
+    }
+
+    [Test]
+    [Arguments("install", new[] { "--tools", "codex", "--dry-run", "--backup" })]
+    [Arguments("install", new[] { "--tools=codex", "--dry-run" })]
+    [Arguments("uninstall", new[] { "--tools", "codex", "--dry-run" })]
+    [Arguments("init-project", new[] { "--tools", "codex", "--apply" })]
+    [Arguments("init-project", new[] { "--tools=codex" })]
+    [Arguments("cursor-rules", new[] { "--print" })]
+    [Arguments("update", new[] { "--dry-run" })]
+    [Arguments("status", new string[0])]
+    [Arguments("doctor", new string[0])]
+    public async Task A_config_command_still_accepts_the_flags_it_uses(string command, string[] flags)
+    {
+        using var sandbox = Sandbox.Create();
+
+        var run = await sandbox.RunAsync([command, .. flags]);
+
+        await Assert.That(run.Stderr).IsEmpty();
+        await Assert.That(run.ExitCode).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task The_first_flag_that_is_wrong_is_the_one_reported()
+    {
+        using var sandbox = Sandbox.Create();
+
+        var run = await sandbox.RunAsync("status", "--print", "--bogus");
+
+        await Assert.That(run.Stderr).IsEqualTo(Err("Unknown option '--print'."));
     }
 
     [Test]
@@ -112,11 +166,11 @@ public class ArgumentQuirkTests
     }
 
     [Test]
-    public async Task Update_dry_run_ignores_the_other_flags()
+    public async Task Update_dry_run_prints_one_line()
     {
         using var sandbox = Sandbox.Create();
 
-        var run = await sandbox.RunAsync("update", "--tools", "x", "--dry-run");
+        var run = await sandbox.RunAsync("update", "--dry-run");
 
         await Assert.That(run.ExitCode).IsEqualTo(0);
         await Assert.That(run.Stdout).StartsWith("DRY-RUN: would anonymously download the latest stable public release for ");

@@ -48,7 +48,7 @@ public static class UninstallScenarios
             .Run(Fx.Install("codex"))
             .Run(Fx.Uninstall("codex"))
             .Run("status");
-        yield return ScenarioBuilder.New("uninstall/extra-flags-accepted-and-ignored")
+        yield return ScenarioBuilder.New("uninstall/extra-flags-accepted-and-ignored").Expect(Deltas.STRICT_FLAGS)
             .Run(Fx.Install("claude"))
             .Run(Fx.Uninstall("claude", "--backup", "--apply", "--print"));
         yield return ScenarioBuilder.New("uninstall/dry-run-with-preserved-file")

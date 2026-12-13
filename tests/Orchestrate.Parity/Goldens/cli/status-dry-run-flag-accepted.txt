@@ -1,5 +1,5 @@
 scenario: cli/status-dry-run-flag-accepted
-deltas: (none)
+deltas: strict-flags
 
 == seed
   + home  D (empty directory)

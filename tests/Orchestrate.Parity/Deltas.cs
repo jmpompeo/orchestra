@@ -12,6 +12,7 @@ public static partial class Deltas
     public const string SUMMARY_SPACE = "summary-space";
     public const string TOOLS_VALUE = "tools-value";
     public const string HELP_ANYWHERE = "help-anywhere";
+    public const string STRICT_FLAGS = "strict-flags";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -29,6 +30,8 @@ public static partial class Deltas
                 && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
         new(HELP_ANYWHERE, "a --help or -h that used to be rejected as an unknown option or a flag without a value prints that command's help and exits 0",
             hunk => IsRejectedHelpWord(hunk.Golden) && IsHelpOutput(hunk.Actual)),
+        new(STRICT_FLAGS, "a config command rejects a flag it does not use as an unknown option; the run that used to succeed (or fail later) now stops at that flag, so what it used to write is not written",
+            hunk => IsUnusedFlagOutcome(hunk) || IsUnusedFlagMessage(hunk) || IsTreeChangeOfRejectedRun(hunk)),
         new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
@@ -47,6 +50,38 @@ public static partial class Deltas
         actual.Count >= 5 && actual[0] == "exit: 0" && actual[1].StartsWith("stdout (eol=", StringComparison.Ordinal) && actual[^1] == "stderr: (empty)"
         && actual.Skip(2).Take(actual.Count - 3).All(line => line.StartsWith("| ", StringComparison.Ordinal) || line == "|")
         && actual.Any(line => line.StartsWith("| Usage: orchestrate ", StringComparison.Ordinal));
+
+    // the whole step outcome becomes exit 2 with only "Unknown option '<one of the config flags>'." on stderr
+    static bool IsUnusedFlagOutcome(DeltaHunk hunk) =>
+        hunk.Golden.Count >= 4 && hunk.Golden[0].StartsWith("exit: ", StringComparison.Ordinal) && hunk.Golden.Any(line => line.StartsWith("stdout", StringComparison.Ordinal))
+        && hunk.Actual.Count == 4 && hunk.Actual[0] == "exit: 2" && hunk.Actual[1] == "stdout: (empty)" && hunk.Actual[2].StartsWith("stderr (eol=", StringComparison.Ordinal)
+        && IsUnusedFlagError(hunk.Actual[3]);
+
+    // only the error line differs: a run that already failed now fails on the unused flag first
+    static bool IsUnusedFlagMessage(DeltaHunk hunk) =>
+        hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
+        && hunk.Golden[0].StartsWith("| Error: ", StringComparison.Ordinal) && IsUnusedFlagError(hunk.Actual[0]);
+
+    static bool IsUnusedFlagError(string line) => UnusedFlagError().IsMatch(line);
+
+    // the rejected run no longer changes the files the old run changed. only the scenarios named here ran such a
+    // command, and only lines of the tree listing may differ
+    static readonly HashSet<string> RejectedWriteScenarios = new(StringComparer.Ordinal)
+    {
+        "cli/install-ignores-apply-and-print",
+        "init-project/dry-run-flag-is-ignored-by-apply",
+        "init-project/backup-flag-is-ignored",
+        "uninstall/extra-flags-accepted-and-ignored",
+    };
+
+    static bool IsTreeChangeOfRejectedRun(DeltaHunk hunk) =>
+        RejectedWriteScenarios.Contains(hunk.ScenarioId) && hunk.Golden.Concat(hunk.Actual).All(IsTreeLine);
+
+    static bool IsTreeLine(string line) =>
+        line.Length == 0 || line is "tree changes:" or "== final tree" or "  (none)"
+        || line.StartsWith("  + ", StringComparison.Ordinal) || line.StartsWith("  ~ ", StringComparison.Ordinal) || line.StartsWith("  - ", StringComparison.Ordinal)
+        || line.StartsWith("    content", StringComparison.Ordinal) || line.StartsWith("    | ", StringComparison.Ordinal) || line == "    |"
+        || TreeEntry().IsMatch(line);
 
     // a stream with mixed line endings shows a stray carriage return as <CR>, after the space
     static string WithoutSummarySpace(string line) => line.EndsWith("<CR>", StringComparison.Ordinal) ? line[..^"<CR>".Length].TrimEnd(' ') + "<CR>" : line.TrimEnd(' ');
@@ -88,6 +123,12 @@ public static partial class Deltas
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: (?:Unknown option '(?:--help|-h)'\.|Unknown models option '(?:--help|-h)'\.|--help requires a value\.|Unexpected argument '-h'\.)$")]
     private static partial System.Text.RegularExpressions.Regex RejectedHelpWord();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: Unknown option '(?:--tools(?:=.*)?|--dry-run|--backup|--apply|--print)'\.$")]
+    private static partial System.Text.RegularExpressions.Regex UnusedFlagError();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\S.*  [A-Z] \S")]
+    private static partial System.Text.RegularExpressions.Regex TreeEntry();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^exit: -\d+$")]
     private static partial System.Text.RegularExpressions.Regex CrashExit();

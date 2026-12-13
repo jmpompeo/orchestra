@@ -45,11 +45,11 @@ public static class ProjectScenarios
         yield return ScenarioBuilder.New("init-project/file-blocks-docs-dir")
             .Seed(sb => sb.Write("project/docs", "i am a file"))
             .Run("init-project", "--tools", "claude", "--apply");
-        yield return ScenarioBuilder.New("init-project/dry-run-flag-is-ignored-by-apply")
+        yield return ScenarioBuilder.New("init-project/dry-run-flag-is-ignored-by-apply").Expect(Deltas.STRICT_FLAGS)
             .Run("init-project", "--tools", "claude", "--apply", "--dry-run");
-        yield return ScenarioBuilder.New("init-project/dry-run-flag-with-preview")
+        yield return ScenarioBuilder.New("init-project/dry-run-flag-with-preview").Expect(Deltas.STRICT_FLAGS)
             .Run("init-project", "--tools", "claude", "--dry-run");
-        yield return ScenarioBuilder.New("init-project/backup-flag-is-ignored")
+        yield return ScenarioBuilder.New("init-project/backup-flag-is-ignored").Expect(Deltas.STRICT_FLAGS)
             .Seed(sb => sb.Write("project/CLAUDE.md", "mine\n"))
             .Run("init-project", "--tools", "claude", "--apply", "--backup");
         yield return ScenarioBuilder.New("init-project/never-writes-state-or-home")
@@ -61,7 +61,7 @@ public static class ProjectScenarios
             .Run("init-project", "--tools", "cursor", "--apply");
         yield return ScenarioBuilder.New("init-project/bad-tool")
             .Run("init-project", "--tools", "bogus", "--apply");
-        yield return ScenarioBuilder.New("init-project/print-flag-is-ignored")
+        yield return ScenarioBuilder.New("init-project/print-flag-is-ignored").Expect(Deltas.STRICT_FLAGS)
             .Run("init-project", "--tools", "claude", "--print");
         yield return ScenarioBuilder.New("init-project/user-modified-generated-file-conflicts-on-rerun")
             .Run("init-project", "--tools", "cursor", "--apply")

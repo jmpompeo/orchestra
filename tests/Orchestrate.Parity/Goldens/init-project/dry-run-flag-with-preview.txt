@@ -1,5 +1,5 @@
 scenario: init-project/dry-run-flag-with-preview
-deltas: (none)
+deltas: strict-flags
 
 == seed
   + home  D (empty directory)
