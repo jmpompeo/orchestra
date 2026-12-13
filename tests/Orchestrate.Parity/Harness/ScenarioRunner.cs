@@ -35,6 +35,10 @@ public static class ScenarioRunner
             else
             {
                 output.AppendLine("args: " + string.Join(' ', step.Args.Select(Quote)));
+                foreach (var (name, value) in step.Env ?? new Dictionary<string, string>())
+                {
+                    output.AppendLine($"env: {name}={(value.Length == 0 ? "(empty)" : value)}");
+                }
                 if (step.Stdin is not null)
                 {
                     if (step.Stdin.Length > MAX_SHOWN_STDIN)
@@ -48,7 +52,7 @@ public static class ScenarioRunner
                 }
                 var outcome = step.Kind == StepKind.Collector
                     ? await ChildRunner.RunCollectorAsync(sandbox, step.Args, step.Probes!)
-                    : await ChildRunner.RunAsync(sandbox, step.Args, step.Stdin is null ? null : sandbox.Expand(step.Stdin));
+                    : await ChildRunner.RunAsync(sandbox, step.Args, step.Stdin is null ? null : sandbox.Expand(step.Stdin), step.Env);
                 AppendOutcome(output, outcome, step, normalizer);
             }
             current = TreeCapture.Take(sandbox, normalizer);

@@ -7,6 +7,7 @@ public static class AllScenarios
         return
         [
             .. CliScenarios.Get(),
+            .. EnvScenarios.Get(),
             .. InstallScenarios.Get(),
             .. MergeScenarios.Get(),
             .. SafetyScenarios.Get(),

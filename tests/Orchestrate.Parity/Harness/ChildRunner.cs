@@ -28,9 +28,9 @@ public static class ChildRunner
         return path;
     }
 
-    public static async Task<RunOutcome> RunAsync(Sandbox sandbox, string[] args, string? stdin)
+    public static async Task<RunOutcome> RunAsync(Sandbox sandbox, string[] args, string? stdin, IReadOnlyDictionary<string, string>? env = null)
     {
-        using var process = Start(sandbox, args);
+        using var process = Start(sandbox, args, env);
         var stdout = ReadAllAsync(process.StandardOutput);
         var stderr = ReadAllAsync(process.StandardError);
         try
@@ -129,7 +129,7 @@ public static class ChildRunner
         return $"{probe.Label}: {probe.Method} {probe.Path} -> {(int)response.StatusCode} body={(body.Length == 0 ? "(empty)" : body)}";
     }
 
-    static Process Start(Sandbox sandbox, string[] args)
+    static Process Start(Sandbox sandbox, string[] args, IReadOnlyDictionary<string, string>? env = null)
     {
         var info = new ProcessStartInfo(ExePath())
         {
@@ -153,6 +153,10 @@ public static class ChildRunner
         foreach (var (name, value) in sandbox.Env())
         {
             info.Environment[name] = value;
+        }
+        foreach (var (name, value) in env ?? new Dictionary<string, string>())
+        {
+            info.Environment[name] = sandbox.Expand(value);
         }
         return Process.Start(info) ?? throw new InvalidOperationException("Could not start " + info.FileName);
     }

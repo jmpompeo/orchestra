@@ -464,6 +464,58 @@ public class HarnessTests
         await Assert.That(Judged(Unknown("bogus"), Unknown("BOGUS") + "\n| second").Passed).IsFalse();
     }
 
+    static Verdict EmptyEnv(string golden, string actual) =>
+        Real.Judge("s", [Deltas.EMPTY_ENV], Step(0, Out(golden), STDERR_NONE), Step(0, Out(actual), STDERR_NONE));
+
+    [Test]
+    public async Task Empty_env_accepts_a_relative_path_becoming_the_absolute_default()
+    {
+        foreach (var (before, after) in new[]
+        {
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me\.codex"),
+            ("State file: state.json", @"State file: C:\Users\me\AppData\Local\agent-harness\state.json"),
+            ("Home: ", @"Home: C:\Users\me"),
+            ("State: state.json", "State: /home/me/.local/state/agent-harness/state.json"),
+            ("State file: state.json", @"State file: <APPDATA>\local\agent-harness\state.json"),
+        })
+        {
+            var verdict = EmptyEnv(before, after);
+            await Assert.That(verdict.Passed).IsTrue();
+            await Assert.That(verdict.Fired).Contains(Deltas.EMPTY_ENV);
+        }
+    }
+
+    [Test]
+    public async Task Empty_env_rejects_a_new_path_that_is_not_the_old_one_made_absolute()
+    {
+        foreach (var (before, after) in new[]
+        {
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me\.claude"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me.codex"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at sub\.codex"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 3 CLI-owned file(s) tracked at C:\Users\me\.codex"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at C:\Users\me\.codex and more"),
+            ("State file: state.json", @"State file: C:\Users\me\other.json"),
+            ("Home: ", "Home: relative"),
+            ("Codex: 0 CLI-owned file(s) tracked at .codex", @"Codex: 0 CLI-owned file(s) tracked at <PROJECT>\.codex"),
+            ("State file: state.json", @"State file: <STATE>\state.json"),
+            ("Home: ", "Home: ."),
+        })
+        {
+            await Assert.That(EmptyEnv(before, after).Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Empty_env_rejects_it_on_stderr_and_with_a_different_number_of_lines()
+    {
+        var onStderr = Real.Judge("s", [Deltas.EMPTY_ENV], Step(0, STDOUT_NONE, Err("Home: ")), Step(0, STDOUT_NONE, Err(@"Home: C:\Users\me")));
+        await Assert.That(onStderr.Passed).IsFalse();
+
+        var extraLine = Real.Judge("s", [Deltas.EMPTY_ENV], Step(0, Out("Home: "), STDERR_NONE), Step(0, Out(@"Home: C:\Users\me" + "\n| extra"), STDERR_NONE));
+        await Assert.That(extraLine.Passed).IsFalse();
+    }
+
     [Test]
     public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
     {

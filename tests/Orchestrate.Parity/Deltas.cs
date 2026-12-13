@@ -14,6 +14,7 @@ public static partial class Deltas
     public const string HELP_ANYWHERE = "help-anywhere";
     public const string STRICT_FLAGS = "strict-flags";
     public const string UNKNOWN_COMMAND = "unknown-command";
+    public const string EMPTY_ENV = "empty-env";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -35,6 +36,9 @@ public static partial class Deltas
             hunk => IsUnusedFlagOutcome(hunk) || IsUnusedFlagMessage(hunk) || IsTreeChangeOfRejectedRun(hunk)),
         new(UNKNOWN_COMMAND, "an unknown command is reported before any flag problem, echoed as typed, with a suggestion when a command is within two edits",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1 && IsUnknownCommandChange(hunk.Golden[0], hunk.Actual[0])),
+        new(EMPTY_ENV, "an empty home or state variable counts as unset, so a path that was relative to the working directory is the default location instead",
+            hunk => hunk.StartSection == "stdout" && hunk.Golden.Count == hunk.Actual.Count && hunk.Golden.Count > 0
+                && hunk.Golden.Zip(hunk.Actual).All(pair => IsRelativeBecameDefault(pair.First, pair.Second))),
         new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
@@ -134,6 +138,40 @@ public static partial class Deltas
         }
         return table[a.Length, b.Length];
     }
+
+    // one output line whose path was relative (".codex", "state.json", or nothing) and is now that path under an absolute folder
+    static bool IsRelativeBecameDefault(string golden, string actual)
+    {
+        if (!golden.StartsWith("| ", StringComparison.Ordinal) || !actual.StartsWith("| ", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var common = 0;
+        while (common < golden.Length && common < actual.Length && golden[common] == actual[common])
+        {
+            common++;
+        }
+
+        // the first two characters are the "| " marker, so a split never lands inside it
+        for (var split = common; split >= 2; split--)
+        {
+            var before = golden[split..];
+            var after = actual[split..];
+            if (before.Length == 0 ? IsAbsolute(after) : after.Length > before.Length + 1 && after.EndsWith(before, StringComparison.Ordinal)
+                && after[^(before.Length + 1)] is '\\' or '/' && IsAbsolute(after[..^(before.Length + 1)]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // a drive path or a rooted posix path, whatever platform the golden was judged on. the sandbox's own local app data
+    // is the one place the harness hides, and it is where the state folder defaults to on windows
+    static bool IsAbsolute(string path) =>
+        path.Length > 0 && (path.StartsWith("<APPDATA>\\", StringComparison.Ordinal) || path[0] is '/' or '\\' || path.Length > 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '/' or '\\');
 
     // a stream with mixed line endings shows a stray carriage return as <CR>, after the space
     static string WithoutSummarySpace(string line) => line.EndsWith("<CR>", StringComparison.Ordinal) ? line[..^"<CR>".Length].TrimEnd(' ') + "<CR>" : line.TrimEnd(' ');

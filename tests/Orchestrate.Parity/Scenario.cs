@@ -9,7 +9,8 @@ public sealed record Step(
     string? Stdin = null,
     Action<Sandbox>? Action = null,
     IReadOnlyList<HttpProbe>? Probes = null,
-    bool StderrFirstLineOnly = false);
+    bool StderrFirstLineOnly = false,
+    IReadOnlyDictionary<string, string>? Env = null);
 
 // one black-box case: seed a sandbox, run one or more commands, golden the observable result
 public sealed class Scenario
@@ -69,6 +70,13 @@ public sealed class ScenarioBuilder(string id)
             deltas.Add(Deltas.SUMMARY_SPACE);
         }
         return this;
+    }
+
+    // run with some of the sandbox's variables replaced, an empty string meaning set but empty
+    public ScenarioBuilder RunWithEnv(IReadOnlyDictionary<string, string> env, params string[] args)
+    {
+        steps.Add(new Step(StepKind.Run, "run", args, Env: env));
+        return ImplyDeltas(args);
     }
 
     // for crashes whose stack trace carries build paths: keep the first stderr line only

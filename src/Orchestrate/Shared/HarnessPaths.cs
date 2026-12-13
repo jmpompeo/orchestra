@@ -16,15 +16,21 @@ public sealed class HarnessPaths(string home, string statePath)
 
     public string StatePath => statePath;
 
-    // kept from previous implementation: an empty variable still counts as set, only a missing one falls through
+    // an empty variable counts as unset: used as a path it would be relative to wherever the command ran
     public static HarnessPaths From(CliEnvironment env)
     {
-        var home = env.GetVariable(HOME_VARIABLE) ?? env.UserProfile;
-        var stateRoot = env.GetVariable(STATE_VARIABLE) ??
+        var home = NonEmpty(env, HOME_VARIABLE) ?? env.UserProfile;
+        var stateRoot = NonEmpty(env, STATE_VARIABLE) ??
             (OperatingSystem.IsWindows()
                 ? Path.Combine(env.LocalAppData, STATE_FOLDER)
-                : Path.Combine(env.GetVariable(XDG_STATE_VARIABLE) ?? Path.Combine(home, ".local", "state"), STATE_FOLDER));
+                : Path.Combine(NonEmpty(env, XDG_STATE_VARIABLE) ?? Path.Combine(home, ".local", "state"), STATE_FOLDER));
         return new HarnessPaths(home, Path.Combine(stateRoot, STATE_FILE));
+    }
+
+    static string? NonEmpty(CliEnvironment env, string name)
+    {
+        var value = env.GetVariable(name);
+        return string.IsNullOrEmpty(value) ? null : value;
     }
 
     public string ToolRoot(Tool tool) => tool == Tool.Codex ? Path.Combine(home, ".codex") : Path.Combine(home, ".claude");

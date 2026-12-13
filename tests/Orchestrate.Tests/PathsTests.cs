@@ -68,9 +68,42 @@ public class PathsTests
     }
 
     [Test]
-    public async Task An_empty_home_variable_still_counts_as_set()
+    public async Task An_empty_home_variable_counts_as_unset()
     {
-        await Assert.That(HarnessPaths.From(Env(("AGENT_HARNESS_HOME", ""))).Home).IsEqualTo("");
+        await Assert.That(HarnessPaths.From(Env(("AGENT_HARNESS_HOME", ""))).Home).IsEqualTo(Path.Combine("profile", "me"));
+    }
+
+    [Test]
+    public async Task An_empty_state_home_variable_counts_as_unset()
+    {
+        var unset = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h"))).StatePath;
+
+        var empty = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h"), ("AGENT_HARNESS_STATE_HOME", ""))).StatePath;
+
+        await Assert.That(empty).IsEqualTo(unset);
+        await Assert.That(empty).IsNotEqualTo("state.json");
+    }
+
+    [Test]
+    public async Task An_empty_xdg_variable_counts_as_unset()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not windows");
+        }
+
+        var paths = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h"), ("XDG_STATE_HOME", "")));
+
+        await Assert.That(paths.StatePath).IsEqualTo(Path.Combine("h", ".local", "state", "agent-harness", "state.json"));
+    }
+
+    [Test]
+    public async Task Empty_variables_still_yield_to_set_ones()
+    {
+        var paths = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", ""), ("AGENT_HARNESS_STATE_HOME", "custom-state")));
+
+        await Assert.That(paths.Home).IsEqualTo(Path.Combine("profile", "me"));
+        await Assert.That(paths.StatePath).IsEqualTo(Path.Combine("custom-state", "state.json"));
     }
 
     [Test]
