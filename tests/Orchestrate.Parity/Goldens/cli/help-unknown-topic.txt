@@ -1,0 +1,37 @@
+scenario: cli/help-unknown-topic
+deltas: help-text
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: help bogus
+exit: 0
+stdout (eol=mixed final-newline=yes):
+| orchestrate - Orchestra's portable AI engineering workflow CLI
+| 
+| Commands:
+|   install [--tools codex,claude,cursor|all] [--dry-run] [--backup]
+|   status
+|   doctor
+|   update
+|   uninstall --tools codex,claude [--dry-run]
+|   init-project [--tools codex,claude,cursor|all] [--apply]
+|   cursor-rules --print
+|   models inspect --tool codex|claude [--evidence PATH]
+|   models candidate --config PATH [--tool codex|claude] [--results PATH]
+|   heartbeat init|event|report|dashboard|usage|collect-codex|collect-claude|bind|hook|status --dir PATH [options]
+| 
+| Without --tools, install and init-project ask interactively. Use --tools in scripts or CI.<CR>
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

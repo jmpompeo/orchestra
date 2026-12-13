@@ -1,0 +1,26 @@
+scenario: cli/models-uppercase-dispatches
+deltas: help-text
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: MODELS --help
+exit: 0
+stdout (eol=mixed final-newline=yes):
+| models inspect --tool codex|claude [--evidence PATH]
+| models candidate --config PATH [--tool codex|claude] [--results PATH]
+| Read-only; candidate never adopts assignments. --results accepts evaluate-efficiency v1 report JSON. --evidence JSON: {"observations":[{"tool":"codex","sessionId":"session-1","role":"worker","source":"runtime-log","stage":"runtime-reported","model":"model-id","effort":"medium"}]}
+| Stages: selected, requested, runtime-reported. Missing/null effort is unavailable. Supplied reports are unverified; token totals do not establish model identity.<CR>
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

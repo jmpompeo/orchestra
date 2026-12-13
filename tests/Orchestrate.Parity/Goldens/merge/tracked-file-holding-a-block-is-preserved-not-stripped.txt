@@ -1,0 +1,37 @@
+scenario: merge/tracked-file-holding-a-block-is-preserved-not-stripped
+deltas: (none)
+
+== seed
+  + home/.claude/CLAUDE.md  F size=74 sha256=5430d6c81a6a086f6f208a824596e2d9d737479783554eba70f5de73b7f86462
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=58abf6f8a68a4eee6bdd166a8af28adf25a0820f4e452b2bff785a8ba060343f
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| PRESERVE <HOME>\.claude\CLAUDE.md: changed since Orchestra installed it.
+| Uninstall complete: 0 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  ~ state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+
+== final tree
+home/.claude/CLAUDE.md  F size=74 sha256=5430d6c81a6a086f6f208a824596e2d9d737479783554eba70f5de73b7f86462
+    content (eol=LF final-newline=yes):
+    | mine
+    | 
+    | <!-- orchestra:begin -->
+    | <managed block body: 1 lines, sha256=9cdd226b194ac5c0fe1ebebd1bfa840f6a3250a0fbbaf9bd5cd406b94eea98ad>
+    | <!-- orchestra:end -->
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

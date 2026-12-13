@@ -1,0 +1,27 @@
+scenario: install/state-invalid-json
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=92072df399cb74703f8e86f450d552bc0bb01eeeb98a90985a1b7772c8fd0016
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: State file is invalid JSON: <STATE>\state.json. Move it aside after reviewing it; configuration was not changed.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=92072df399cb74703f8e86f450d552bc0bb01eeeb98a90985a1b7772c8fd0016
+    content (eol=none final-newline=no):
+    | {not json
+tmp  D (empty directory)
+xdg  D (empty directory)

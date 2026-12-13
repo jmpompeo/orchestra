@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-token-totals-only
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=19 sha256=0f03ab1a93183218d2483cf039cdb065834d656f0575e9b658ae08b59f23d9d2
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Evidence/results must contain an observations array; token totals are not model evidence.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=19 sha256=0f03ab1a93183218d2483cf039cdb065834d656f0575e9b658ae08b59f23d9d2
+    content (eol=none final-newline=no):
+    | {"totalTokens":999}
+tmp  D (empty directory)
+xdg  D (empty directory)

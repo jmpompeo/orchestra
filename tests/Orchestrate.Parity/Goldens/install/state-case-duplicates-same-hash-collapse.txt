@@ -1,0 +1,33 @@
+scenario: install/state-case-duplicates-same-hash-collapse
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=8b030b8d9354829e0b7903e447fe10092bf75682ddede549facd8f98ccdc91db
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools cursor
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Cursor has no portable global skills directory. Run 'orchestrate cursor-rules --print' or 'orchestrate init-project --tools cursor --apply'.
+| Install complete: 0 file change(s). 
+stderr: (empty)
+tree changes:
+  ~ state/state.json  F normalized-sha256=b15859228e9a417d1771156f4fcaac18e65401582148674baa899a5a56a6d6fb
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=b15859228e9a417d1771156f4fcaac18e65401582148674baa899a5a56a6d6fb
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {
+    |     "<HOME>\\.claude\\skills\\agentic-debugging\\SKILL.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    |   }
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

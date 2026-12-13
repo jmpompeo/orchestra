@@ -1,0 +1,126 @@
+scenario: uninstall/missing-tracked-file-is-dropped-silently
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.claude\CLAUDE.md
+| CREATE <HOME>\.claude\agents\workflow-explorer.md
+| CREATE <HOME>\.claude\agents\workflow-reviewer.md
+| CREATE <HOME>\.claude\agents\workflow-verifier.md
+| CREATE <HOME>\.claude\agents\workflow-worker.md
+| CREATE <HOME>\.claude\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.claude\skills\grill-me\LICENSE
+| CREATE <HOME>\.claude\skills\grill-me\SKILL.md
+| CREATE <HOME>\.claude\skills\kickoff\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.claude\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.claude\skills\refactor-code\SKILL.md
+| Install complete: 17 file change(s). 
+stderr: (empty)
+tree changes:
+  + home/.claude/CLAUDE.md  F size=11323 sha256=fbc0b65a055f25f8128cf8be18dc5cde467b42f4c2de33a74129d764a3b0acf3
+  + home/.claude/agents/workflow-explorer.md  F size=702 sha256=51d2d41d87df3d4cc6d1781f60512ecf1394ee9b0399958397d22f75d2e2d99d
+  + home/.claude/agents/workflow-reviewer.md  F size=812 sha256=8661f91219fbbb27e87047b17b2dc7d47d6c9cdac8d2135d82876aac01736f71
+  + home/.claude/agents/workflow-verifier.md  F size=680 sha256=1cc5f9716c109bc07e0155da2ecf8fb7b9892314a34374ed1c0d5f8e33d15cbe
+  + home/.claude/agents/workflow-worker.md  F size=686 sha256=382b51abd39b9fa7218d47f0732d33ac9f07c3f777a2d0dabe549d65d0c47abd
+  + home/.claude/skills/agentic-debugging/SKILL.md  F size=5965 sha256=2f207b0de86bcad84f86387d48ed096b3699674f4ba41fad539414ad1351cd5c
+  + home/.claude/skills/agentic-feature-delivery/SKILL.md  F size=6829 sha256=e71845ecfd3e551844daa21b1766bbcb71f040293420833d13ceff36e39ce1ae
+  + home/.claude/skills/agentic-feature-delivery/scripts/validate.mjs  F size=8959 sha256=ee5050d0dd048d4d23d5b8e11debd005f795cf6b33c809cebf7f012b833d556e
+  + home/.claude/skills/bootstrap-agent-harness/SKILL.md  F size=2584 sha256=985f4b5f0e75f455fecf0ac08df0d3f7e7cda80cdd6ee081808322afb5db3312
+  + home/.claude/skills/grill-me/LICENSE  F size=1089 sha256=4981c5f6a90eb3a969dacabb9350f5a75695ff3910b39b6534952908dfdc5ff7
+  + home/.claude/skills/grill-me/SKILL.md  F size=2934 sha256=8104588df5098f89b63ebfda7de4285ea39fb14a5e1a06d1c6bc71987c4cfa41
+  + home/.claude/skills/kickoff/SKILL.md  F size=14109 sha256=bb75e2b342a87a2cfa3e9dc677659376c37ac838535c691d0d11401d6fb83ebe
+  + home/.claude/skills/prep/SKILL.md  F size=27628 sha256=bf6aaddfe8c07ae550c20894819b7b2d5e4d06c58ca7e33e7a8feeda34cd8438
+  + home/.claude/skills/prep/scripts/codex-app-server-run.mjs  F size=19962 sha256=cab8b3683782a4be6adfeedd79aa072610b70a0cfcf1f490095dda9fd1e15c0a
+  + home/.claude/skills/prep/scripts/cursor-sdk-run.mjs  F size=12298 sha256=ab5271b22d7142fa45f292db24e0c0ebab6be2e048fa9e3d16c1057ea7c64121
+  + home/.claude/skills/prep/templates/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + home/.claude/skills/refactor-code/SKILL.md  F size=5771 sha256=e6930bbca415e0cce6d8ba5d9c7b84767bc2f79877923034aa34699a053e9c81
+  + state/state.json  F normalized-sha256=1b0919c7fd0adc0c5334d403782ec53a46150bc6c65abc0a05eb01c0dde1ce19
+  - home
+
+== step 2: setup user deletes a skill
+tree changes:
+  + home/.claude/skills/agentic-debugging  D (empty directory)
+  - home/.claude/skills/agentic-debugging/SKILL.md
+
+== step 3: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| REMOVE <HOME>\.claude\CLAUDE.md
+| REMOVE <HOME>\.claude\agents\workflow-explorer.md
+| REMOVE <HOME>\.claude\agents\workflow-reviewer.md
+| REMOVE <HOME>\.claude\agents\workflow-verifier.md
+| REMOVE <HOME>\.claude\agents\workflow-worker.md
+| REMOVE <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md
+| REMOVE <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs
+| REMOVE <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md
+| REMOVE <HOME>\.claude\skills\grill-me\LICENSE
+| REMOVE <HOME>\.claude\skills\grill-me\SKILL.md
+| REMOVE <HOME>\.claude\skills\kickoff\SKILL.md
+| REMOVE <HOME>\.claude\skills\prep\SKILL.md
+| REMOVE <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs
+| REMOVE <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs
+| REMOVE <HOME>\.claude\skills\prep\templates\dashboard.html
+| REMOVE <HOME>\.claude\skills\refactor-code\SKILL.md
+| Uninstall complete: 16 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  + home/.claude/agents  D (empty directory)
+  + home/.claude/skills/agentic-feature-delivery/scripts  D (empty directory)
+  + home/.claude/skills/bootstrap-agent-harness  D (empty directory)
+  + home/.claude/skills/grill-me  D (empty directory)
+  + home/.claude/skills/kickoff  D (empty directory)
+  + home/.claude/skills/prep/scripts  D (empty directory)
+  + home/.claude/skills/prep/templates  D (empty directory)
+  + home/.claude/skills/refactor-code  D (empty directory)
+  ~ state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+  - home/.claude/CLAUDE.md
+  - home/.claude/agents/workflow-explorer.md
+  - home/.claude/agents/workflow-reviewer.md
+  - home/.claude/agents/workflow-verifier.md
+  - home/.claude/agents/workflow-worker.md
+  - home/.claude/skills/agentic-feature-delivery/SKILL.md
+  - home/.claude/skills/agentic-feature-delivery/scripts/validate.mjs
+  - home/.claude/skills/bootstrap-agent-harness/SKILL.md
+  - home/.claude/skills/grill-me/LICENSE
+  - home/.claude/skills/grill-me/SKILL.md
+  - home/.claude/skills/kickoff/SKILL.md
+  - home/.claude/skills/prep/SKILL.md
+  - home/.claude/skills/prep/scripts/codex-app-server-run.mjs
+  - home/.claude/skills/prep/scripts/cursor-sdk-run.mjs
+  - home/.claude/skills/prep/templates/dashboard.html
+  - home/.claude/skills/refactor-code/SKILL.md
+
+== final tree
+home/.claude/agents  D (empty directory)
+home/.claude/skills/agentic-debugging  D (empty directory)
+home/.claude/skills/agentic-feature-delivery/scripts  D (empty directory)
+home/.claude/skills/bootstrap-agent-harness  D (empty directory)
+home/.claude/skills/grill-me  D (empty directory)
+home/.claude/skills/kickoff  D (empty directory)
+home/.claude/skills/prep/scripts  D (empty directory)
+home/.claude/skills/prep/templates  D (empty directory)
+home/.claude/skills/refactor-code  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

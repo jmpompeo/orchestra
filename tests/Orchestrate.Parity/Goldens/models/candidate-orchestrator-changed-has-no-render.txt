@@ -1,0 +1,30 @@
+scenario: models/candidate-orchestrator-changed-has-no-render
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=372 sha256=7e928d1962e362b65acb9b95e4ecc9995f581a9a62bea724635102b26b476b39
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf --tool claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Candidate source: <PROJECT>\cand.conf; no files changed, no adoption performed.
+| claude/orchestrator: CHANGED configured claude-opus-5-5 -> claude-new; rendered unavailable; effort unavailable.
+| claude/reviewer: unchanged configured claude-opus-5-5 -> claude-opus-5-5; rendered claude-opus-5-5; effort unavailable.
+| claude/worker: unchanged configured claude-sonnet-5-5 -> claude-sonnet-5-5; rendered claude-sonnet-5-5; effort unavailable.
+| claude/explorer: unchanged configured claude-haiku-5-5 -> claude-haiku-5-5; rendered claude-haiku-5-5; effort unavailable.
+| claude/verifier: unchanged configured claude-haiku-5-5 -> claude-haiku-5-5; rendered claude-haiku-5-5; effort unavailable.
+| Compatibility: static template substitution passed; runtime availability, supported effort, quality, latency, and cost are unverified. Static compatibility does not prove runtime compatibility.
+| Experiment results: unavailable; runtime-reported actual model and effort unavailable.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=372 sha256=7e928d1962e362b65acb9b95e4ecc9995f581a9a62bea724635102b26b476b39
+tmp  D (empty directory)
+xdg  D (empty directory)

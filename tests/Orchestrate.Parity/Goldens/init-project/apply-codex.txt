@@ -1,0 +1,49 @@
+scenario: init-project/apply-codex
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools codex --apply
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <PROJECT>\docs\agent-context.md
+| CREATE <PROJECT>\docs\harness-evolution.md
+| CREATE <PROJECT>\docs\approved-fixtures\README.md
+| CREATE <PROJECT>\AGENTS.md
+| Project initialization complete: 4 file(s) created.
+stderr: (empty)
+tree changes:
+  + project/AGENTS.md  F size=675 sha256=6eecabf173d5024eedc7acc38a59237a9775993f923f6d0570465b798b28b46d
+  + project/docs/agent-context.md  F size=2554 sha256=a9b87d4dc36a4a578fda45e668a73f55d747a8425befb5f5005f490bcc425ec8
+  + project/docs/approved-fixtures/README.md  F size=591 sha256=09a3c263fcf29f2e0e9502a27cab77bbff2e9948aef55957e217b2929ba9f67d
+  + project/docs/harness-evolution.md  F size=960 sha256=089a5c137f8d7186958a527467c20e893a493f8da30ce08a63e138c5ac88f1eb
+  - project
+
+== final tree
+home  D (empty directory)
+project/AGENTS.md  F size=675 sha256=6eecabf173d5024eedc7acc38a59237a9775993f923f6d0570465b798b28b46d
+    content (eol=LF final-newline=yes):
+    | # Repository instructions
+    | 
+    | Read `docs/agent-context.md` before planning or editing. It contains this
+    | repository's commands, architecture, conventions, boundaries, risk tiers, and
+    | validation sensors. Read `docs/harness-evolution.md` when it exists and the
+    | work exposes a recurring agent or delivery failure.
+    | 
+    | Apply the user's global engineering workflow. This file and any nearer
+    | `AGENTS.md` or `AGENTS.override.md` files take precedence for
+    | repository-specific behavior.
+    | 
+    | When completed work reveals durable repository knowledge that cannot be
+    | inferred cheaply from code, propose a small update to `docs/agent-context.md`.
+    | Do not turn one-off incidents into permanent rules.
+project/docs/agent-context.md  F size=2554 sha256=a9b87d4dc36a4a578fda45e668a73f55d747a8425befb5f5005f490bcc425ec8
+project/docs/approved-fixtures/README.md  F size=591 sha256=09a3c263fcf29f2e0e9502a27cab77bbff2e9948aef55957e217b2929ba9f67d
+project/docs/harness-evolution.md  F size=960 sha256=089a5c137f8d7186958a527467c20e893a493f8da30ce08a63e138c5ac88f1eb
+tmp  D (empty directory)
+xdg  D (empty directory)

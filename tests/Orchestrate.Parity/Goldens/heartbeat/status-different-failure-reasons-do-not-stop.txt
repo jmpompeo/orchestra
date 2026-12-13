@@ -1,0 +1,64 @@
+scenario: heartbeat/status-different-failure-reasons-do-not-stop
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=666bfbdaf107f2fb118bb40d79b44c5bb100704318f159b5919fbf7d50ae3fa5
+  - project
+
+== step 2: run
+args: heartbeat event --dir {project}/run --task T1 --status failed --reason one
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=818e8b382fec561c0002b1b1edb0c8a55151a6cd148ab5c4246fdbc26ffab79d
+
+== step 3: run
+args: heartbeat event --dir {project}/run --task T1 --status failed --reason two
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=ab38168a555e556a4d3b7a3a976c420ff602c72a8ac5ee9bc6c7c637d41d0ebf
+
+== step 4: run
+args: heartbeat event --dir {project}/run --task T2 --status failed --reason one
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=61dfb53105008cc7e9677c9f4cefa14a201e8f5a03d1e48f94b3cb32f1840cf4
+
+== step 5: run
+args: heartbeat status --dir {project}/run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"run-1","totalTasks":3,"done":0,"remaining":3,"blockedTasks":[],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":null,"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":300,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":null,"reportStale":false,"tokensUsed":null,"tokenBudget":null,"usageSource":null,"usageUpdatedAt":null,"failureCounts":{"T1":2,"T2":1},"stopRecommended":false,"count":3}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=61dfb53105008cc7e9677c9f4cefa14a201e8f5a03d1e48f94b3cb32f1840cf4
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":300,"tokenBudget":null,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[{"task":"T1","status":"failed","reason":"one","at":"<TIMESTAMP>"},{"task":"T1","status":"failed","reason":"two","at":"<TIMESTAMP>"},{"task":"T2","status":"failed","reason":"one","at":"<TIMESTAMP>"}],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

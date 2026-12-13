@@ -1,8 +1,8 @@
 # Orchestra
 
 `orchestrate` is the supported installation path for this cross-tool
-configuration. It is released as a self-contained single binary, so
-users need neither a source clone nor a .NET runtime. This repository is for
+configuration. It is released as a single native binary (built with .NET 10), so
+users need neither a source clone nor a .NET install. This repository is for
 auditing and maintaining the harness.
 
 ## First-time setup
@@ -383,15 +383,20 @@ models remain separate; configuration and token totals do not prove execution.
 Maintainers need the .NET 10 SDK:
 
 ```sh
-dotnet build AgentHarness.sln --configuration Release
-dotnet run --project tests/AgentHarness.Tests/AgentHarness.Tests.csproj --configuration Release
+dotnet build.cs ci
 ```
+
+`dotnet build.cs <target>` runs one step: `restore`, `build`, `test`, `e2e`,
+`publish`, `parity` or `ci` (all of them). The CLI is `src/Orchestrate`, and the
+legacy `src/AgentHarness` stays as the parity oracle until a follow-up PR
+deletes it; CI still runs its suite with
+`dotnet run --project tests/AgentHarness.Tests/AgentHarness.Tests.csproj --configuration Release`.
 
 Use Conventional Commit messages for changes that should release: `feat:` for a
 minor version, `fix:` for a patch, and `feat!:` or `fix!:` for a major version.
 After merged changes reach `main`, Release Please opens or updates a release
 PR. Merging that PR creates the version tag and GitHub Release; the
-workflow then builds self-contained single-file binaries on the matching macOS,
+workflow then publishes NativeAOT binaries on the matching macOS,
 Linux, and Windows runners and uploads the platform archives, `SHA256SUMS`, and
 both bootstrap installers. No manual tag creation is required. Checksums provide
 download-integrity verification but do not protect against compromise of the

@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-missing-role
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=146 sha256=6bab5200e3f91b4f42df834c5512b96497da563a2e08bdba0a5909d523eba8a2
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit role identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=146 sha256=6bab5200e3f91b4f42df834c5512b96497da563a2e08bdba0a5909d523eba8a2
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"session-a","source":"user-log","stage":"runtime-reported","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

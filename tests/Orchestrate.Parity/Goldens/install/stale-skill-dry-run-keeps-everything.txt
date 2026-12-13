@@ -1,0 +1,64 @@
+scenario: install/stale-skill-dry-run-keeps-everything
+deltas: (none)
+
+== seed
+  + home/.claude/skills/old-skill/SKILL.md  F size=11 sha256=b697db9641ca677948d3913e5d15b6610e8b1ce8872f31d904785668ae741c29
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=08eb82351db835621ca5d9c7d52bc84262d3d5841b560505f67d2c75642848b9
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.claude\CLAUDE.md
+| CREATE <HOME>\.claude\agents\workflow-explorer.md
+| CREATE <HOME>\.claude\agents\workflow-reviewer.md
+| CREATE <HOME>\.claude\agents\workflow-verifier.md
+| CREATE <HOME>\.claude\agents\workflow-worker.md
+| CREATE <HOME>\.claude\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.claude\skills\grill-me\LICENSE
+| CREATE <HOME>\.claude\skills\grill-me\SKILL.md
+| CREATE <HOME>\.claude\skills\kickoff\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.claude\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.claude\skills\refactor-code\SKILL.md
+| REMOVE stale CLI-owned skill file <HOME>\.claude\skills\old-skill\SKILL.md
+| Install complete: 17 file change(s) planned. 
+stderr: (empty)
+tree changes:
+  (none)
+
+== step 2: run
+args: status
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| State file: <STATE>\state.json
+| Codex: 0 CLI-owned file(s) tracked at <HOME>\.codex
+| Claude: 1 CLI-owned file(s) tracked at <HOME>\.claude
+| Cursor: project-local only; run init-project in each project.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home/.claude/skills/old-skill/SKILL.md  F size=11 sha256=b697db9641ca677948d3913e5d15b6610e8b1ce8872f31d904785668ae741c29
+    content (eol=LF final-newline=yes):
+    | stale text
+project  D (empty directory)
+state/state.json  F normalized-sha256=08eb82351db835621ca5d9c7d52bc84262d3d5841b560505f67d2c75642848b9
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {
+    |     "<HOME>\\.claude\\skills\\old-skill\\SKILL.md": "b697db9641ca677948d3913e5d15b6610e8b1ce8872f31d904785668ae741c29"
+    |   }
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

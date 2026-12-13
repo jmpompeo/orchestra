@@ -1,0 +1,33 @@
+scenario: uninstall/stale-skill-under-root-is-a-candidate
+deltas: (none)
+
+== seed
+  + home/.claude/skills/old-skill/SKILL.md  F size=4 sha256=01d09d19c2139a46aebfb577780d123d7396e97201bc7ead210a2ebff8239dee
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=133f0d1871122f5a7f7db98b1c5c884393fdbe4f8161f6ae8c071c407e682bbd
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| REMOVE <HOME>\.claude\skills\old-skill\SKILL.md
+| Uninstall complete: 1 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  + home/.claude/skills/old-skill  D (empty directory)
+  ~ state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+  - home/.claude/skills/old-skill/SKILL.md
+
+== final tree
+home/.claude/skills/old-skill  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,23 @@
+scenario: models/candidate-missing-assignment
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=339 sha256=4bf9a4a545316011d9378105363135a8bfbd70d0bf7d7bc702840e949dcca748
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Missing model assignment: CLAUDE_VERIFIER_MODEL
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=339 sha256=4bf9a4a545316011d9378105363135a8bfbd70d0bf7d7bc702840e949dcca748
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>orchestrate</AssemblyName>
+    <PublishAot>true</PublishAot>
+    <!-- PublishAot adds a host-RID ILCompiler pack, so the lock file would differ per OS -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Orchestrate.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Skill\SKILL.md" LogicalName="SKILL.md" />
+    <!-- the workflow files install writes. same set as the previous implementation -->
+    <EmbeddedResource Include="../../global/**/*" LogicalName="Orchestrate.Assets/global/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../skills/**/*" LogicalName="Orchestrate.Assets/skills/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../project-template/**/*" LogicalName="Orchestrate.Assets/project-template/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../models.conf" LogicalName="Orchestrate.Assets/models.conf" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="XenoAtom.CommandLine" />
+  </ItemGroup>
+</Project>

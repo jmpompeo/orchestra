@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-missing-stage
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=135 sha256=1ffccdd2adbe0e01835fb9194038c33131ff1e56880592e846667bc987c1bca8
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit stage identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=135 sha256=1ffccdd2adbe0e01835fb9194038c33131ff1e56880592e846667bc987c1bca8
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"session-a","role":"worker","source":"user-log","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

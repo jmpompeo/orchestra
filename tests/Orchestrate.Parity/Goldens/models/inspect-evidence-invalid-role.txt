@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-invalid-role
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=163 sha256=b544dc263c2c0fd09ab38b2621a6ee13524e8f7422a4de0e040f6418ade47041
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Observation tool, role, or stage is invalid.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=163 sha256=b544dc263c2c0fd09ab38b2621a6ee13524e8f7422a4de0e040f6418ade47041
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"session-a","role":"janitor","source":"user-log","stage":"runtime-reported","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

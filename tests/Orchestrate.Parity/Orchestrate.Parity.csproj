@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+  <!-- black box: drives ORCHESTRA_PARITY_EXE as a child process, never references an implementation -->
+  <ItemGroup>
+    <Compile Include="..\Shared\RealTempRoot.cs" Link="RealTempRoot.cs" />
+  </ItemGroup>
+</Project>

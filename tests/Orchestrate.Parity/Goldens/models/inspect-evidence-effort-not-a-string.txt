@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-effort-not-a-string
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=123 sha256=b873abc0d02013c3062d657404bc4614dbc4bc44278c53b96f3c2b16cc0398ba
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit effort identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=123 sha256=b873abc0d02013c3062d657404bc4614dbc4bc44278c53b96f3c2b16cc0398ba
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"s","role":"worker","source":"x","stage":"requested","model":"m","effort":5}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

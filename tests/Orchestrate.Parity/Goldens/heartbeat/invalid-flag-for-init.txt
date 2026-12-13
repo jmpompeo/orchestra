@@ -1,0 +1,23 @@
+scenario: heartbeat/invalid-flag-for-init
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --bogus x
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: --bogus is not valid for heartbeat init.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,30 @@
+namespace Orchestrate.Features.Heartbeat;
+
+// what `heartbeat status` prints. member order is the output order
+public sealed record HeartbeatSummary(
+    string RunId,
+    int TotalTasks,
+    int Done,
+    int Remaining,
+    string[] BlockedTasks,
+    long ElapsedSeconds,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? StartedAt,
+    string? BoundSessionId,
+    DateTimeOffset? LastProbeAt,
+    string? LastProbeSessionId,
+    DateTimeOffset? LastHookAt,
+    string HookState,
+    int StaleAfterSeconds,
+    bool Stale,
+    bool TimeOverBudget,
+    bool TokensOverBudget,
+    HeartbeatSnapshot? Snapshot,
+    bool ReportStale,
+    long? TokensUsed,
+    long? TokenBudget,
+    string? UsageSource,
+    DateTimeOffset? UsageUpdatedAt,
+    Dictionary<string, int> FailureCounts,
+    bool StopRecommended,
+    int Count);
