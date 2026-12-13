@@ -1,5 +1,6 @@
 using Orchestrate.Features.CursorRules;
 using Orchestrate.Features.Doctor;
+using Orchestrate.Features.Heartbeat;
 using Orchestrate.Features.InitProject;
 using Orchestrate.Features.Install;
 using Orchestrate.Features.Models;
@@ -14,7 +15,7 @@ namespace Orchestrate.Cli.Arguments;
 public delegate Task<ExitCode> RouteAction(RunContext run, CancellationToken ct);
 
 // what to hand the parser (ParserArgs) and what to run afterwards. Run is null when the parser itself
-// does the work: help, version and heartbeat
+// does the work: help and version
 public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
 {
     const string ROOT_HELP = "--help";
@@ -44,7 +45,7 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
         var command = args[0].ToLowerInvariant();
         if (command == "heartbeat")
         {
-            return new Route([command, .. args[1..]]);
+            return HeartbeatRoute.From(args[1..]);
         }
 
         if (command == "models")

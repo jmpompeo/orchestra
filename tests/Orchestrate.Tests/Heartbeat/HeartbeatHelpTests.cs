@@ -15,7 +15,7 @@ public class HeartbeatHelpTests
 
         await Assert.That(run.ExitCode).IsEqualTo(0);
         await Assert.That(run.Stderr).IsEmpty();
-        await Assert.That(Lf(run.Stdout)).IsEqualTo("""
+        await Assert.That(Lf(run.Stdout)).IsEqualTo(Lf("""
             orchestrate heartbeat: record and read the live state of one long-running agent run
 
             A run directory (--dir) holds one run: heartbeat.js (the state, loaded by the dashboard),
@@ -44,7 +44,7 @@ public class HeartbeatHelpTests
 
             Exit codes: 0 ok, 2 invalid input or a refused action (the message is on stderr).
 
-            """.Lf());
+            """));
     }
 
     [Test]
@@ -79,7 +79,7 @@ public class HeartbeatHelpTests
         var run = await hb.Hb("init", "--help");
 
         await Assert.That(run.ExitCode).IsEqualTo(0);
-        await Assert.That(Lf(run.Stdout)).IsEqualTo("""
+        await Assert.That(Lf(run.Stdout)).IsEqualTo(Lf("""
             orchestrate heartbeat init: Create a run directory with its state file and the dashboard.
 
             Usage: orchestrate heartbeat init --dir PATH --run-id ID --total-tasks N --time-budget-minutes N --stale-after-seconds N [--token-budget N]
@@ -102,7 +102,7 @@ public class HeartbeatHelpTests
 
             Exit codes: 0 ok, 2 invalid input or a refused action (the message is on stderr).
 
-            """.Lf());
+            """));
     }
 
     [Test]
@@ -112,7 +112,7 @@ public class HeartbeatHelpTests
 
         var run = await hb.Hb("event", "--help");
 
-        await Assert.That(Lf(run.Stdout)).IsEqualTo("""
+        await Assert.That(Lf(run.Stdout)).IsEqualTo(Lf("""
             orchestrate heartbeat event: Record that a task started, finished, blocked or failed.
 
             Usage: orchestrate heartbeat event --dir PATH --task ID --status started|finished|blocked|failed --reason TEXT [--total-tasks N]
@@ -134,7 +134,7 @@ public class HeartbeatHelpTests
 
             Exit codes: 0 ok, 2 invalid input or a refused action (the message is on stderr).
 
-            """.Lf());
+            """));
     }
 
     [Test]
@@ -144,7 +144,7 @@ public class HeartbeatHelpTests
 
         var run = await hb.Hb("hook", "--help");
 
-        await Assert.That(Lf(run.Stdout)).IsEqualTo("""
+        await Assert.That(Lf(run.Stdout)).IsEqualTo(Lf("""
             orchestrate heartbeat hook: Stamp run liveness from a native hook payload on stdin.
 
             Usage: orchestrate heartbeat hook --dir PATH
@@ -162,7 +162,7 @@ public class HeartbeatHelpTests
 
             Exit codes: 0 ok, 2 invalid input or a refused action (the message is on stderr).
 
-            """.Lf());
+            """));
     }
 
     [Test]

@@ -65,7 +65,7 @@ public sealed class OrchestrateApp(CliEnvironment env, CancellationToken ct)
         }
 
         app.Add(ModelsCommand(route));
-        app.Add(HeartbeatCli.Create(env, ct, code => _result = code));
+        app.Add(HeartbeatCli.Create(env, route, Execute));
         app.Add(Help(app));
         foreach (var line in HelpText.RootFooter)
         {

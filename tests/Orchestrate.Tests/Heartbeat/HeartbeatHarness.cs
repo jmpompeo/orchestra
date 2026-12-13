@@ -1,7 +1,5 @@
-using Orchestrate.Cli;
 using Orchestrate.Features.Heartbeat;
-using Orchestrate.Shared;
-using XenoAtom.CommandLine;
+using Orchestrate.Cli;
 
 namespace Orchestrate.Tests.Heartbeat;
 
@@ -37,7 +35,7 @@ static class Repo
     }
 }
 
-// runs the heartbeat command in this process inside a CommandApp that holds only it. nothing touches Console
+// runs heartbeat calls in this process. nothing touches Console
 sealed class HeartbeatHarness : IDisposable
 {
     readonly TempDir _temp = TempDir.Create();
@@ -53,27 +51,15 @@ sealed class HeartbeatHarness : IDisposable
     public CliEnvironment CreateEnv(StringWriter output, StringWriter error, string stdin) => new(
         Root, StdoutRedirected: true, StdinRedirected: true, _ => null, Clock, "0.0.0", output, error, new StringReader(stdin));
 
+    // runs through the real app, so routing, help and the error boundary are the ones users get
+    public async Task<int> ExecuteAsync(string[] args, StringWriter output, StringWriter error, string stdin, CancellationToken ct = default) =>
+        (int)await new OrchestrateApp(CreateEnv(output, error, stdin), ct).RunAsync(["heartbeat", .. args]);
+
     public async Task<HeartbeatRun> RunAsync(string[] args, string stdin = "", CancellationToken ct = default)
     {
         using var output = new StringWriter();
         using var error = new StringWriter();
-        ExitCode? result = null;
-        var command = HeartbeatCli.Create(CreateEnv(output, error, stdin), ct, code => result = code, Repo.DashboardTemplate);
-        var app = new CommandApp("orchestrate") { command };
-        var config = new CommandRunConfig(120, 30) { Out = output, Error = error };
-        int exit;
-        try
-        {
-            var parserExit = await app.RunAsync(["heartbeat", .. args], config);
-            exit = result is { } code ? (int)code : parserExit == 0 ? 0 : (int)ExitCode.Usage;
-        }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or OrchestrateException)
-        {
-            // what the app's error boundary prints
-            error.WriteLine($"Error: {e.Message}");
-            exit = (int)ExitCode.Usage;
-        }
-
+        var exit = await ExecuteAsync(args, output, error, stdin, ct);
         return new HeartbeatRun(exit, output.ToString(), error.ToString());
     }
 

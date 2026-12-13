@@ -106,9 +106,7 @@ public class HeartbeatClaudeUsageTests
         using var output = new StringWriter();
         using var error = new StringWriter();
         using var stop = new CancellationTokenSource();
-        var command = HeartbeatCli.Create(hb.CreateEnv(output, error, ""), stop.Token, _ => { }, Repo.DashboardTemplate);
-        var app = new CommandApp("orchestrate") { command };
-        var collector = Task.Run(async () => await app.RunAsync(["heartbeat", "collect-claude", "--dir", hb.RunDir, "--session-id", SESSION, "--port", port.ToString()]));
+        var collector = Task.Run(async () => await hb.ExecuteAsync(["collect-claude", "--dir", hb.RunDir, "--session-id", SESSION, "--port", port.ToString()], output, error, "", stop.Token));
         await WaitFor(() => output.ToString().Contains("ready", StringComparison.Ordinal), collector);
         using var http = new HttpClient();
         var url = $"http://127.0.0.1:{port}/v1/metrics";

@@ -8,16 +8,6 @@ static class VerbRules
 
     public const string REPLACE = "replace";
 
-    // every flag any verb takes, with whether it carries a value. the parser declares all of them on one
-    // command so a flag meant for another verb reaches the legacy "is not valid for" message
-    public static readonly (string Name, bool TakesValue)[] AllFlags =
-    [
-        ("dir", true), ("run-id", true), ("total-tasks", true), ("time-budget-minutes", true),
-        ("stale-after-seconds", true), ("token-budget", true), ("task", true), ("status", true),
-        ("reason", true), ("file", true), ("source", true), ("session-id", true), ("tokens-used", true),
-        ("stream-id", true), ("port", true), ("expected-session-id", true), (REPLACE, false),
-    ];
-
     public static bool IsVerb(string verb) => Verbs.Contains(verb, StringComparer.Ordinal);
 
     public static string[] AllowedFlags(string verb) => verb switch
