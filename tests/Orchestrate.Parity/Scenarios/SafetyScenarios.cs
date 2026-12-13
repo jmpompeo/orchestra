@@ -63,6 +63,13 @@ public static class SafetyScenarios
         yield return ScenarioBuilder.New("safety/file-blocks-skills-dir")
             .Seed(sb => sb.Write("home/.claude/skills", "i am a file"))
             .Run(Fx.Install("claude"));
+        yield return ScenarioBuilder.New("safety/uninstall-skips-block-behind-linked-parent")
+            .Seed(sb =>
+            {
+                sb.Write("home/elsewhere/CLAUDE.md", "mine\n\n" + Fx.LEGACY_BLOCK + "\n");
+                sb.Junction("home/.claude", "home/elsewhere");
+            })
+            .Run(Fx.Uninstall("claude"));
         yield return ScenarioBuilder.New("safety/case-insensitive-existing-name")
             .Seed(sb => sb.Write("home/.claude/skills/agentic-debugging/skill.md", "lowercase twin\n"))
             .Run(Fx.Install("claude"));

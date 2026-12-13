@@ -100,7 +100,7 @@ public static class InstallScenarios
             .RunCrash(Fx.Install("claude", "--dry-run"));
         yield return ScenarioBuilder.New("install/state-lowercase-keys")
             .Seed(sb => sb.Write("state/state.json", "{\"version\":1,\"files\":{}}"))
-            .Run(Fx.Install("cursor"));
+            .RunCrash(Fx.Install("cursor"));
         yield return ScenarioBuilder.New("install/state-extra-properties-and-version")
             .Seed(sb => sb.Write("state/state.json", "{\"Version\":7,\"Files\":{},\"Extra\":true}"))
             .Run(Fx.Install("claude"));

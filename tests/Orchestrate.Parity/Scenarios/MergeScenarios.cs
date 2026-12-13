@@ -123,6 +123,13 @@ public static class MergeScenarios
             .Do("user appends to the tracked file", sb => sb.Append(Fx.CLAUDE_MD, "\nmine\n"))
             .Run(Fx.Install("claude"))
             .Run(Fx.Uninstall("claude"));
+        yield return ScenarioBuilder.New("merge/tracked-file-holding-a-block-is-preserved-not-stripped")
+            .Seed(sb =>
+            {
+                sb.Write(Fx.CLAUDE_MD, "mine\n\n" + Fx.LEGACY_BLOCK + "\n");
+                sb.WriteState((Fx.CLAUDE_MD, new string('a', 64)));
+            })
+            .Run(Fx.Uninstall("claude"));
         yield return ScenarioBuilder.New("merge/tracked-file-modified-backup")
             .Run(Fx.Install("claude"))
             .Do("user appends to the tracked file", sb => sb.Append(Fx.CLAUDE_MD, "\nmine\n"))

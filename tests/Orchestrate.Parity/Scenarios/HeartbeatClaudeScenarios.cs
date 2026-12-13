@@ -87,6 +87,9 @@ public static class HeartbeatClaudeScenarios
                 Post("no-resource-metrics", "{}")
             ], Collect())
             .Run(Hb.Cmd("status"));
+        yield return BoundRun("heartbeat/claude-accepts-equal-start-and-end")
+            .Collector([Post("equal-window", Otlp(start: "\"2000\"", end: "\"2000\""))], Collect())
+            .Run(Hb.Cmd("status"));
         yield return Hb.Initialized("heartbeat/claude-unbound-run-fails-the-batch")
             .Collector([Post("unbound", Otlp())], Collect());
         yield return Hb.Bound("heartbeat/claude-different-session-batch-ignored", "bound-elsewhere")

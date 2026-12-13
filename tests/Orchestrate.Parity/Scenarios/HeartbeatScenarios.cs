@@ -153,6 +153,11 @@ public static class HeartbeatScenarios
             .Run(Hb.Event("B", "blocked", "x"))
             .Run(Hb.Event("a", "blocked", "x"))
             .Run(Hb.Cmd("status"));
+        yield return ScenarioBuilder.New("heartbeat/status-done-above-total-clamps-remaining")
+            .Run(Hb.Init(tasks: "1"))
+            .Run(Hb.Event("T1", "finished", "a"))
+            .Run(Hb.Event("T2", "finished", "b"))
+            .Run(Hb.Cmd("status"));
         yield return ScenarioBuilder.New("heartbeat/status-not-started-has-zero-elapsed").Run(Hb.Init()).Run(Hb.Event("T1", "blocked", "x")).Run(Hb.Cmd("status"));
         foreach (var (name, script) in new (string, string)[]
         {
@@ -175,6 +180,7 @@ public static class HeartbeatScenarios
             ("version-2", o => o["version"] = 2),
             ("zero-total-tasks", o => o["totalTasks"] = 0),
             ("zero-budget", o => o["timeBudgetMinutes"] = 0),
+            ("zero-stale-seconds", o => o["staleAfterSeconds"] = 0),
             ("negative-tokens-used", o => o["tokensUsed"] = -1),
             ("bad-hook-state", o => o["hookState"] = "sleeping"),
             ("zero-token-budget", o => o["tokenBudget"] = 0),

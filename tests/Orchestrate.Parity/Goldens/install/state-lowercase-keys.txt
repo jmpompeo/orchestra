@@ -12,12 +12,8 @@ deltas: (none)
 args: install --tools cursor
 exit: -1073741819
 stdout: (empty)
-stderr (eol=CRLF final-newline=yes):
+stderr (first line only) (eol=LF final-newline=yes):
 | Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
-|    at AgentHarness.HarnessApp.LoadState() in C:\Users\Cody\source\spectacl3\dev\orchestra\.claude\worktrees\agent-aeda3520ca36458ae\src\AgentHarness\Core.cs:line 479
-|    at AgentHarness.HarnessApp.Install(Tool tools, CliOptions options) in C:\Users\Cody\source\spectacl3\dev\orchestra\.claude\worktrees\agent-aeda3520ca36458ae\src\AgentHarness\Core.cs:line 173
-|    at AgentHarness.HarnessApp.Run(String[] args) in C:\Users\Cody\source\spectacl3\dev\orchestra\.claude\worktrees\agent-aeda3520ca36458ae\src\AgentHarness\Core.cs:line 139
-|    at AgentHarness.Program.Main(String[] args) in C:\Users\Cody\source\spectacl3\dev\orchestra\.claude\worktrees\agent-aeda3520ca36458ae\src\AgentHarness\Program.cs:line 5
 tree changes:
   (none)
 

@@ -3,7 +3,10 @@ namespace Orchestrate.Parity;
 public static class ModelScenarios
 {
     // mirrors the bundled models.conf assignments so "unchanged" lines are pinned against the real file
-    const string CONF = """
+    // raw literals take the source file line endings, so pin them to lf
+    static readonly string CONF = RAW_CONF.ReplaceLineEndings("\n");
+
+    const string RAW_CONF = """
         # comment line
 
         CODEX_ORCHESTRATOR_MODEL=gpt-6.1-sol
@@ -182,6 +185,9 @@ public static class ModelScenarios
         yield return ScenarioBuilder.New("models/candidate-value-starts-with-dash")
             .Seed(sb => sb.Write("project/cand.conf", CONF.Replace("CODEX_WORKER_MODEL=gpt-6.1-sol", "CODEX_WORKER_MODEL=-x", StringComparison.Ordinal)))
             .Run("models", "candidate", "--config", "{project}/cand.conf");
+        yield return ScenarioBuilder.New("models/candidate-model-ids-with-slash-colon-dot")
+            .Seed(sb => sb.Write("project/cand.conf", CONF.Replace("CODEX_WORKER_MODEL=gpt-6.1-sol", "CODEX_WORKER_MODEL=vendor/model:tag.1", StringComparison.Ordinal)))
+            .Run("models", "candidate", "--config", "{project}/cand.conf", "--tool", "codex");
         yield return ScenarioBuilder.New("models/candidate-line-without-equals")
             .Seed(sb => sb.Write("project/cand.conf", CONF + "\nJUSTAWORD"))
             .Run("models", "candidate", "--config", "{project}/cand.conf");
@@ -260,6 +266,13 @@ public static class ModelScenarios
             {
                 sb.Write("project/cand.conf", CONF);
                 sb.Write("project/results.json", Report().Replace("\"matchedTasks\":1", "\"matchedTasks\":-3", StringComparison.Ordinal));
+            })
+            .Run("models", "candidate", "--config", "{project}/cand.conf", "--results", "{project}/results.json");
+        yield return ScenarioBuilder.New("models/candidate-results-zero-matched-tasks")
+            .Seed(sb =>
+            {
+                sb.Write("project/cand.conf", CONF);
+                sb.Write("project/results.json", Report().Replace("\"matchedTasks\":1", "\"matchedTasks\":0", StringComparison.Ordinal));
             })
             .Run("models", "candidate", "--config", "{project}/cand.conf", "--results", "{project}/results.json");
         yield return ScenarioBuilder.New("models/candidate-results-malformed-json")

@@ -46,6 +46,14 @@ public static class HeartbeatUsageScenarios
             o["outcomeEvidence"] = "Checked by hand";
             o["tasks"] = JsonNode.Parse("""[{"id":"T1","name":"Writer","state":"verified","evidence":"tests pass"}]""");
         }));
+        yield return WithSnapshot("heartbeat/report-resumed-phase", Hb.Snapshot(o => o["phase"] = "resumed"));
+        yield return WithSnapshot("heartbeat/report-completed-with-validation-pending", Hb.Snapshot(o =>
+        {
+            o["phase"] = "completed";
+            o["implementation"] = "complete";
+            o["validation"] = "pending";
+            o["tasks"] = JsonNode.Parse("""[{"id":"T1","name":"Writer","state":"verified","evidence":"tests pass"}]""");
+        }));
         yield return WithSnapshot("heartbeat/report-pending-task-may-have-empty-evidence", Hb.Snapshot(o => o["tasks"] = JsonNode.Parse("""[{"id":"T1","name":"Writer","state":"pending","evidence":""}]""")));
         yield return ScenarioBuilder.New("heartbeat/report-missing-source").Run(Hb.Init()).Do("input", sb => sb.Write("project/snap.json", Hb.Snapshot())).Run(Hb.Cmd("report", "--file", "{project}/snap.json"));
         yield return ScenarioBuilder.New("heartbeat/report-missing-file-option").Run(Hb.Init()).Run(Hb.Cmd("report", "--source", "s"));
