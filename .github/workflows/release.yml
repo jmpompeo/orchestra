@@ -79,17 +79,30 @@ jobs:
             ${{ github.event_name == 'workflow_dispatch' &&
             needs.validate-recovery.outputs.tag_name || needs.prepare-release.outputs.tag_name }}
       - uses: actions/setup-dotnet@v4
+        if: hashFiles('global.json') != ''
+        with:
+          global-json-file: global.json
+      # recovery runs of tags from before global.json existed
+      - uses: actions/setup-dotnet@v4
+        if: hashFiles('global.json') == ''
         with:
           dotnet-version: 10.0.x
       # NativeAOT: one native binary per rid, no runtime bundled. tags before the rebuild
       # (recovery runs) still publish the legacy project the way they shipped
+      # CI=true turns NuGet audit advisories into errors (Directory.Build.props), but the ILCompiler pack ships with the
+      # SDK, so an advisory on it can only be fixed by a newer SDK and must not block a release. the advisories stay
+      # visible as warnings. %3B is an escaped semicolon, which -p: would otherwise split on
       - shell: bash
         run: |
           if [[ -f src/Orchestrate/Orchestrate.csproj ]]; then
-            dotnet publish src/Orchestrate/Orchestrate.csproj --configuration Release --runtime ${{ matrix.rid }} -p:Version="${RELEASE_TAG#v}" -p:DebugType=None -p:DebugSymbols=false -p:StripSymbols=true --output artifacts/${{ matrix.rid }}
+            dotnet publish src/Orchestrate/Orchestrate.csproj --configuration Release --runtime ${{ matrix.rid }} "-p:WarningsNotAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904" -p:Version="${RELEASE_TAG#v}" -p:DebugType=None -p:DebugSymbols=false -p:StripSymbols=true --output artifacts/${{ matrix.rid }}
           else
             dotnet publish src/AgentHarness/AgentHarness.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false --output artifacts/${{ matrix.rid }}
           fi
+      # informational, never fails: the highest glibc symbol version the binary needs, i.e. the oldest distro it runs on
+      - if: matrix.rid == 'linux-x64'
+        shell: bash
+        run: objdump -T artifacts/linux-x64/orchestrate | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 || true
       - if: runner.os != 'Windows'
         shell: bash
         run: |
