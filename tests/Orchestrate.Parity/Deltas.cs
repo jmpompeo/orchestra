@@ -15,6 +15,7 @@ public static partial class Deltas
     public const string STRICT_FLAGS = "strict-flags";
     public const string UNKNOWN_COMMAND = "unknown-command";
     public const string EMPTY_ENV = "empty-env";
+    public const string UTF8_OUTPUT = "utf8-output";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -39,6 +40,10 @@ public static partial class Deltas
         new(EMPTY_ENV, "an empty home or state variable counts as unset, so a path that was relative to the working directory is the default location instead",
             hunk => hunk.StartSection == "stdout" && hunk.Golden.Count == hunk.Actual.Count && hunk.Golden.Count > 0
                 && hunk.Golden.Zip(hunk.Actual).All(pair => IsRelativeBecameDefault(pair.First, pair.Second))),
+        new(UTF8_OUTPUT, "redirected output is UTF-8: characters the old exe wrote in the console code page (or lost) are written intact",
+            hunk => hunk.Golden.Count == hunk.Actual.Count && hunk.Golden.Count > 0
+                && hunk.Golden.Zip(hunk.Actual).All(pair => IsMangledAsciiSkeleton(pair.First, pair.Second))
+                && hunk.Actual.Any(line => line.Any(c => c > '\u007f'))),
         new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
@@ -172,6 +177,62 @@ public static partial class Deltas
     // is the one place the harness hides, and it is where the state folder defaults to on windows
     static bool IsAbsolute(string path) =>
         path.Length > 0 && (path.StartsWith("<APPDATA>\\", StringComparison.Ordinal) || path[0] is '/' or '\\' || path.Length > 2 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '/' or '\\');
+
+    // two output lines that are the same text except where the old exe lost a character: both sides keep their ascii,
+    // the new side has real characters where the old one has '?' or U+FFFD or a code page character, or an en or em
+    // dash where the old one has a hyphen
+    static bool IsMangledAsciiSkeleton(string golden, string actual)
+    {
+        if (golden == actual || actual.Contains('\uFFFD'))
+        {
+            return false;
+        }
+
+        var before = 0;
+        var after = 0;
+        while (before < golden.Length || after < actual.Length)
+        {
+            // the console code page has no dash characters and wrote a hyphen for them
+            if (before < golden.Length && after < actual.Length && golden[before] == '-' && actual[after] is '\u2013' or '\u2014')
+            {
+                before++;
+                after++;
+                continue;
+            }
+
+            var oldIsAscii = before < golden.Length && golden[before] is > '\u0000' and < '\u007f' && golden[before] != '?';
+            var newIsAscii = after < actual.Length && actual[after] is > '\u0000' and < '\u007f';
+            if (oldIsAscii || newIsAscii)
+            {
+                // an ascii character must be the same on both sides
+                if (!(oldIsAscii && newIsAscii && golden[before] == actual[after]))
+                {
+                    return false;
+                }
+                before++;
+                after++;
+                continue;
+            }
+
+            // a run of non-ascii text on the new side stands for a run of lost characters on the old side
+            var oldStart = before;
+            var newStart = after;
+            while (before < golden.Length && !(golden[before] is > '\u0000' and < '\u007f' && golden[before] != '?'))
+            {
+                before++;
+            }
+            while (after < actual.Length && !(actual[after] is > '\u0000' and < '\u007f'))
+            {
+                after++;
+            }
+            if (before == oldStart || after == newStart)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     // a stream with mixed line endings shows a stray carriage return as <CR>, after the space
     static string WithoutSummarySpace(string line) => line.EndsWith("<CR>", StringComparison.Ordinal) ? line[..^"<CR>".Length].TrimEnd(' ') + "<CR>" : line.TrimEnd(' ');

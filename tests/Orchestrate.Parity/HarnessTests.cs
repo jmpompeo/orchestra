@@ -516,6 +516,64 @@ public class HarnessTests
         await Assert.That(extraLine.Passed).IsFalse();
     }
 
+    static Verdict Utf8(string golden, string actual) =>
+        Real.Judge("s", [Deltas.UTF8_OUTPUT], Step(0, Out(golden), STDERR_NONE), Step(0, Out(actual), STDERR_NONE));
+
+    [Test]
+    public async Task Utf8_output_accepts_lost_characters_coming_back()
+    {
+        foreach (var (before, after) in new[]
+        {
+            ("<PROJECT>\\run-\uFFFD??\\heartbeat.js", "<PROJECT>\\run-\u00e9\u65e5\u672c\\heartbeat.js"),
+            ("Home: <HOME>/\uFFFD??", "Home: <HOME>/\u00e9\u65e5\u672c"),
+            ("State: a-??-b", "State: a-\u00e9\u65e5-b"),
+            ("State: a-\u0082-b", "State: a-\u00e9-b"),
+            ("recommend-or when requested, apply-the", "recommend\u2014or when requested, apply\u2014the"),
+            ("a-b", "a\u2013b"),
+        })
+        {
+            var verdict = Utf8(before, after);
+            await Assert.That(verdict.Passed).IsTrue();
+            await Assert.That(verdict.Fired).Contains(Deltas.UTF8_OUTPUT);
+        }
+    }
+
+    [Test]
+    public async Task Utf8_output_rejects_a_change_to_the_ascii_around_the_characters()
+    {
+        foreach (var (before, after) in new[]
+        {
+            ("Home: <HOME>/\uFFFD??", "Home: <HOMES>/\u00e9\u65e5\u672c"),
+            ("Home: <HOME>/\uFFFD??", "Home: <HOME>/\u00e9\u65e5\u672c/more"),
+            ("Home: <HOME>/\uFFFD??", "Home:<HOME>/\u00e9\u65e5\u672c"),
+            ("run-\uFFFD??\\heartbeat.js", "run-\u00e9\u65e5\u672c\\other.js"),
+            ("Error: x", "Error: y\u00e9"),
+            ("a+b", "a\u2014b"),
+            ("a b", "a\u2014b"),
+            ("a-b", "a\u2014\u2014b"),
+            ("a-b", "a\u2212b"),
+        })
+        {
+            await Assert.That(Utf8(before, after).Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Utf8_output_rejects_output_that_is_still_mangled_or_has_nothing_non_ascii()
+    {
+        await Assert.That(Utf8("Home: <HOME>/\uFFFD??", "Home: <HOME>/\uFFFD??x").Passed).IsFalse();
+        await Assert.That(Utf8("Home: <HOME>/\u00e9\u65e5", "Home: <HOME>/\u00e9\uFFFD").Passed).IsFalse();
+        await Assert.That(Utf8("Home: <HOME>/??", "Home: <HOME>/ok").Passed).IsFalse();
+        await Assert.That(Utf8("Home: <HOME>/??", "Home: <HOME>/").Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Utf8_output_rejects_a_different_number_of_lines()
+    {
+        var verdict = Real.Judge("s", [Deltas.UTF8_OUTPUT], Step(0, Out("a \uFFFD"), STDERR_NONE), Step(0, Out("a \u00e9\n| b"), STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
     [Test]
     public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
     {

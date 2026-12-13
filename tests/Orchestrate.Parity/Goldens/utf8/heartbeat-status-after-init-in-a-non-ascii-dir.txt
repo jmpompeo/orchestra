@@ -1,0 +1,40 @@
+scenario: utf8/heartbeat-status-after-init-in-a-non-ascii-dir
+deltas: utf8-output
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run-é日本 --run-id r1 --total-tasks 1 --time-budget-minutes 1 --stale-after-seconds 1
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run-�??\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run-é日本/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run-é日本/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run-é日本/heartbeat.js  F normalized-sha256=fb0142699dfe8bec51fb335b09b971e8f1e726236ca1f91e3d782f2f06ed659e
+  - project
+
+== step 2: run
+args: heartbeat status --dir {project}/run-é日本
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"r1","totalTasks":1,"done":0,"remaining":1,"blockedTasks":[],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":null,"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":1,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":null,"reportStale":false,"tokensUsed":null,"tokenBudget":null,"usageSource":null,"usageUpdatedAt":null,"failureCounts":{},"stopRecommended":false,"count":0}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run-é日本/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run-é日本/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run-é日本/heartbeat.js  F normalized-sha256=fb0142699dfe8bec51fb335b09b971e8f1e726236ca1f91e3d782f2f06ed659e
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"r1","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":1,"timeBudgetMinutes":1,"staleAfterSeconds":1,"tokenBudget":null,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

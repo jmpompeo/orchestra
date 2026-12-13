@@ -1,7 +1,7 @@
 using Orchestrate.Cli;
 
-// kept from previous implementation: the console encoding is left alone. on windows redirected output uses the
-// oem code page, as the previous release did, so output bytes (non-ascii paths included) did not change
+// the console encoding is left alone. redirected output gets its own UTF-8 writers in CliEnvironment, and a terminal
+// already shows Unicode
 
 // no CancelKeyPress handler: ctrl+c kills the process on the first press, as the previous release did
 return (int)await new OrchestrateApp(CliEnvironment.FromProcess(), CancellationToken.None).RunAsync(args);

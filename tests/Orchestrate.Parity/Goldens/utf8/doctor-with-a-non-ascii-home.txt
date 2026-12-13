@@ -1,0 +1,27 @@
+scenario: utf8/doctor-with-a-non-ascii-home
+deltas: utf8-output
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: doctor
+env: AGENT_HARNESS_HOME={home}/é日本
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Home: <HOME>/�??
+| State: <STATE>\state.json
+| Bundled skills: agentic-debugging, agentic-feature-delivery, bootstrap-agent-harness, grill-me, kickoff, prep, refactor-code
+| Release updates: anonymous HTTPS; GitHub CLI authentication is not required.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

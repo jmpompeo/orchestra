@@ -139,6 +139,8 @@ public static class CliScenarios
     {
         "cli/no-args" or "cli/help-long" or "cli/help-short" or "cli/help-word" or "cli/help-ignores-extra-args" or "cli/help-unknown-topic" or "cli/help-known-topic-extra-args" or "cli/models-uppercase-dispatches" => [Deltas.HELP_TEXT],
         "cli/version-flag-is-unknown" => [Deltas.VERSION_FLAG],
+        // the pasted rules contain em dashes
+        "cli/cursor-rules-print" or "cli/cursor-rules-print-twice" => [Deltas.UTF8_OUTPUT],
         "cli/unknown-command-uppercase" or "cli/unknown-command-with-bad-option-reports-option" or "cli/help-uppercase-is-unknown" or "cli/unknown-command-mixed-case"
             or "cli/unknown-command-with-missing-tools-value" or "cli/unknown-command-with-valid-flags-then-a-bad-one" or "cli/unknown-command-with-a-stray-word"
             or "cli/unknown-command-with-the-flag-first" => [Deltas.UNKNOWN_COMMAND],

@@ -196,4 +196,37 @@ public partial class CliTests
         await Assert.That(run.Stdout).Contains($"Home: {sandbox.Home}");
         await Assert.That(run.StdoutBytes.Contains(ESCAPE)).IsFalse();
     }
+
+    const string NON_ASCII = "\u00e9\u65e5\u672c";
+
+    [Test]
+    public async Task Redirected_output_is_utf8_without_a_byte_order_mark()
+    {
+        using var sandbox = E2eSandbox.Create();
+        var home = Path.Combine(sandbox.Root, "home-" + NON_ASCII);
+        Directory.CreateDirectory(home);
+        var options = sandbox.Options with { Env = new Dictionary<string, string>(sandbox.Options.Env!) { ["AGENT_HARNESS_HOME"] = home } };
+
+        var run = await OrchestrateProcess.RunAsync(["doctor"], options);
+
+        await Assert.That(run.ExitCode).IsEqualTo(0);
+        await Assert.That(run.StdoutBytes.Take(3).SequenceEqual(new byte[] { 0xEF, 0xBB, 0xBF })).IsFalse();
+        await Assert.That(run.StdoutBytes.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes($"Home: {home}")) >= 0).IsTrue();
+    }
+
+    [Test]
+    public async Task Redirected_errors_are_utf8_too()
+    {
+        using var sandbox = E2eSandbox.Create();
+        var state = Path.Combine(sandbox.Root, "state-" + NON_ASCII);
+        Directory.CreateDirectory(state);
+        await File.WriteAllTextAsync(Path.Combine(state, "state.json"), "{");
+        var options = sandbox.Options with { Env = new Dictionary<string, string>(sandbox.Options.Env!) { ["AGENT_HARNESS_STATE_HOME"] = state } };
+
+        var run = await OrchestrateProcess.RunAsync(["status"], options);
+
+        await Assert.That(run.ExitCode).IsEqualTo(2);
+        await Assert.That(run.Stderr).Contains(Path.Combine(state, "state.json"));
+        await Assert.That(run.Stderr).DoesNotContain("\uFFFD");
+    }
 }

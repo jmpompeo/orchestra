@@ -8,6 +8,7 @@ public static class AllScenarios
         [
             .. CliScenarios.Get(),
             .. EnvScenarios.Get(),
+            .. Utf8Scenarios.Get(),
             .. InstallScenarios.Get(),
             .. MergeScenarios.Get(),
             .. SafetyScenarios.Get(),
