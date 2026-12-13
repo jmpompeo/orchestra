@@ -42,7 +42,7 @@
       "paths": [
         "src/**",
         "tests/AgentHarness.Tests/**",
-        "AgentHarness.sln"
+        "Orchestrate.slnx"
       ],
       "checks": [
         "dotnet-tests"
@@ -115,7 +115,7 @@
       "command": [
         "dotnet",
         "build",
-        "AgentHarness.sln",
+        "Orchestrate.slnx",
         "--configuration",
         "Release"
       ],
