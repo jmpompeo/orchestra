@@ -8,7 +8,7 @@ sealed class TempDir : IDisposable
 
     public static TempDir Create()
     {
-        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "orchestrate-tests-" + Guid.NewGuid().ToString("N"));
+        var path = System.IO.Path.Combine(RealTempRoot.Path, "orchestrate-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(path);
         return new TempDir(path);
     }

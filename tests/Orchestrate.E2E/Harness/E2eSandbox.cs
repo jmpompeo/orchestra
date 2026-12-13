@@ -24,7 +24,7 @@ public sealed class E2eSandbox : IDisposable
         ["AGENT_HARNESS_STATE_HOME"] = State,
     });
 
-    public static E2eSandbox Create() => new(Path.Combine(Path.GetTempPath(), "orchestrate-e2e-" + Guid.NewGuid().ToString("N")));
+    public static E2eSandbox Create() => new(Path.Combine(RealTempRoot.Path, "orchestrate-e2e-" + Guid.NewGuid().ToString("N")));
 
     public Task<CliRun> RunAsync(params string[] args) => OrchestrateProcess.RunAsync(args, Options);
 

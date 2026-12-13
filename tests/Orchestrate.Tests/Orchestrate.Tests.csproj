@@ -8,4 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Orchestrate\Orchestrate.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\RealTempRoot.cs" Link="RealTempRoot.cs" />
+  </ItemGroup>
 </Project>

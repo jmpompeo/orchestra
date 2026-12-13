@@ -18,6 +18,8 @@ Evidence: the parity corpus in `tests/Orchestrate.Parity` runs the same scenario
 
 Odd but observable behavior was kept, with a `kept from previous implementation:` comment where it is not obvious: flags are parsed before the command name is checked, every config command accepts every config flag, `CONFLICT` exits 0, the install summary's trailing space, the `[l]aude` prompt typo, `heartbeat` value flags rejecting values that start with `--`. `docs/specs/cli.md` lists them. Fixing any of them is a behavior change for its own PR.
 
+Heartbeat also refuses run dirs under a symlinked ancestor, which includes macOS `/tmp` and `/var`; the tests resolve their temp root to the real path (`tests/Shared/RealTempRoot.cs`) instead of changing that.
+
 ## 2026-12-12: no UTF-8 console encoding
 
 The template's `Program.cs` forces UTF-8 on stdout. The old exe wrote redirected output in the console code page on Windows, so non-ASCII paths came out differently. The line was removed to keep output identical. Switching to UTF-8 is a reasonable follow-up, as its own change.

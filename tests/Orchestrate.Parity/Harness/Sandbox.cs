@@ -38,7 +38,7 @@ public sealed class Sandbox : IDisposable
 
     public static Sandbox Create()
     {
-        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "orchestra-parity-" + Guid.NewGuid().ToString("N")));
+        var root = Path.GetFullPath(Path.Combine(RealTempRoot.Path, "orchestra-parity-" + Guid.NewGuid().ToString("N")));
         var sandbox = new Sandbox(root);
         Directory.CreateDirectory(sandbox.HomeDir);
         Directory.CreateDirectory(sandbox.ProjectDir);

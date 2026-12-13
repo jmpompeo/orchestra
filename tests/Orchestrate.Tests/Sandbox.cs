@@ -25,7 +25,7 @@ sealed class Sandbox : IDisposable
 
     public string StatePath => Path.Combine(State, "state.json");
 
-    public static Sandbox Create() => new(Path.Combine(Path.GetTempPath(), "orchestra-tests-" + Guid.NewGuid().ToString("N")));
+    public static Sandbox Create() => new(Path.Combine(RealTempRoot.Path, "orchestra-tests-" + Guid.NewGuid().ToString("N")));
 
     public string HomeFile(params string[] parts) => Path.Combine([Home, .. parts]);
 
