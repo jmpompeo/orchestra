@@ -74,6 +74,33 @@ public class PathsTests
     }
 
     [Test]
+    [Arguments(" ")]
+    [Arguments("   ")]
+    [Arguments("\t")]
+    public async Task A_whitespace_only_home_or_state_variable_counts_as_unset(string blank)
+    {
+        var unset = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h")));
+        var home = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", blank)));
+        var state = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h"), ("AGENT_HARNESS_STATE_HOME", blank)));
+
+        await Assert.That(home.Home).IsEqualTo(Path.Combine("profile", "me"));
+        await Assert.That(state.StatePath).IsEqualTo(unset.StatePath);
+    }
+
+    [Test]
+    public async Task A_whitespace_only_xdg_variable_counts_as_unset()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("not windows");
+        }
+
+        var paths = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h"), ("XDG_STATE_HOME", "  ")));
+
+        await Assert.That(paths.StatePath).IsEqualTo(Path.Combine("h", ".local", "state", "agent-harness", "state.json"));
+    }
+
+    [Test]
     public async Task An_empty_state_home_variable_counts_as_unset()
     {
         var unset = HarnessPaths.From(Env(("AGENT_HARNESS_HOME", "h"))).StatePath;

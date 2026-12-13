@@ -16,7 +16,7 @@ public sealed class HarnessPaths(string home, string statePath)
 
     public string StatePath => statePath;
 
-    // an empty variable counts as unset: used as a path it would be relative to wherever the command ran
+    // an empty or whitespace-only variable counts as unset: used as a path it would be relative to wherever the command ran
     public static HarnessPaths From(CliEnvironment env)
     {
         var home = NonEmpty(env, HOME_VARIABLE) ?? env.UserProfile;
@@ -30,7 +30,7 @@ public sealed class HarnessPaths(string home, string statePath)
     static string? NonEmpty(CliEnvironment env, string name)
     {
         var value = env.GetVariable(name);
-        return string.IsNullOrEmpty(value) ? null : value;
+        return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 
     public string ToolRoot(Tool tool) => tool == Tool.Codex ? Path.Combine(home, ".codex") : Path.Combine(home, ".claude");

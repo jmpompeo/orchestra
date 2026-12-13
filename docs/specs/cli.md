@@ -101,9 +101,9 @@ Paths compare case-insensitively on Windows. Two records for the same path with 
 
 | variable | meaning |
 |---|---|
-| `AGENT_HARNESS_HOME` | The home directory install writes under. Default is the user profile. An empty value counts as unset. |
-| `AGENT_HARNESS_STATE_HOME` | The folder holding `state.json`. An empty value counts as unset. |
-| `XDG_STATE_HOME` | Linux and macOS only: `$XDG_STATE_HOME/agent-harness/state.json` when `AGENT_HARNESS_STATE_HOME` is unset. Without it, `~/.local/state/agent-harness/state.json`. An empty value counts as unset. |
+| `AGENT_HARNESS_HOME` | The home directory install writes under. Default is the user profile. An empty or whitespace-only value counts as unset. |
+| `AGENT_HARNESS_STATE_HOME` | The folder holding `state.json`. An empty or whitespace-only value counts as unset. |
+| `XDG_STATE_HOME` | Linux and macOS only: `$XDG_STATE_HOME/agent-harness/state.json` when `AGENT_HARNESS_STATE_HOME` is unset. Without it, `~/.local/state/agent-harness/state.json`. An empty or whitespace-only value counts as unset. |
 
 On Windows without `AGENT_HARNESS_STATE_HOME` the state file is `%LOCALAPPDATA%\agent-harness\state.json`.
 
