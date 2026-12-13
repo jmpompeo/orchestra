@@ -229,4 +229,18 @@ public partial class CliTests
         await Assert.That(run.Stderr).Contains(Path.Combine(state, "state.json"));
         await Assert.That(run.Stderr).DoesNotContain("\uFFFD");
     }
+
+    [Test]
+    public async Task An_error_naming_non_ascii_text_is_raw_utf8_on_stderr_with_no_byte_order_mark()
+    {
+        using var sandbox = E2eSandbox.Create();
+
+        var run = await sandbox.RunAsync("\u00e9\u65e5\u672c");
+
+        await Assert.That(run.ExitCode).IsEqualTo(2);
+        await Assert.That(run.StdoutBytes).IsEmpty();
+        await Assert.That(run.StderrBytes.Take(3).SequenceEqual(new byte[] { 0xEF, 0xBB, 0xBF })).IsFalse();
+        var expected = System.Text.Encoding.UTF8.GetBytes($"Error: Unknown command '{NON_ASCII}'. Run orchestrate --help.{Environment.NewLine}");
+        await Assert.That(run.StderrBytes).IsEquivalentTo(expected);
+    }
 }

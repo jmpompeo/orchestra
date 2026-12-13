@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Orchestrate.E2E.Harness;
 
-public sealed record CliRun(int ExitCode, string Stdout, byte[] StdoutBytes, string Stderr)
+public sealed record CliRun(int ExitCode, string Stdout, byte[] StdoutBytes, string Stderr, byte[] StderrBytes)
 {
     public string[] Lines => Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
@@ -62,11 +62,14 @@ public static class OrchestrateProcess
         process.StandardInput.Close();
         using var stdout = new MemoryStream();
         var copy = process.StandardOutput.BaseStream.CopyToAsync(stdout);
-        var stderr = process.StandardError.ReadToEndAsync();
+        using var stderr = new MemoryStream();
+        var copyErr = process.StandardError.BaseStream.CopyToAsync(stderr);
         using var cts = new CancellationTokenSource(Timeout);
         await process.WaitForExitAsync(cts.Token);
         await copy;
+        await copyErr;
         var bytes = stdout.ToArray();
-        return new CliRun(process.ExitCode, Encoding.UTF8.GetString(bytes), bytes, await stderr);
+        var errBytes = stderr.ToArray();
+        return new CliRun(process.ExitCode, Encoding.UTF8.GetString(bytes), bytes, Encoding.UTF8.GetString(errBytes), errBytes);
     }
 }
