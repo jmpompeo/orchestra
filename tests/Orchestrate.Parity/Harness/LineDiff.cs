@@ -1,6 +1,7 @@
 namespace Orchestrate.Parity;
 
-public sealed record DeltaHunk(string ScenarioId, int GoldenLine, IReadOnlyList<string> Golden, IReadOnlyList<string> Actual);
+// StartSection is the golden section ("stdout", "stderr" or "other") the hunk begins in, so a matcher can tell a stdout line from a stderr line that looks the same
+public sealed record DeltaHunk(string ScenarioId, int GoldenLine, IReadOnlyList<string> Golden, IReadOnlyList<string> Actual, string StartSection = "other");
 
 // line diff by longest common subsequence, grouped into hunks of adjacent changes
 public static class LineDiff
@@ -35,7 +36,7 @@ public static class LineDiff
         {
             if (removed.Count > 0 || added.Count > 0)
             {
-                hunks.Add(new DeltaHunk(scenarioId, start + 1, removed, added));
+                hunks.Add(new DeltaHunk(scenarioId, start + 1, removed, added, SectionAt(golden, start)));
                 removed = [];
                 added = [];
             }
@@ -65,5 +66,23 @@ public static class LineDiff
         }
         Flush();
         return hunks;
+    }
+
+    // the nearest header line above the hunk decides which stream the content lines under it belong to
+    static string SectionAt(IReadOnlyList<string> golden, int start)
+    {
+        for (var i = start - 1; i >= 0; i--)
+        {
+            if (golden[i].StartsWith("| ", StringComparison.Ordinal) || golden[i] == "|")
+            {
+                continue;
+            }
+
+            return golden[i].StartsWith("stdout", StringComparison.Ordinal) ? "stdout"
+                : golden[i].StartsWith("stderr", StringComparison.Ordinal) ? "stderr"
+                : "other";
+        }
+
+        return "other";
     }
 }

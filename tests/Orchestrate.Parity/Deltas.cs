@@ -13,10 +13,12 @@ public static partial class Deltas
     public static readonly IReadOnlyList<Delta> All =
     [
         new(HELP_TEXT, "help requests print the new per-command help; only stdout text changes, exit code and stderr do not",
-            hunk => hunk.Golden.Concat(hunk.Actual).All(IsStdoutLine)),
+            hunk => IsStdoutOnly(hunk.StartSection, hunk.Golden) && IsStdoutOnly(hunk.StartSection, hunk.Actual)),
         new(VERSION_FLAG, "--version prints '<version> (<rid>)' and exits 0 instead of 'Unknown command'",
             hunk => hunk.Golden.Any(line => line.Contains("Unknown command '--version'", StringComparison.Ordinal))
                 && hunk.Actual.Contains("exit: 0")
+                && hunk.Actual.Contains("stderr: (empty)")
+                && hunk.Actual.Count(line => line.StartsWith("| ", StringComparison.Ordinal)) == 1
                 && hunk.Actual.Any(line => VersionLine().IsMatch(line))),
         // an unhandled exception still crashes; the clr and a nativeaot fail-fast report different negative codes
         new(CRASH_EXIT_CODE, "a crash exits with the native fail-fast code instead of the clr one",
@@ -24,7 +26,31 @@ public static partial class Deltas
                 && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
     ];
 
-    static bool IsStdoutLine(string line) => line.StartsWith("stdout", StringComparison.Ordinal) || line.StartsWith("| ", StringComparison.Ordinal) || line == "|";
+    // a "| " content line is stdout only while the last header seen was a stdout one
+    static bool IsStdoutOnly(string startSection, IReadOnlyList<string> lines)
+    {
+        var section = startSection;
+        foreach (var line in lines)
+        {
+            if (line.StartsWith("stdout", StringComparison.Ordinal))
+            {
+                section = "stdout";
+            }
+            else if (line.StartsWith("| ", StringComparison.Ordinal) || line == "|")
+            {
+                if (section != "stdout")
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| \d+\.\d+\.\d+\S* \([a-z]+-[a-z0-9]+\)$")]
     private static partial System.Text.RegularExpressions.Regex VersionLine();
