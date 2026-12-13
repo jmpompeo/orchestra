@@ -167,6 +167,12 @@ public class HelpTests
             (["models", "inspect", "--tool", "codex", "--help"], inspect),
             (["models", "inspect", "--evidence", "e.json", "-h"], inspect),
             (["models", "candidate", "--config", "c.conf", "--help"], candidate),
+            (["models", "inspect", "--tool", "--help"], inspect),
+            (["models", "inspect", "--tool", "-h"], inspect),
+            (["models", "inspect", "--evidence", "-h", "--tool", "codex"], inspect),
+            (["models", "candidate", "--config", "-h"], candidate),
+            (["models", "candidate", "--results", "--help", "--config", "c.conf"], candidate),
+            (["models", "inspect", "--bogus", "--help"], inspect),
             (["heartbeat", "status", "--dir", "x", "--help"], status),
             (["heartbeat", "status", "--dir", "x", "-h"], status),
         })

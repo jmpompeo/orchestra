@@ -127,11 +127,13 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
             throw OrchestrateException.Usage($"Unknown models command '{args[0]}'.");
         }
 
-        var flags = ModelsFlags.Parse(args[1..], inspect ? InspectOptions : CandidateOptions);
-        if (flags.HelpRequested)
+        // as with the config commands, a help word anywhere wins, even where an option's value would have been
+        if (args[1..].Any(IsHelpWord))
         {
             return new Route(["models", args[0], ROOT_HELP]);
         }
+
+        var flags = ModelsFlags.Parse(args[1..], inspect ? InspectOptions : CandidateOptions);
 
         RouteAction action = inspect
             ? (run, ct) => new ModelsInspectCommand(run).RunAsync(new ModelsInspectOptions(flags["--tool"], flags["--evidence"]), ct)

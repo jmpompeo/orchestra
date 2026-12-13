@@ -32,7 +32,7 @@ public static partial class Deltas
             hunk => hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
         new(HELP_ANYWHERE, "a --help or -h that used to be rejected as an unknown option or a flag without a value prints that command's help and exits 0",
-            hunk => IsRejectedHelpWord(hunk.Golden) && IsHelpOutput(hunk.Actual)),
+            hunk => IsRejectedHelpWord(hunk) && IsHelpOutput(hunk.Actual)),
         new(STRICT_FLAGS, "a config command rejects a flag it does not use as an unknown option; the run that used to succeed (or fail later) now stops at that flag, so what it used to write is not written",
             hunk => IsUnusedFlagOutcome(hunk) || IsUnusedFlagMessage(hunk) || IsTreeChangeOfRejectedRun(hunk)),
         new(UNKNOWN_COMMAND, "an unknown command is reported before any flag problem, echoed as typed, with a suggestion when a command is within two edits",
@@ -52,7 +52,10 @@ public static partial class Deltas
     ];
 
     // the whole step outcome: exit 2, nothing on stdout, and one of the errors a help word used to cause
-    static bool IsRejectedHelpWord(IReadOnlyList<string> golden) =>
+    static bool IsRejectedHelpWord(DeltaHunk hunk) =>
+        hunk.Args is { } args && args.Any(word => word is "--help" or "-h") && IsRejection(hunk.Golden);
+
+    static bool IsRejection(IReadOnlyList<string> golden) =>
         golden.Count == 4 && golden[0] == "exit: 2" && golden[1] == "stdout: (empty)" && golden[2].StartsWith("stderr (eol=", StringComparison.Ordinal)
         && RejectedHelpWord().IsMatch(golden[3]);
 
@@ -321,7 +324,7 @@ public static partial class Deltas
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: Unknown tool '-[^']*'\. Use codex, claude, cursor, or all\.$")]
     private static partial System.Text.RegularExpressions.Regex DashToolError();
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: (?:Unknown option '(?:--help|-h)'\.|Unknown models option '(?:--help|-h)'\.|--help requires a value\.|Unexpected argument '-h'\.)$")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: (?:Unknown option '(?:--help|-h)'\.|Unknown models option '(?:--help|-h)'\.|--help requires a value\.|Unexpected argument '-h'\.|--(?:tool|config|results|evidence) requires a value\.|--tool must be codex or claude\.|Could not find file '<PROJECT>[\\/]-h'\.)$")]
     private static partial System.Text.RegularExpressions.Regex RejectedHelpWord();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\S.*  [A-Z] \S")]

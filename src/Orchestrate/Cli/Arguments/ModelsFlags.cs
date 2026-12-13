@@ -8,8 +8,6 @@ public sealed class ModelsFlags
 {
     readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
 
-    public bool HelpRequested { get; private set; }
-
     public string? this[string name] => _values.GetValueOrDefault(name);
 
     public static ModelsFlags Parse(string[] args, string[] allowed)
@@ -17,12 +15,6 @@ public sealed class ModelsFlags
         var result = new ModelsFlags();
         for (var i = 0; i < args.Length; i++)
         {
-            if (args[i] is "--help" or "-h")
-            {
-                result.HelpRequested = true;
-                return result;
-            }
-
             if (!allowed.Contains(args[i]))
             {
                 throw OrchestrateException.Usage($"Unknown models option '{args[i]}'.");

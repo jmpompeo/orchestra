@@ -263,6 +263,7 @@ public class HarnessTests
         await Assert.That(Real.Judge("s", [Deltas.TOOLS_VALUE], Step(2, STDOUT_NONE, Err(OLD)), Step(0, STDOUT_NONE, Err("Error: --tools requires a value."))).Passed).IsFalse();
     }
 
+    const string HELP_ARGS = "install --dry-run --help";
     const string USAGE_STDOUT = "stdout (eol=LF final-newline=yes):\n| Usage: orchestrate install [options]\n|\n| Install the workflow.";
 
     [Test]
@@ -276,9 +277,13 @@ public class HarnessTests
             "Error: Unknown models option '-h'.",
             "Error: --help requires a value.",
             "Error: Unexpected argument '-h'.",
+            "Error: --tool requires a value.",
+            "Error: --config requires a value.",
+            "Error: --tool must be codex or claude.",
+            "Error: Could not find file '<PROJECT>\\-h'.",
         })
         {
-            var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(2, STDOUT_NONE, Err(error)), Step(0, USAGE_STDOUT, STDERR_NONE));
+            var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 2, STDOUT_NONE, Err(error)), StepArgs(HELP_ARGS, 0, USAGE_STDOUT, STDERR_NONE));
             await Assert.That(verdict.Passed).IsTrue();
             await Assert.That(verdict.Fired).Contains(Deltas.HELP_ANYWHERE);
         }
@@ -297,7 +302,7 @@ public class HarnessTests
             "Error: Unknown option '--help'. ",
         })
         {
-            var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(2, STDOUT_NONE, Err(error)), Step(0, USAGE_STDOUT, STDERR_NONE));
+            var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 2, STDOUT_NONE, Err(error)), StepArgs(HELP_ARGS, 0, USAGE_STDOUT, STDERR_NONE));
             await Assert.That(verdict.Passed).IsFalse();
         }
     }
@@ -305,7 +310,7 @@ public class HarnessTests
     [Test]
     public async Task Help_anywhere_rejects_a_success_that_changed_into_help()
     {
-        var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(0, "stdout (eol=LF final-newline=yes):\n| fine", STDERR_NONE), Step(0, USAGE_STDOUT, STDERR_NONE));
+        var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 0, "stdout (eol=LF final-newline=yes):\n| fine", STDERR_NONE), StepArgs(HELP_ARGS, 0, USAGE_STDOUT, STDERR_NONE));
         await Assert.That(verdict.Passed).IsFalse();
     }
 
@@ -313,10 +318,20 @@ public class HarnessTests
     public async Task Help_anywhere_rejects_a_new_outcome_that_is_not_plain_help()
     {
         const string REJECTED = "Error: Unknown option '--help'.";
-        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(2, STDOUT_NONE, Err(REJECTED)), Step(2, USAGE_STDOUT, STDERR_NONE)).Passed).IsFalse();
-        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(2, STDOUT_NONE, Err(REJECTED)), Step(0, USAGE_STDOUT, "stderr (eol=LF final-newline=yes):\n| warning")).Passed).IsFalse();
-        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(2, STDOUT_NONE, Err(REJECTED)), Step(0, "stdout (eol=LF final-newline=yes):\n| not usage text", STDERR_NONE)).Passed).IsFalse();
-        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], Step(2, STDOUT_NONE, Err(REJECTED)), Step(0, STDOUT_NONE, STDERR_NONE)).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 2, STDOUT_NONE, Err(REJECTED)), StepArgs(HELP_ARGS, 2, USAGE_STDOUT, STDERR_NONE)).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 2, STDOUT_NONE, Err(REJECTED)), StepArgs(HELP_ARGS, 0, USAGE_STDOUT, "stderr (eol=LF final-newline=yes):\n| warning")).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 2, STDOUT_NONE, Err(REJECTED)), StepArgs(HELP_ARGS, 0, "stdout (eol=LF final-newline=yes):\n| not usage text", STDERR_NONE)).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(HELP_ARGS, 2, STDOUT_NONE, Err(REJECTED)), StepArgs(HELP_ARGS, 0, STDOUT_NONE, STDERR_NONE)).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Help_anywhere_rejects_it_when_the_command_line_has_no_help_word()
+    {
+        foreach (var args in new[] { "install --dry-run", "models inspect --tool", "status", "install --tools --dry-run" })
+        {
+            var verdict = Real.Judge("s", [Deltas.HELP_ANYWHERE], StepArgs(args, 2, STDOUT_NONE, Err("Error: --tool requires a value.")), StepArgs(args, 0, USAGE_STDOUT, STDERR_NONE));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
     }
 
     static string UnknownOption(string flag) => Err($"Error: Unknown option '{flag}'.");

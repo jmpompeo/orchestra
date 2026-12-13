@@ -48,6 +48,9 @@ public static class CliScenarios
             ("cli/help-anywhere-on-models-inspect-after-option", ["models", "inspect", "--tool", "codex", "--help"]),
             ("cli/help-anywhere-on-models-candidate-short", ["models", "candidate", "-h"]),
             ("cli/help-anywhere-on-models-candidate-after-option", ["models", "candidate", "--config", "{tmp}/c.conf", "--help"]),
+            ("cli/help-anywhere-on-models-inspect-where-a-tool-value-goes", ["models", "inspect", "--tool", "--help"]),
+            ("cli/help-anywhere-on-models-inspect-short-where-a-tool-value-goes", ["models", "inspect", "--tool", "-h"]),
+            ("cli/help-anywhere-on-models-candidate-short-where-a-config-value-goes", ["models", "candidate", "--config", "-h"]),
             ("cli/help-anywhere-on-heartbeat-verb", ["heartbeat", "status", "--help"]),
             ("cli/help-anywhere-on-heartbeat-verb-after-dir", ["heartbeat", "status", "--dir", "{project}/run", "--help"]),
             ("cli/help-anywhere-on-heartbeat-verb-short", ["heartbeat", "init", "-h"]),
@@ -150,7 +153,8 @@ public static class CliScenarios
         _ when id.Contains("-rejects-", StringComparison.Ordinal) => [Deltas.STRICT_FLAGS],
         "cli/install-help-with-bad-tools" or "cli/help-anywhere-after-flag" or "cli/help-anywhere-short-after-tools" or "cli/help-anywhere-on-models-inspect"
             or "cli/help-anywhere-on-models-inspect-after-option" or "cli/help-anywhere-on-models-candidate-short" or "cli/help-anywhere-on-models-candidate-after-option"
-            or "cli/help-anywhere-on-heartbeat-verb" or "cli/help-anywhere-on-heartbeat-verb-after-dir" or "cli/help-anywhere-on-heartbeat-verb-short" => [Deltas.HELP_ANYWHERE],
+            or "cli/help-anywhere-on-models-inspect-where-a-tool-value-goes" or "cli/help-anywhere-on-models-inspect-short-where-a-tool-value-goes"
+            or "cli/help-anywhere-on-models-candidate-short-where-a-config-value-goes" or "cli/help-anywhere-on-heartbeat-verb" or "cli/help-anywhere-on-heartbeat-verb-after-dir" or "cli/help-anywhere-on-heartbeat-verb-short" => [Deltas.HELP_ANYWHERE],
         "cli/tools-value-looks-like-a-flag" or "cli/tools-value-single-dash-word" or "cli/tools-value-dash-before-another-flag"
             or "cli/tools-value-looks-like-a-flag-on-uninstall" or "cli/tools-value-looks-like-a-flag-on-init-project" => [Deltas.TOOLS_VALUE],
         _ => [],
