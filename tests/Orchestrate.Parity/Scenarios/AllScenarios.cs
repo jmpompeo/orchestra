@@ -15,7 +15,8 @@ public static class AllScenarios
             .. ModelScenarios.Get(),
             .. HeartbeatScenarios.Get(),
             .. HeartbeatUsageScenarios.Get(),
-            .. HeartbeatClaudeScenarios.Get()
+            .. HeartbeatClaudeScenarios.Get(),
+            .. MutantKillScenarios.Get()
         ];
     }
 }
