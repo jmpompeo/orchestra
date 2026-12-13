@@ -1,5 +1,5 @@
 scenario: safety/junction-dot-claude
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude  L -> <HOME>\elsewhere

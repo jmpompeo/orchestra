@@ -1,5 +1,5 @@
 scenario: merge/fresh-install-creates-whole-file-then-uninstall-removes-it
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home  D (empty directory)

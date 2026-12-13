@@ -1,5 +1,5 @@
 scenario: safety/file-blocks-skills-dir
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills  F size=11 sha256=d1f8229fc1bc431d9627444b1a7b96b77d10ad9cd8c58ece839ff27ce1dab108

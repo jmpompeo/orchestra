@@ -182,6 +182,59 @@ public class HarnessTests
         await Assert.That(verdict.Passed).IsFalse();
     }
 
+    static string Out(string line) => $"stdout (eol=CRLF final-newline=yes):\n| {line}";
+
+    [Test]
+    public async Task Summary_space_accepts_only_the_trailing_space_going_away()
+    {
+        foreach (var (before, after) in new[]
+        {
+            ("Install complete: 3 file change(s). ", "Install complete: 3 file change(s)."),
+            ("Install complete: 0 file change(s) planned. ", "Install complete: 0 file change(s) planned."),
+            ("Install complete: 1 file change(s). <CR>", "Install complete: 1 file change(s).<CR>"),
+        })
+        {
+            var verdict = Real.Judge("s", [Deltas.SUMMARY_SPACE], Step(0, Out(before), STDERR_NONE), Step(0, Out(after), STDERR_NONE));
+            await Assert.That(verdict.Passed).IsTrue();
+            await Assert.That(verdict.Fired).Contains(Deltas.SUMMARY_SPACE);
+        }
+    }
+
+    [Test]
+    public async Task Summary_space_rejects_any_other_change_to_the_summary_line()
+    {
+        const string GOLDEN = "Install complete: 3 file change(s). ";
+        foreach (var after in new[]
+        {
+            "Install complete: 4 file change(s).",
+            "Install complete: 3 file change(s)",
+            "Install complete: 3 file change(s). !",
+            "Install finished: 3 file change(s).",
+            " Install complete: 3 file change(s).",
+            "Install complete: 3 file change(s)  ",
+            "Install complete: 3 file change(s). <CR>",
+        })
+        {
+            var verdict = Real.Judge("s", [Deltas.SUMMARY_SPACE], Step(0, Out(GOLDEN), STDERR_NONE), Step(0, Out(after), STDERR_NONE));
+            await Assert.That(verdict.Passed).IsFalse();
+        }
+    }
+
+    [Test]
+    public async Task Summary_space_rejects_trailing_space_removed_from_any_other_line()
+    {
+        var verdict = Real.Judge("s", [Deltas.SUMMARY_SPACE], Step(0, Out("CREATE a "), STDERR_NONE), Step(0, Out("CREATE a"), STDERR_NONE));
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Summary_space_rejects_the_same_line_on_stderr()
+    {
+        var golden = Step(0, STDOUT_NONE, "stderr (eol=CRLF final-newline=yes):\n| Install complete: 3 file change(s). ");
+        var actual = Step(0, STDOUT_NONE, "stderr (eol=CRLF final-newline=yes):\n| Install complete: 3 file change(s).");
+        await Assert.That(Real.Judge("s", [Deltas.SUMMARY_SPACE], golden, actual).Passed).IsFalse();
+    }
+
     [Test]
     public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
     {

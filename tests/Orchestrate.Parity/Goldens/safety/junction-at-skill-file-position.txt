@@ -1,5 +1,5 @@
 scenario: safety/junction-at-skill-file-position
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills/agentic-debugging/SKILL.md  L -> <HOME>\elsewhere

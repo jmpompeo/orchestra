@@ -1,5 +1,5 @@
 scenario: uninstall/missing-tracked-file-is-dropped-silently
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home  D (empty directory)

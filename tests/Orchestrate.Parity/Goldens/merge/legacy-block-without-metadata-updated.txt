@@ -1,5 +1,5 @@
 scenario: merge/legacy-block-without-metadata-updated
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=83 sha256=8258538941904c74e75d1b4be9dcb25ca154d17f92015ac41af00a2f4bc3dc74

@@ -1,5 +1,5 @@
 scenario: merge/marker-with-cr-only-lines-count
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=58 sha256=2cbf6058305e0a0e8ec3013aa2d101570531f1e9bed4926502a7dd832d84c94b

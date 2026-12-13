@@ -35,8 +35,7 @@ public sealed class InstallCommand(RunContext run)
             output.WriteLine("Cursor has no portable global skills directory. Run 'orchestrate cursor-rules --print' or 'orchestrate init-project --tools cursor --apply'.");
         }
 
-        // kept from previous implementation: the summary ends with a space after the full stop
-        output.WriteLine($"Install complete: {changes} file change(s){(options.DryRun ? " planned" : "")}. ");
+        output.WriteLine($"Install complete: {changes} file change(s){(options.DryRun ? " planned" : "")}.");
         return Task.FromResult(ExitCode.Success);
     }
 

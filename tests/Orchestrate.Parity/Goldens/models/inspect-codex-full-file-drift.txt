@@ -1,5 +1,5 @@
 scenario: models/inspect-codex-full-file-drift
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home  D (empty directory)

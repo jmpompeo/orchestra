@@ -1,5 +1,5 @@
 scenario: safety/file-blocks-dot-claude
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude  F size=11 sha256=d1f8229fc1bc431d9627444b1a7b96b77d10ad9cd8c58ece839ff27ce1dab108

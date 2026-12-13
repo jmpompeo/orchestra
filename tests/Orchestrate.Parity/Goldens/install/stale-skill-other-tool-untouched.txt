@@ -1,5 +1,5 @@
 scenario: install/stale-skill-other-tool-untouched
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills/old-skill/SKILL.md  F size=11 sha256=b697db9641ca677948d3913e5d15b6610e8b1ce8872f31d904785668ae741c29

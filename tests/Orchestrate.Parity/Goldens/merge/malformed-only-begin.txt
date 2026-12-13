@@ -1,5 +1,5 @@
 scenario: merge/malformed-only-begin
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=43 sha256=693b376bc2bcd6d9bc895710f6c452f983772532440e365da40f353a2aa41ac4

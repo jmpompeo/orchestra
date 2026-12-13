@@ -1,5 +1,5 @@
 scenario: merge/claude-roundtrip-blank-line-only
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=1 sha256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b

@@ -1,5 +1,5 @@
 scenario: safety/junction-parent-of-agents
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.codex/agents  L -> <HOME>\elsewhere

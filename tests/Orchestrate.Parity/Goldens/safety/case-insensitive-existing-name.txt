@@ -1,5 +1,5 @@
 scenario: safety/case-insensitive-existing-name
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills/agentic-debugging/skill.md  F size=15 sha256=279772858960e4b243c463540e84019c5b714ff760cf4fbee9f8e29d716823c4

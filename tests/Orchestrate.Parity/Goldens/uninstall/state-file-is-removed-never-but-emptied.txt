@@ -1,5 +1,5 @@
 scenario: uninstall/state-file-is-removed-never-but-emptied
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home  D (empty directory)

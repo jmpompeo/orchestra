@@ -1,5 +1,5 @@
 scenario: install/stale-record-outside-skill-roots-kept
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/agents/old-agent.md  F size=12 sha256=077b18058dfa62c900ceb49b7cad6635626a6a5ca270990ff1d62b0bb82a8573

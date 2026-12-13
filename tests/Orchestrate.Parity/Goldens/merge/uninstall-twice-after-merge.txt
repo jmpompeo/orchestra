@@ -1,5 +1,5 @@
 scenario: merge/uninstall-twice-after-merge
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=5 sha256=fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda

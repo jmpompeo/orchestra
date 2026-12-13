@@ -1,5 +1,5 @@
 scenario: merge/codex-roundtrip-lf
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.codex/AGENTS.md  F size=15 sha256=3f232550370c980cf1fc9bf40d51813ff24afc0f66679c93e0e3eac56d283eda

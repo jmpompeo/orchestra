@@ -1,5 +1,5 @@
 scenario: merge/legacy-block-crlf
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=81 sha256=60b20d8177f6115203ca8d0261d6c59de3b4519ecbdebb664d654fe6ba0a2557

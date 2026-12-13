@@ -16,7 +16,7 @@ public class InstallClaudeTests
 
         await Check.That(dryRun.ExitCode == 0, "dry run succeeds");
         await Check.That(Directory.GetFiles(sandbox.Home, "*", SearchOption.AllDirectories).Length == before, "dry run does not create Claude files");
-        await Assert.That(dryRun.Stdout).Contains("planned. ");
+        await Assert.That(dryRun.Stdout).Matches(@"Install complete: \d+ file change\(s\) planned\.\r?\n$");
         await Check.That(!File.Exists(sandbox.StatePath) || !File.ReadAllText(sandbox.StatePath).Contains(".claude", StringComparison.Ordinal), "dry run does not record ownership");
     }
 

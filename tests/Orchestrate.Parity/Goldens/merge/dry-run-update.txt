@@ -1,5 +1,5 @@
 scenario: merge/dry-run-update
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=9 sha256=5cdf4e09a8ed72c07823c2510847a56f713e231632a725a8900d3ddcf0640064

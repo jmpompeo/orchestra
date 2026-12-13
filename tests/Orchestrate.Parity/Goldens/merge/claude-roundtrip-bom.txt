@@ -1,5 +1,5 @@
 scenario: merge/claude-roundtrip-bom
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=12 sha256=be85bb89bd1854cc19b3ccb0069deb13c0b6d238fd6a0a41e3be660f0a631a02 bom=yes

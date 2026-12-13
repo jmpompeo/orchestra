@@ -1,5 +1,5 @@
 scenario: safety/home-is-missing
-deltas: (none)
+deltas: summary-space
 
 == seed
   + project  D (empty directory)

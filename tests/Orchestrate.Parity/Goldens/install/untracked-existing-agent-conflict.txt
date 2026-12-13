@@ -1,5 +1,5 @@
 scenario: install/untracked-existing-agent-conflict
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.codex/agents/workflow_worker.toml  F size=12 sha256=737fb189ea78ad5c3ae2e66686f2253611d41a83d84e2099fe8a9ba3d251cf37

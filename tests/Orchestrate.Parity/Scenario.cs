@@ -51,12 +51,23 @@ public sealed class ScenarioBuilder(string id)
     public ScenarioBuilder Run(params string[] args)
     {
         steps.Add(new Step(StepKind.Run, "run", args));
-        return this;
+        return ImplyDeltas(args);
     }
 
     public ScenarioBuilder RunIn(string stdin, params string[] args)
     {
         steps.Add(new Step(StepKind.Run, "run", args, stdin));
+        return ImplyDeltas(args);
+    }
+
+    // a delta that changes a line every run of a command prints is declared by running that command,
+    // so the scenarios that only install do not each repeat it
+    ScenarioBuilder ImplyDeltas(string[] args)
+    {
+        if (args.Length > 0 && string.Equals(args[0], "install", StringComparison.OrdinalIgnoreCase) && !deltas.Contains(Deltas.SUMMARY_SPACE))
+        {
+            deltas.Add(Deltas.SUMMARY_SPACE);
+        }
         return this;
     }
 

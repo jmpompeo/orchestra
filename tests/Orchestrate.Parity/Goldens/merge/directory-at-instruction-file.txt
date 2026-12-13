@@ -1,5 +1,5 @@
 scenario: merge/directory-at-instruction-file
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  D (empty directory)

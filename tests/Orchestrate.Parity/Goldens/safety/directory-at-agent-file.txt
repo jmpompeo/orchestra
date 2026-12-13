@@ -1,5 +1,5 @@
 scenario: safety/directory-at-agent-file
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.codex/agents/workflow_worker.toml  D (empty directory)

@@ -1,5 +1,5 @@
 scenario: merge/uninstall-keeps-block-of-unselected-tool
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=12 sha256=fa7195e624a8ea69ca32a9d043c8af88524d67c7f3707a2c8f35642ddd260966

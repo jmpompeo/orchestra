@@ -1,5 +1,5 @@
 scenario: merge/codex-append-crlf
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.codex/AGENTS.md  F size=16 sha256=7dfa5df0244d5b58512073c4439baa789b7f9ca52c96a0b648c205900cfa3f35

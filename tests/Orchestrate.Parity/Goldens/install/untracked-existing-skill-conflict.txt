@@ -1,5 +1,5 @@
 scenario: install/untracked-existing-skill-conflict
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills/agentic-debugging/SKILL.md  F size=13 sha256=8a42fe86eaf5d57e232ad61061c833f277cff3c5710e914bc8056c8a8e045242

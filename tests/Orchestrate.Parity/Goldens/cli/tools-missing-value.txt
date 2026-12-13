@@ -1,5 +1,5 @@
 scenario: cli/tools-missing-value
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home  D (empty directory)

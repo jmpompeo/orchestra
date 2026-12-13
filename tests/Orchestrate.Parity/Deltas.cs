@@ -9,6 +9,7 @@ public static partial class Deltas
     public const string HELP_TEXT = "help-text";
     public const string VERSION_FLAG = "version-flag";
     public const string CRASH_EXIT_CODE = "crash-exit-code";
+    public const string SUMMARY_SPACE = "summary-space";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -24,7 +25,13 @@ public static partial class Deltas
         new(CRASH_EXIT_CODE, "a crash exits with the native fail-fast code instead of the clr one",
             hunk => hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
+        new(SUMMARY_SPACE, "the install summary line loses its trailing space; nothing else on the line changes",
+            hunk => hunk.StartSection == "stdout" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
+                && InstallSummary().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == WithoutSummarySpace(hunk.Golden[0])),
     ];
+
+    // a stream with mixed line endings shows a stray carriage return as <CR>, after the space
+    static string WithoutSummarySpace(string line) => line.EndsWith("<CR>", StringComparison.Ordinal) ? line[..^"<CR>".Length].TrimEnd(' ') + "<CR>" : line.TrimEnd(' ');
 
     // a "| " content line is stdout only while the last header seen was a stdout one
     static bool IsStdoutOnly(string startSection, IReadOnlyList<string> lines)
@@ -54,6 +61,9 @@ public static partial class Deltas
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| \d+\.\d+\.\d+\S* \([a-z]+-[a-z0-9]+\)$")]
     private static partial System.Text.RegularExpressions.Regex VersionLine();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Install complete: \d+ file change\(s\)( planned)?\. (<CR>)?$")]
+    private static partial System.Text.RegularExpressions.Regex InstallSummary();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^exit: -\d+$")]
     private static partial System.Text.RegularExpressions.Regex CrashExit();

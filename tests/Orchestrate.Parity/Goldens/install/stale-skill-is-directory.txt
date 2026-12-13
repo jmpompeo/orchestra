@@ -1,5 +1,5 @@
 scenario: install/stale-skill-is-directory
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills/old-skill/SKILL.md  D (empty directory)

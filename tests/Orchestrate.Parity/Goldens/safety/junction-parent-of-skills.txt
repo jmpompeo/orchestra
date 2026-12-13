@@ -1,5 +1,5 @@
 scenario: safety/junction-parent-of-skills
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills  L -> <HOME>\elsewhere

@@ -1,5 +1,5 @@
 scenario: merge/marker-with-trailing-space-is-ignored
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=55 sha256=ee1e2d66a9ff8e6330d2c70cb2a232f0dbcf4d02bdcd35e0b5a46cb85dc6fcc7

@@ -1,5 +1,5 @@
 scenario: merge/invalid-utf8-conflict
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=4 sha256=373388e615af530fbe6573705f6dfb8458fbf21caae56245de3a693f58a09a9d

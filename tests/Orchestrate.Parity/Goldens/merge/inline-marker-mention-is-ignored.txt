@@ -1,5 +1,5 @@
 scenario: merge/inline-marker-mention-is-ignored
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=67 sha256=4dfd336e21293d1c0ba627b77f767150da3730ff98a4f5f55b0ecad35ef9f8af

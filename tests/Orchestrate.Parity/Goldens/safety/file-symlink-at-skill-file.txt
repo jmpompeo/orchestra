@@ -1,5 +1,5 @@
 scenario: safety/file-symlink-at-skill-file
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/skills/agentic-debugging/SKILL.md  L -> <HOME>\target.txt

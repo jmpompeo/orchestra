@@ -1,5 +1,5 @@
 scenario: merge/claude-roundtrip-lf-no-trailing-newline
-deltas: (none)
+deltas: summary-space
 
 == seed
   + home/.claude/CLAUDE.md  F size=8 sha256=1b4bcd8da9739d9e8988b392fadcd65bee366416dad90b201f219b977ed1c72b

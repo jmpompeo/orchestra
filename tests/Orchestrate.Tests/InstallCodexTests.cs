@@ -51,7 +51,7 @@ public class InstallCodexTests
         var again = await sandbox.RunAsync("install", "--tools", "codex");
 
         await Check.That(again.ExitCode == 0, "repeat install is a no-op");
-        await Assert.That(again.Stdout).Contains("Install complete: 0 file change(s). ");
+        await Assert.That(again.Stdout).EndsWith("Install complete: 0 file change(s)." + Environment.NewLine);
         await Check.That(File.ReadAllBytes(sandbox.HomeFile(".codex", "AGENTS.md")).SequenceEqual(before), "repeat install leaves files unchanged");
     }
 
