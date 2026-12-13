@@ -34,7 +34,9 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
 
         if (args[0] == "help")
         {
-            return new Route(args);
+            // kept from previous implementation: any `help ...` is the root help. a known command after it
+            // prints that command's help (the one planned upgrade), whatever follows
+            return args.Length > 1 && IsHelpTopic(args[1]) ? new Route(["help", args[1]]) : new Route([ROOT_HELP]);
         }
 
         if (args is ["--version"])
@@ -73,6 +75,8 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
         };
         return new Route([command], action);
     }
+
+    static bool IsHelpTopic(string topic) => IsCommand(topic) || topic is "models" or "heartbeat";
 
     static bool IsCommand(string command) => command is "install" or "status" or "doctor" or "uninstall" or "init-project" or "cursor-rules" or "update" or "skill";
 

@@ -53,7 +53,8 @@ public sealed class ConfigFlags
             {
                 result.Print = true;
             }
-            else if (arg is "--help" or "-h")
+            // kept from previous implementation: --help after any other flag was an unknown option, and that error stays
+            else if (i == 0 && arg is "--help" or "-h")
             {
                 result.HelpRequested = true;
                 return result;

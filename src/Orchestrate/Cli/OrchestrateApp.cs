@@ -122,7 +122,7 @@ public sealed class OrchestrateApp(CliEnvironment env, CancellationToken ct)
         return (int)_result;
     }
 
-    // `orchestrate help` is the root help, `orchestrate help <command>` is that command's --help
+    // `orchestrate help` is the root help, `orchestrate help <command>` is that command's --help. every other shape of `help ...` is the root help
     Command Help(CommandApp app)
     {
         var target = new List<string>();
@@ -139,8 +139,8 @@ public sealed class OrchestrateApp(CliEnvironment env, CancellationToken ct)
                     return ValueTask.FromResult((int)_result);
                 }
 
-                var command = app.OfType<Command>().FirstOrDefault(c => c.Name == target[0])
-                    ?? throw OrchestrateException.Usage($"Unknown command '{target[0]}'. Run orchestrate --help.");
+                // Route only lets known commands through, anything else is already the root help
+                var command = app.OfType<Command>().First(c => c.Name == target[0]);
                 command.ShowHelp(ctx.RunConfig);
                 return ValueTask.FromResult((int)_result);
             },

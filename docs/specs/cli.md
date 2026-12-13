@@ -47,7 +47,7 @@ This is hand-written, not the generic parser, so the errors stay identical to th
 - Every config command (install, uninstall, status, doctor, init-project, cursor-rules, update, skill) accepts all of `--tools`, `--tools=`, `--dry-run`, `--backup`, `--apply` and `--print`, whether or not it uses them. Anything else, including a stray word, is `Unknown option '<arg>'.`.
 - `--tools` takes the next argument whatever it looks like (`--tools --dry-run` means the tool list is `--dry-run`). A repeated `--tools` keeps the last one. `--tools=` and `--tools ""` are an empty list: `At least one tool is required.`.
 - `models` options only come as `--name value` (no `=`), a value may not start with `--`, a repeat is `Duplicate option '--tool'.`, and an option the subcommand does not take is `Unknown models option '<arg>'.`.
-- `--help` or `-h` where an option is expected shows help instead of reading further.
+- `--help` or `-h` as the first argument after a command shows that command's help. After any other flag it is `Unknown option '--help'.`, as before.
 
 ## Output
 
@@ -134,7 +134,7 @@ The console encoding is left as the platform default, so on Windows redirected o
 
 ## Help
 
-`orchestrate --help` (also `-h`, `help`, and no arguments) is one screen: what Orchestra is, usage, every command with one line, four examples, the exit codes and a pointer to `orchestrate help <command>`. `orchestrate <command> --help`, `-h` and `orchestrate help <command>` print the same text for a command: usage, what it does, each flag with its meaning, notes that matter (what is never overwritten, what is a preview), two or three real examples and the exit codes. No help line is wider than 100 columns. `orchestrate models --help` lists the two subcommands, each with its own help. An unknown command after `help` is the usual `Error: Unknown command ...` exit 2.
+`orchestrate --help` (also `-h`, `help`, and no arguments) is one screen: what Orchestra is, usage, every command with one line, four examples, the exit codes and a pointer to `orchestrate help <command>`. `orchestrate <command> --help`, `-h` and `orchestrate help <command>` print the same text for a command: usage, what it does, each flag with its meaning, notes that matter (what is never overwritten, what is a preview), two or three real examples and the exit codes. No help line is wider than 100 columns. `orchestrate models --help` lists the two subcommands, each with its own help. Anything else after `help` (an unknown name, extra words) is the root help, exit 0, as before; a known command followed by extra words prints that command's help.
 
 ## Agent skill
 

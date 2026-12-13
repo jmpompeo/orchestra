@@ -158,12 +158,26 @@ public class HelpTests
     }
 
     [Test]
-    public async Task Help_for_an_unknown_command_is_an_error()
+    public async Task Help_for_an_unknown_topic_is_the_root_help_like_before()
     {
-        var help = await Help("help", "frobnicate");
+        var root = await Help("--help");
+        var unknown = await Help("help", "frobnicate");
+        var extra = await Help("help", "--bogus", "install");
 
-        await Assert.That(help.ExitCode).IsEqualTo(2);
-        await Assert.That(help.Stderr).IsEqualTo("Error: Unknown command 'frobnicate'. Run orchestrate --help." + Environment.NewLine);
+        await Assert.That(unknown.ExitCode).IsEqualTo(0);
+        await Assert.That(unknown.Stderr).IsEmpty();
+        await Assert.That(unknown.Stdout).IsEqualTo(root.Stdout);
+        await Assert.That(extra.Stdout).IsEqualTo(root.Stdout);
+    }
+
+    [Test]
+    public async Task Help_for_a_known_command_ignores_what_follows()
+    {
+        var install = await Help("install", "--help");
+        var extra = await Help("help", "install", "extra");
+
+        await Assert.That(extra.ExitCode).IsEqualTo(0);
+        await Assert.That(extra.Stdout).IsEqualTo(install.Stdout);
     }
 
     [Test]
