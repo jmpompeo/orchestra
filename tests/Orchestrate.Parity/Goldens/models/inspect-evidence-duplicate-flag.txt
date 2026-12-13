@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-duplicate-flag
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=19 sha256=225e762caa8cb172d84527d9dafc91d35fa66926b5536689e683325e81945c89
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Duplicate option '--evidence'.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=19 sha256=225e762caa8cb172d84527d9dafc91d35fa66926b5536689e683325e81945c89
+    content (eol=none final-newline=no):
+    | {"observations":[]}
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-missing-source
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=142 sha256=3160b588085b6a500ab2a6adb2d8c903a11cc556a7d106e15a988c574423dcc4
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit source identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=142 sha256=3160b588085b6a500ab2a6adb2d8c903a11cc556a7d106e15a988c574423dcc4
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"session-a","role":"worker","stage":"runtime-reported","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

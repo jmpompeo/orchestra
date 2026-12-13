@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-invalid-stage
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=153 sha256=f1e4025dc925f94660c38bfb869bb6510141440928d069cdf6e018fa97a0044b
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Observation tool, role, or stage is invalid.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=153 sha256=f1e4025dc925f94660c38bfb869bb6510141440928d069cdf6e018fa97a0044b
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"session-a","role":"worker","source":"user-log","stage":"guessed","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

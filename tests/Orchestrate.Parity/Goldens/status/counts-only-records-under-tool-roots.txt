@@ -1,0 +1,39 @@
+scenario: status/counts-only-records-under-tool-roots
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=1612c640bd36cfb167e4f3f9623f74d619f92ee12a489076e81f7115a9ec2145
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: status
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| State file: <STATE>\state.json
+| Codex: 1 CLI-owned file(s) tracked at <HOME>\.codex
+| Claude: 1 CLI-owned file(s) tracked at <HOME>\.claude
+| Cursor: project-local only; run init-project in each project.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=1612c640bd36cfb167e4f3f9623f74d619f92ee12a489076e81f7115a9ec2145
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {
+    |     "<HOME>\\.claude\\a.txt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    |     "<HOME>\\.codex\\b.txt": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    |     "<HOME>\\.agents\\skills\\c.txt": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    |     "<PROJECT>\\d.txt": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    |     "<HOME>\\.claudeX\\e.txt": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    |   }
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

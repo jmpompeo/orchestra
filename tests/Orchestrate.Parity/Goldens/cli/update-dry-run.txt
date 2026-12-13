@@ -1,0 +1,23 @@
+scenario: cli/update-dry-run
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: update --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| DRY-RUN: would anonymously download the latest stable public release for win-x64, verify SHA256SUMS, and replace this executable.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

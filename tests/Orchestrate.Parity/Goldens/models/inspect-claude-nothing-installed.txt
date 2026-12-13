@@ -1,0 +1,49 @@
+scenario: models/inspect-claude-nothing-installed
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool claude
+exit: 0
+stdout (eol=mixed final-newline=yes):
+| Assignments source: bundled models.conf (rerun installer after assignment changes).
+| Installed definitions do not prove runtime selection. Native token totals are not model evidence.<CR>
+| claude/orchestrator: configured=claude-opus-5-5; configured effort=unavailable (fixed by template); rendered=unavailable; rendered effort=unavailable<CR>
+|   advisory only: primary model is selected in tool UI/config; installed definition unavailable.<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/reviewer: configured=claude-opus-5-5; configured effort=unavailable (fixed by template); rendered=claude-opus-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-reviewer.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/worker: configured=claude-sonnet-5-5; configured effort=unavailable (fixed by template); rendered=claude-sonnet-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-worker.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/explorer: configured=claude-haiku-5-5; configured effort=unavailable (fixed by template); rendered=claude-haiku-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-explorer.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| claude/verifier: configured=claude-haiku-5-5; configured effort=unavailable (fixed by template); rendered=claude-haiku-5-5; rendered effort=unavailable<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.claude\agents\workflow-verifier.md<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

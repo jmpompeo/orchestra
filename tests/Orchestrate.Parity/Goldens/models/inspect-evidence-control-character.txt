@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-control-character
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=162 sha256=073f7eaa5c3005d781865ba2458647a03d0414a9e4d0fec44a31dfc4eb5e6f3e
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Observation model contains control characters.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=162 sha256=073f7eaa5c3005d781865ba2458647a03d0414a9e4d0fec44a31dfc4eb5e6f3e
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","sessionId":"session-a","role":"worker","source":"user-log","stage":"runtime-reported","model":"bad\u0007model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

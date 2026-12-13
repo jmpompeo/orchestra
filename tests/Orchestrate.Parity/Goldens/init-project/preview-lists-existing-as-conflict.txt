@@ -1,0 +1,33 @@
+scenario: init-project/preview-lists-existing-as-conflict
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/AGENTS.md  F size=17 sha256=4ef28bcd46a0b77d04a268f19af82fbc7f548fa984456be465728686d7ae352e
+  + project/docs/agent-context.md  F size=11 sha256=bf8d862d27ab72634815b771315ab82c072bf92a7fa548ec75dbbf0426375fd7
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools codex
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Preview only. Re-run with --apply to create missing files.
+| CONFLICT <PROJECT>\docs\agent-context.md (manual merge required)
+| CREATE <PROJECT>\docs\harness-evolution.md
+| CREATE <PROJECT>\docs\approved-fixtures\README.md
+| CONFLICT <PROJECT>\AGENTS.md (manual merge required)
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/AGENTS.md  F size=17 sha256=4ef28bcd46a0b77d04a268f19af82fbc7f548fa984456be465728686d7ae352e
+    content (eol=LF final-newline=yes):
+    | my project rules
+project/docs/agent-context.md  F size=11 sha256=bf8d862d27ab72634815b771315ab82c072bf92a7fa548ec75dbbf0426375fd7
+    content (eol=LF final-newline=yes):
+    | my context
+tmp  D (empty directory)
+xdg  D (empty directory)

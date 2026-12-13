@@ -1,0 +1,138 @@
+namespace Orchestrate.Parity;
+
+// the harness checking itself: delta rules, hygiene of goldens, and the normalizer
+public class HarnessTests
+{
+    static readonly Delta ReasonWording = new("D-TEST", "reason wording changed", hunk =>
+        hunk.Golden.Count == 1 && hunk.Actual.Count == 1 && hunk.Golden[0].Contains("old wording", StringComparison.Ordinal) && hunk.Actual[0].Contains("new wording", StringComparison.Ordinal));
+
+    const string GOLDEN = "a\nstderr: old wording\nb\nc";
+
+    [Test]
+    public async Task Identical_output_passes_without_declaring_anything()
+    {
+        var verdict = new DeltaJudge([]).Judge("s", [], GOLDEN, GOLDEN);
+        await Assert.That(verdict.Passed).IsTrue();
+    }
+
+    [Test]
+    public async Task Undeclared_difference_is_rejected_even_when_a_delta_would_match()
+    {
+        var verdict = new DeltaJudge([ReasonWording]).Judge("s", [], GOLDEN, "a\nstderr: new wording\nb\nc");
+        await Assert.That(verdict.Passed).IsFalse();
+        await Assert.That(verdict.Message).Contains("- stderr: old wording");
+        await Assert.That(verdict.Message).Contains("+ stderr: new wording");
+    }
+
+    [Test]
+    public async Task Declared_difference_inside_the_matcher_is_accepted_and_recorded_as_fired()
+    {
+        var verdict = new DeltaJudge([ReasonWording]).Judge("s", ["D-TEST"], GOLDEN, "a\nstderr: new wording\nb\nc");
+        await Assert.That(verdict.Passed).IsTrue();
+        await Assert.That(verdict.Fired).Contains("D-TEST");
+    }
+
+    [Test]
+    public async Task Declared_delta_does_not_excuse_a_second_out_of_scope_difference()
+    {
+        var verdict = new DeltaJudge([ReasonWording]).Judge("s", ["D-TEST"], GOLDEN, "a\nstderr: new wording\nb\nCHANGED");
+        await Assert.That(verdict.Passed).IsFalse();
+        await Assert.That(verdict.Message).Contains("+ CHANGED");
+    }
+
+    [Test]
+    public async Task Declared_delta_rejects_a_difference_its_matcher_does_not_accept()
+    {
+        var verdict = new DeltaJudge([ReasonWording]).Judge("s", ["D-TEST"], GOLDEN, "a\nstderr: something else\nb\nc");
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Declaring_a_delta_that_is_not_in_the_registry_fails()
+    {
+        var verdict = new DeltaJudge([ReasonWording]).Judge("s", ["D-NOPE"], GOLDEN, "a\nstderr: new wording\nb\nc");
+        await Assert.That(verdict.Passed).IsFalse();
+        await Assert.That(verdict.Message).Contains("unknown delta");
+    }
+
+    [Test]
+    public async Task Another_scenarios_delta_does_not_apply()
+    {
+        var onlyForB = new Delta("D-B", "b only", hunk => hunk.ScenarioId == "b");
+        var verdict = new DeltaJudge([onlyForB]).Judge("a", ["D-B"], GOLDEN, GOLDEN + "\nextra");
+        await Assert.That(verdict.Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
+    {
+        var hunks = LineDiff.Hunks("s", ["a", "b", "c", "d", "e"], ["a", "X", "Y", "d", "e", "f"]);
+        await Assert.That(hunks.Count).IsEqualTo(2);
+        await Assert.That(hunks[0].Golden).IsEquivalentTo(new[] { "b", "c" });
+        await Assert.That(hunks[0].Actual).IsEquivalentTo(new[] { "X", "Y" });
+        await Assert.That(hunks[1].Actual).IsEquivalentTo(new[] { "f" });
+    }
+
+    [Test]
+    public async Task Scenario_ids_are_unique_and_path_safe()
+    {
+        var ids = AllScenarios.Get().Select(s => s.Id).ToArray();
+        await Assert.That(ids.Distinct(StringComparer.OrdinalIgnoreCase).Count()).IsEqualTo(ids.Length);
+        await Assert.That(ids.All(id => System.Text.RegularExpressions.Regex.IsMatch(id, "^[A-Za-z0-9-]+(/[A-Za-z0-9-]+)+$"))).IsTrue();
+    }
+
+    [Test]
+    public async Task Every_declared_delta_exists_in_the_registry()
+    {
+        var known = Deltas.All.Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+        var unknown = AllScenarios.Get().SelectMany(s => s.Deltas.Select(d => (s.Id, d))).Where(x => !known.Contains(x.d)).ToArray();
+        await Assert.That(unknown.Length).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Goldens_on_disk_belong_to_a_scenario()
+    {
+        if (GoldenStore.RecordMode)
+        {
+            return;
+        }
+        var scenarioIds = AllScenarios.Get().Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        var orphans = GoldenStore.AllIds().Where(id => !scenarioIds.Contains(id)).ToArray();
+        await Assert.That(orphans).IsEmpty();
+    }
+
+    [Test]
+    public async Task Registry_ids_are_unique_and_described()
+    {
+        await Assert.That(Deltas.All.Select(d => d.Id).Distinct(StringComparer.Ordinal).Count()).IsEqualTo(Deltas.All.Count);
+        await Assert.That(Deltas.All.All(d => !string.IsNullOrWhiteSpace(d.Description))).IsTrue();
+    }
+
+    [Test]
+    public async Task Normalizer_hides_only_the_named_noise()
+    {
+        using var sandbox = Sandbox.Create();
+        var normalizer = new Normalizer(sandbox);
+        var text = $"{sandbox.HomeDir.ToUpperInvariant()}\\x {sandbox.StateDir.Replace("\\", "\\\\", StringComparison.Ordinal)} " +
+            "a.backup.20260102030405 2026-01-02T03:04:05.1234567+00:00 \"elapsedSeconds\":42 and untouched 12345 text";
+        var result = normalizer.Apply(text);
+        await Assert.That(result).IsEqualTo("<HOME>\\x <STATE> a.backup.<STAMP> <TIMESTAMP> \"elapsedSeconds\":<ELAPSED> and untouched 12345 text");
+        await Assert.That(Normalizer.RuleNames.Count).IsEqualTo(5);
+    }
+}
+
+// runs after the suite so the ledger is complete
+[DependsOn(typeof(ParityTests))]
+public class DeltaLedgerTests
+{
+    [Test]
+    public async Task Every_registered_delta_fired_at_least_once()
+    {
+        if (GoldenStore.RecordMode)
+        {
+            return;
+        }
+        var silent = Deltas.All.Select(d => d.Id).Except(DeltaLedger.Fired, StringComparer.Ordinal).ToArray();
+        await Assert.That(silent).IsEmpty();
+    }
+}

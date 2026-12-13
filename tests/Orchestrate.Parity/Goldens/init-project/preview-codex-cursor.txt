@@ -1,0 +1,37 @@
+scenario: init-project/preview-codex-cursor
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools codex,cursor
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Preview only. Re-run with --apply to create missing files.
+| CREATE <PROJECT>\docs\agent-context.md
+| CREATE <PROJECT>\docs\harness-evolution.md
+| CREATE <PROJECT>\docs\approved-fixtures\README.md
+| CREATE <PROJECT>\AGENTS.md
+| CREATE <PROJECT>\.cursor\rules\agentic-feature-workflow.mdc
+| CREATE <PROJECT>\.cursor\commands\agentic-debugging.md
+| CREATE <PROJECT>\.cursor\commands\agentic-feature-delivery.md
+| CREATE <PROJECT>\.cursor\commands\bootstrap-agent-harness.md
+| CREATE <PROJECT>\.cursor\commands\grill-me.md
+| CREATE <PROJECT>\.cursor\commands\kickoff.md
+| CREATE <PROJECT>\.cursor\commands\prep.md
+| CREATE <PROJECT>\.cursor\commands\refactor-code.md
+| CREATE <PROJECT>\.cursor\orchestra\cursor-sdk-run.mjs
+| CREATE <PROJECT>\.cursor\orchestra\validate.mjs
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

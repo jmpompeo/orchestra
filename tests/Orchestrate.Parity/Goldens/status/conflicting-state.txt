@@ -1,0 +1,27 @@
+scenario: status/conflicting-state
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=5d95d8621e32b7a5b68b061c5299d860eed311fed7d9bfc0ff2253ab1387ea99
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: status
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: State file has conflicting ownership records for <HOME>\.claude\X: <STATE>\state.json. Review the records before re-running; configuration was not changed.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=5d95d8621e32b7a5b68b061c5299d860eed311fed7d9bfc0ff2253ab1387ea99
+    content (eol=none final-newline=no):
+    | {"Version":1,"Files":{"<HOME>\\.claude\\x":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","<HOME>\\.claude\\X":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}
+tmp  D (empty directory)
+xdg  D (empty directory)

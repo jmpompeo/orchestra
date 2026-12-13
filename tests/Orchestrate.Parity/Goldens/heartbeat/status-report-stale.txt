@@ -1,0 +1,57 @@
+scenario: heartbeat/status-report-stale
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 30
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=aa8a278a2f769c4d9e1b0e9d4740aac5837b4e237cb401ac448d202ea07abc79
+  - project
+
+== step 2: setup write a snapshot
+tree changes:
+  + project/snap.json  F size=372 sha256=bc455ec1913183490c6cae0a25f5501c65d86ecb0361b8503326121ac7b7483d
+
+== step 3: run
+args: heartbeat report --dir {project}/run --file {project}/snap.json --source kickoff:progress.md
+exit: 0
+stdout: (empty)
+stderr: (empty)
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=c6fe4134713a05149237b31ca7fa12cf0f21100e91c050af16eba606cd9eca77
+
+== step 4: setup move the run two hours into the past
+tree changes:
+  (none)
+
+== step 5: run
+args: heartbeat status --dir {project}/run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| {"runId":"run-1","totalTasks":3,"done":0,"remaining":3,"blockedTasks":[],"elapsedSeconds":<ELAPSED>,"createdAt":"<TIMESTAMP>","startedAt":null,"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","staleAfterSeconds":30,"stale":false,"timeOverBudget":false,"tokensOverBudget":false,"snapshot":{"outcome":"Useful run snapshot","phase":"progressing","current":"Build report writer","next":"Verify fixtures","changes":["Established schema"],"tasks":[{"id":"T1","name":"Report writer","state":"in-progress","evidence":"Schema added; checks pending"}],"action":null,"implementation":"in-progress","validation":"pending","outcomeStatus":"unverified","outcomeEvidence":"","source":"kickoff:progress.md","updatedAt":"<TIMESTAMP>"},"reportStale":true,"tokensUsed":null,"tokenBudget":null,"usageSource":null,"usageUpdatedAt":null,"failureCounts":{},"stopRecommended":false,"count":0}
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=c6fe4134713a05149237b31ca7fa12cf0f21100e91c050af16eba606cd9eca77
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":30,"tokenBudget":null,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":{"outcome":"Useful run snapshot","phase":"progressing","current":"Build report writer","next":"Verify fixtures","changes":["Established schema"],"tasks":[{"id":"T1","name":"Report writer","state":"in-progress","evidence":"Schema added; checks pending"}],"action":null,"implementation":"in-progress","validation":"pending","outcomeStatus":"unverified","outcomeEvidence":"","source":"kickoff:progress.md","updatedAt":"<TIMESTAMP>"},"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+project/snap.json  F size=372 sha256=bc455ec1913183490c6cae0a25f5501c65d86ecb0361b8503326121ac7b7483d
+tmp  D (empty directory)
+xdg  D (empty directory)

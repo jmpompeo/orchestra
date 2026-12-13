@@ -1,0 +1,49 @@
+scenario: models/inspect-codex-nothing-installed
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex
+exit: 0
+stdout (eol=mixed final-newline=yes):
+| Assignments source: bundled models.conf (rerun installer after assignment changes).
+| Installed definitions do not prove runtime selection. Native token totals are not model evidence.<CR>
+| codex/orchestrator: configured=gpt-6.1-sol; configured effort=unavailable (fixed by template); rendered=unavailable; rendered effort=unavailable<CR>
+|   advisory only: primary model is selected in tool UI/config; installed definition unavailable.<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| codex/reviewer: configured=gpt-6.1-sol; configured effort=unavailable (fixed by template); rendered=gpt-6.1-sol; rendered effort=high<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.codex\agents\workflow_reviewer.toml<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| codex/worker: configured=gpt-6.1-sol; configured effort=unavailable (fixed by template); rendered=gpt-6.1-sol; rendered effort=medium<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.codex\agents\workflow_worker.toml<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| codex/explorer: configured=gpt-6-luna; configured effort=unavailable (fixed by template); rendered=gpt-6-luna; rendered effort=medium<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.codex\agents\workflow_explorer.toml<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+| codex/verifier: configured=gpt-6-luna; configured effort=unavailable (fixed by template); rendered=gpt-6-luna; rendered effort=low<CR>
+|   installed=missing; installed effort=unavailable; path=<HOME>\.codex\agents\workflow_verifier.toml<CR>
+|   selected=unavailable; effort=unavailable<CR>
+|   requested=unavailable; effort=unavailable<CR>
+|   runtime-reported=unavailable; effort=unavailable<CR>
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

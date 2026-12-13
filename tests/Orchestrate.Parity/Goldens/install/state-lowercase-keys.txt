@@ -1,0 +1,27 @@
+scenario: install/state-lowercase-keys
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=2c456ac66a6d5d46dcee43ad4cda7ffc3cf3852e925005ce17afbc8cbe1c6432
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools cursor
+exit: -1073741819
+stdout: (empty)
+stderr (first line only) (eol=LF final-newline=yes):
+| Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=2c456ac66a6d5d46dcee43ad4cda7ffc3cf3852e925005ce17afbc8cbe1c6432
+    content (eol=none final-newline=no):
+    | {"version":1,"files":{}}
+tmp  D (empty directory)
+xdg  D (empty directory)

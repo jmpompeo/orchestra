@@ -1,0 +1,25 @@
+scenario: heartbeat/init-ancestor-is-a-file
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/a  F size=4 sha256=3b9c358f36f0a31b6ad3e14f309c7cf198ac9246e8316f9ce543d5b19ac02b80
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/a/b --run-id r --total-tasks 1 --time-budget-minutes 1 --stale-after-seconds 1
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: A file blocks heartbeat directory <PROJECT>\a.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/a  F size=4 sha256=3b9c358f36f0a31b6ad3e14f309c7cf198ac9246e8316f9ce543d5b19ac02b80
+    content (eol=none final-newline=no):
+    | file
+tmp  D (empty directory)
+xdg  D (empty directory)

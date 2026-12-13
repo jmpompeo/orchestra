@@ -1,0 +1,25 @@
+scenario: heartbeat/init-junction-ancestor-refused
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/elsewhere  D (empty directory)
+  + project/link  L -> <PROJECT>\elsewhere
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/link/run --run-id r --total-tasks 1 --time-budget-minutes 1 --stale-after-seconds 1
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Linked heartbeat path is not allowed: <PROJECT>\link
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/elsewhere  D (empty directory)
+project/link  L -> <PROJECT>\elsewhere
+tmp  D (empty directory)
+xdg  D (empty directory)

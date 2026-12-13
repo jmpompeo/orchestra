@@ -1,0 +1,57 @@
+scenario: safety/junction-dot-claude
+deltas: (none)
+
+== seed
+  + home/.claude  L -> <HOME>\elsewhere
+  + home/elsewhere  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CONFLICT <HOME>\.claude\CLAUDE.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\agents\workflow-explorer.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\agents\workflow-reviewer.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\agents\workflow-verifier.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\agents\workflow-worker.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\agentic-debugging\SKILL.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\grill-me\LICENSE: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\grill-me\SKILL.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\kickoff\SKILL.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\prep\SKILL.md: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\prep\templates\dashboard.html: a parent directory is a symbolic link or reparse point
+| CONFLICT <HOME>\.claude\skills\refactor-code\SKILL.md: a parent directory is a symbolic link or reparse point
+| Install complete: 0 file change(s). 
+stderr: (empty)
+tree changes:
+  + state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+
+== step 2: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Uninstall complete: 0 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home/.claude  L -> <HOME>\elsewhere
+home/elsewhere  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)
