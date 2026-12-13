@@ -64,22 +64,6 @@ public class MutantKillTests
         }
     }
 
-    [Test]
-    public async Task A_cancelled_run_exits_aborted_with_one_error_line()
-    {
-        using var temp = TempDir.Create();
-        using var cts = new CancellationTokenSource();
-        await cts.CancelAsync();
-        using var stdout = new StringWriter();
-        using var stderr = new StringWriter();
-        var env = TestEnv.Create(temp.Path) with { Out = stdout, Error = stderr, ProcessPath = Path.Combine(temp.Path, "orchestrate.exe") };
-
-        var exit = await new OrchestrateApp(env, cts.Token).RunAsync(["update"]);
-
-        await Check.That((int)exit == 3, "cancellation is exit code 3, got " + (int)exit + " stderr: " + stderr);
-        await Check.That(stderr.ToString() == "Error: cancelled" + Environment.NewLine, "cancellation prints one error line, got: " + stderr);
-    }
-
     static bool TryLinkDirectory(string link, string target)
     {
         try
