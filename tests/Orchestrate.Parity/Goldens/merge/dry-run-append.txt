@@ -1,0 +1,42 @@
+scenario: merge/dry-run-append
+deltas: summary-space
+
+== seed
+  + home/.claude/CLAUDE.md  F size=9 sha256=5cdf4e09a8ed72c07823c2510847a56f713e231632a725a8900d3ddcf0640064
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| APPEND <HOME>\.claude\CLAUDE.md (Orchestra block; your content is kept)
+| CREATE <HOME>\.claude\agents\workflow-explorer.md
+| CREATE <HOME>\.claude\agents\workflow-reviewer.md
+| CREATE <HOME>\.claude\agents\workflow-verifier.md
+| CREATE <HOME>\.claude\agents\workflow-worker.md
+| CREATE <HOME>\.claude\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.claude\skills\grill-me\LICENSE
+| CREATE <HOME>\.claude\skills\grill-me\SKILL.md
+| CREATE <HOME>\.claude\skills\kickoff\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.claude\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.claude\skills\refactor-code\SKILL.md
+| Install complete: 17 file change(s) planned. 
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home/.claude/CLAUDE.md  F size=9 sha256=5cdf4e09a8ed72c07823c2510847a56f713e231632a725a8900d3ddcf0640064
+    content (eol=LF final-newline=yes):
+    | my rules
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

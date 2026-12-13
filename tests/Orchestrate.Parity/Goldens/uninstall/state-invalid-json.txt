@@ -1,0 +1,27 @@
+scenario: uninstall/state-invalid-json
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=d13f2eadd4ed5b027fa773a29520cc0d65ce374365d641112de786f8a029c2fe
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: State file is invalid JSON: <STATE>\state.json. Move it aside after reviewing it; configuration was not changed.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=d13f2eadd4ed5b027fa773a29520cc0d65ce374365d641112de786f8a029c2fe
+    content (eol=none final-newline=no):
+    | oops
+tmp  D (empty directory)
+xdg  D (empty directory)

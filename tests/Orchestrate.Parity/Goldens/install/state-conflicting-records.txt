@@ -1,0 +1,27 @@
+scenario: install/state-conflicting-records
+deltas: summary-space
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=07f3a9ec9a2db3055607965f7e837cd31ec2d2e228db5f81755a490eb4d8a0a9
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: State file has conflicting ownership records for <HOME>\.CLAUDE\SKILLS\AGENTIC-DEBUGGING\SKILL.MD: <STATE>\state.json. Review the records before re-running; configuration was not changed.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=07f3a9ec9a2db3055607965f7e837cd31ec2d2e228db5f81755a490eb4d8a0a9
+    content (eol=none final-newline=no):
+    | {"Version":1,"Files":{"<HOME>\\.claude\\skills\\agentic-debugging\\SKILL.md":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","<HOME>\\.CLAUDE\\SKILLS\\AGENTIC-DEBUGGING\\SKILL.MD":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}
+tmp  D (empty directory)
+xdg  D (empty directory)

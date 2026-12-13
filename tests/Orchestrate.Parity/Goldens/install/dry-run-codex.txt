@@ -1,0 +1,47 @@
+scenario: install/dry-run-codex
+deltas: summary-space
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools codex --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.codex\AGENTS.md
+| CREATE <HOME>\.codex\agents\workflow_explorer.toml
+| CREATE <HOME>\.codex\agents\workflow_reviewer.toml
+| CREATE <HOME>\.codex\agents\workflow_verifier.toml
+| CREATE <HOME>\.codex\agents\workflow_worker.toml
+| CREATE <HOME>\.agents\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.agents\skills\agentic-debugging\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.agents\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.agents\skills\bootstrap-agent-harness\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\grill-me\LICENSE
+| CREATE <HOME>\.agents\skills\grill-me\SKILL.md
+| CREATE <HOME>\.agents\skills\grill-me\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\kickoff\SKILL.md
+| CREATE <HOME>\.agents\skills\kickoff\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\prep\SKILL.md
+| CREATE <HOME>\.agents\skills\prep\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.agents\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.agents\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.agents\skills\refactor-code\SKILL.md
+| CREATE <HOME>\.agents\skills\refactor-code\agents\openai.yaml
+| Install complete: 24 file change(s) planned. 
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

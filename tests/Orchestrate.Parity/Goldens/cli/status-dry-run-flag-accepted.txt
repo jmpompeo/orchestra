@@ -1,0 +1,26 @@
+scenario: cli/status-dry-run-flag-accepted
+deltas: strict-flags
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: status --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| State file: <STATE>\state.json
+| Codex: 0 CLI-owned file(s) tracked at <HOME>\.codex
+| Claude: 0 CLI-owned file(s) tracked at <HOME>\.claude
+| Cursor: project-local only; run init-project in each project.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

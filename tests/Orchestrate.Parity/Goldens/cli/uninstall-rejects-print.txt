@@ -1,0 +1,23 @@
+scenario: cli/uninstall-rejects-print
+deltas: strict-flags
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude --dry-run --print
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Uninstall complete: 0 unchanged CLI-owned file(s) would be removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

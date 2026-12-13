@@ -1,0 +1,25 @@
+scenario: models/inspect-evidence-missing-sessionId
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/evidence.json  F size=138 sha256=228ad090cb60a8567a829be6c6d6f179483a0884c81ea0d19478d72dd5ec2e48
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool codex --evidence {project}/evidence.json
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Each observation requires explicit sessionId identity/value.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/evidence.json  F size=138 sha256=228ad090cb60a8567a829be6c6d6f179483a0884c81ea0d19478d72dd5ec2e48
+    content (eol=none final-newline=no):
+    | {"observations":[{"tool":"codex","role":"worker","source":"user-log","stage":"runtime-reported","model":"reported-model","effort":"low"}]}
+tmp  D (empty directory)
+xdg  D (empty directory)

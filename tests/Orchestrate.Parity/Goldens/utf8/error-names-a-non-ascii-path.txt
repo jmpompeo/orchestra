@@ -1,0 +1,28 @@
+scenario: utf8/error-names-a-non-ascii-path
+deltas: utf8-output
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/é日本/state.json  F normalized-sha256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: status
+env: AGENT_HARNESS_STATE_HOME={state}/é日本
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: State file is invalid JSON: <STATE>/�??\state.json. Move it aside after reviewing it; configuration was not changed.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/é日本/state.json  F normalized-sha256=021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
+    content (eol=none final-newline=no):
+    | {
+tmp  D (empty directory)
+xdg  D (empty directory)

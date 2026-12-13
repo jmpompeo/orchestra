@@ -1,0 +1,44 @@
+scenario: heartbeat/status-invalid-state-started-before-created
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks 3 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=666bfbdaf107f2fb118bb40d79b44c5bb100704318f159b5919fbf7d50ae3fa5
+  - project
+
+== step 2: setup edit the recorded state
+tree changes:
+  ~ project/run/heartbeat.js  F normalized-sha256=6dbb7a3101c00d22a24634293e98e5b586c58f5670a226ffbb16b81476704720
+
+== step 3: run
+args: heartbeat status --dir {project}/run
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Heartbeat file has invalid run metadata.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=6dbb7a3101c00d22a24634293e98e5b586c58f5670a226ffbb16b81476704720
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"run-1","createdAt":"<TIMESTAMP>","startedAt":"<TIMESTAMP>","totalTasks":3,"timeBudgetMinutes":60,"staleAfterSeconds":300,"tokenBudget":null,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

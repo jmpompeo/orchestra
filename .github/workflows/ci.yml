@@ -5,16 +5,46 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # restore, build, publish native, unit, e2e, then the parity corpus against the
+  # legacy exe and the native exe. dotnet build.cs ci runs the same thing locally
+  cli:
+    name: cli (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: ci
+        run: dotnet build.cs ci
+
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          dotnet-version: 10.0.x
-      - run: dotnet build AgentHarness.sln --configuration Release
-      - run: dotnet run --project tests/AgentHarness.Tests/AgentHarness.Tests.csproj --configuration Release
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Legacy CLI regression tests
+        run: dotnet run --project tests/AgentHarness.Tests/AgentHarness.Tests.csproj --configuration Release
       - run: /bin/sh tests/Installer.Tests/install-sh-tests.sh
       - uses: actions/setup-node@v4
         with:
@@ -27,13 +57,15 @@ jobs:
   windows-installer:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          dotnet-version: 10.0.x
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - name: Claude install dry run
-        run: dotnet run --project src/AgentHarness/AgentHarness.csproj --configuration Release -- install --tools claude --dry-run
-      - name: CLI regression tests
+        run: dotnet run --project src/Orchestrate/Orchestrate.csproj --configuration Release -- install --tools claude --dry-run
+      - name: Legacy CLI regression tests
         run: dotnet run --project tests/AgentHarness.Tests/AgentHarness.Tests.csproj --configuration Release
       - name: Windows PowerShell 5.1 installer tests
         shell: powershell
@@ -42,3 +74,15 @@ jobs:
         if: always()
         shell: pwsh
         run: .\tests\Installer.Tests\install-ps1-tests.ps1
+
+  # one stable check name for branch rules, whatever the matrix grows into
+  ci:
+    name: ci
+    needs: [cli, test, windows-installer]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: require green jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: for r in $RESULTS; do test "$r" = "success" || exit 1; done

@@ -1,0 +1,27 @@
+scenario: init-project/print-flag-is-ignored
+deltas: strict-flags
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools claude --print
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Preview only. Re-run with --apply to create missing files.
+| CREATE <PROJECT>\docs\agent-context.md
+| CREATE <PROJECT>\docs\harness-evolution.md
+| CREATE <PROJECT>\docs\approved-fixtures\README.md
+| CREATE <PROJECT>\CLAUDE.md
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

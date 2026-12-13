@@ -1,0 +1,24 @@
+scenario: heartbeat/init-bad-value--total-tasks-neg1
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir {project}/run --run-id run-1 --total-tasks -1 --time-budget-minutes 60 --stale-after-seconds 300
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: --total-tasks must be a positive integer.
+tree changes:
+  + project/run  D (empty directory)
+  - project
+
+== final tree
+home  D (empty directory)
+project/run  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

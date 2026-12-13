@@ -1,0 +1,28 @@
+scenario: merge/legacy-block-dry-run-uninstall
+deltas: (none)
+
+== seed
+  + home/.claude/CLAUDE.md  F size=67 sha256=c7491f962a98f9c7b856670f939f4c236fd9894b9130573e736b925a76c7890d
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| REMOVE <HOME>\.claude\CLAUDE.md (only held the Orchestra block)
+| Uninstall complete: 0 unchanged CLI-owned file(s) would be removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home/.claude/CLAUDE.md  F size=67 sha256=c7491f962a98f9c7b856670f939f4c236fd9894b9130573e736b925a76c7890d
+    content (eol=LF final-newline=no):
+    | <!-- orchestra:begin -->
+    | <managed block body: 1 lines, sha256=9cdd226b194ac5c0fe1ebebd1bfa840f6a3250a0fbbaf9bd5cd406b94eea98ad>
+    | <!-- orchestra:end -->
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

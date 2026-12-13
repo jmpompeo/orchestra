@@ -1,0 +1,65 @@
+scenario: cli/tools-all-uppercase
+deltas: summary-space
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools ALL --dry-run
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <HOME>\.codex\AGENTS.md
+| CREATE <HOME>\.codex\agents\workflow_explorer.toml
+| CREATE <HOME>\.codex\agents\workflow_reviewer.toml
+| CREATE <HOME>\.codex\agents\workflow_verifier.toml
+| CREATE <HOME>\.codex\agents\workflow_worker.toml
+| CREATE <HOME>\.agents\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.agents\skills\agentic-debugging\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.agents\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.agents\skills\bootstrap-agent-harness\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\grill-me\LICENSE
+| CREATE <HOME>\.agents\skills\grill-me\SKILL.md
+| CREATE <HOME>\.agents\skills\grill-me\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\kickoff\SKILL.md
+| CREATE <HOME>\.agents\skills\kickoff\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\prep\SKILL.md
+| CREATE <HOME>\.agents\skills\prep\agents\openai.yaml
+| CREATE <HOME>\.agents\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.agents\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.agents\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.agents\skills\refactor-code\SKILL.md
+| CREATE <HOME>\.agents\skills\refactor-code\agents\openai.yaml
+| CREATE <HOME>\.claude\CLAUDE.md
+| CREATE <HOME>\.claude\agents\workflow-explorer.md
+| CREATE <HOME>\.claude\agents\workflow-reviewer.md
+| CREATE <HOME>\.claude\agents\workflow-verifier.md
+| CREATE <HOME>\.claude\agents\workflow-worker.md
+| CREATE <HOME>\.claude\skills\agentic-debugging\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\SKILL.md
+| CREATE <HOME>\.claude\skills\agentic-feature-delivery\scripts\validate.mjs
+| CREATE <HOME>\.claude\skills\bootstrap-agent-harness\SKILL.md
+| CREATE <HOME>\.claude\skills\grill-me\LICENSE
+| CREATE <HOME>\.claude\skills\grill-me\SKILL.md
+| CREATE <HOME>\.claude\skills\kickoff\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\SKILL.md
+| CREATE <HOME>\.claude\skills\prep\scripts\codex-app-server-run.mjs
+| CREATE <HOME>\.claude\skills\prep\scripts\cursor-sdk-run.mjs
+| CREATE <HOME>\.claude\skills\prep\templates\dashboard.html
+| CREATE <HOME>\.claude\skills\refactor-code\SKILL.md
+| Cursor has no portable global skills directory. Run 'orchestrate cursor-rules --print' or 'orchestrate init-project --tools cursor --apply'.
+| Install complete: 41 file change(s) planned. 
+stderr: (empty)
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

@@ -1,0 +1,31 @@
+scenario: heartbeat/option-value-with-equals-inside
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: heartbeat init --dir={project}/run --run-id=a=b --total-tasks=1 --time-budget-minutes=1 --stale-after-seconds=1
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| <PROJECT>\run\heartbeat.js
+stderr: (empty)
+tree changes:
+  + project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  + project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+  + project/run/heartbeat.js  F normalized-sha256=14bafb3754e41af886af02dc568cea93f49b3a79cfc7d2564c9ea9a2c850e87d
+  - project
+
+== final tree
+home  D (empty directory)
+project/run/.heartbeat.lock  F size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    content: (empty)
+project/run/dashboard.html  F size=13666 sha256=d85efe664a81d7b21eb53c7491bcaf7d3607267c76052def32f5fc445e3a3952
+project/run/heartbeat.js  F normalized-sha256=14bafb3754e41af886af02dc568cea93f49b3a79cfc7d2564c9ea9a2c850e87d
+    content (eol=none final-newline=no):
+    | window.ORCHESTRA_HEARTBEAT = {"version":1,"runId":"a=b","createdAt":"<TIMESTAMP>","startedAt":null,"totalTasks":1,"timeBudgetMinutes":1,"staleAfterSeconds":1,"tokenBudget":null,"tokensUsed":null,"usageSource":null,"usageUpdatedAt":null,"usageTotals":{},"usageSampleIds":[],"usageSeriesTotals":{},"boundSessionId":null,"lastProbeAt":null,"lastProbeSessionId":null,"lastHookAt":null,"hookState":"waiting","events":[],"snapshot":null,"dashboardHash":"D85EFE664A81D7B21EB53C7491BCAF7D3607267C76052DEF32F5FC445E3A3952"};
+tmp  D (empty directory)
+xdg  D (empty directory)

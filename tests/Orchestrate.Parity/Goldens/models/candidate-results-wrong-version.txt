@@ -1,0 +1,37 @@
+scenario: models/candidate-results-wrong-version
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+  + project/results.json  F size=1271 sha256=17d528ed0963285351785b7a80d5749b18b4301dddb071e3cd9bff7f73bddb3c
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf --results {project}/results.json
+exit: 2
+stdout (eol=CRLF final-newline=yes):
+| Candidate source: <PROJECT>\cand.conf; no files changed, no adoption performed.
+| codex/orchestrator: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered unavailable; effort unavailable.
+| codex/reviewer: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered gpt-6.1-sol; effort high.
+| codex/worker: unchanged configured gpt-6.1-sol -> gpt-6.1-sol; rendered gpt-6.1-sol; effort medium.
+| codex/explorer: unchanged configured gpt-6-luna -> gpt-6-luna; rendered gpt-6-luna; effort medium.
+| codex/verifier: unchanged configured gpt-6-luna -> gpt-6-luna; rendered gpt-6-luna; effort low.
+| claude/orchestrator: unchanged configured claude-opus-5-5 -> claude-opus-5-5; rendered unavailable; effort unavailable.
+| claude/reviewer: unchanged configured claude-opus-5-5 -> claude-opus-5-5; rendered claude-opus-5-5; effort unavailable.
+| claude/worker: unchanged configured claude-sonnet-5-5 -> claude-sonnet-5-5; rendered claude-sonnet-5-5; effort unavailable.
+| claude/explorer: unchanged configured claude-haiku-5-5 -> claude-haiku-5-5; rendered claude-haiku-5-5; effort unavailable.
+| claude/verifier: unchanged configured claude-haiku-5-5 -> claude-haiku-5-5; rendered claude-haiku-5-5; effort unavailable.
+| Compatibility: static template substitution passed; runtime availability, supported effort, quality, latency, and cost are unverified. Static compatibility does not prove runtime compatibility.
+stderr (eol=CRLF final-newline=yes):
+| Error: Evaluation report version must be 1.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=377 sha256=5f198895a8ad7d8cfd3fd287fbf30879b16b2a96b0b9a68b5807610c8f1bbc7b
+project/results.json  F size=1271 sha256=17d528ed0963285351785b7a80d5749b18b4301dddb071e3cd9bff7f73bddb3c
+tmp  D (empty directory)
+xdg  D (empty directory)

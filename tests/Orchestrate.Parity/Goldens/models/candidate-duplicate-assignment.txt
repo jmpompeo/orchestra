@@ -1,0 +1,23 @@
+scenario: models/candidate-duplicate-assignment
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=402 sha256=9089a644687ba405280414d407bc61a95ce59ab7a976daa41c1e4f02927cbb20
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Duplicate model assignment: CODEX_WORKER_MODEL
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=402 sha256=9089a644687ba405280414d407bc61a95ce59ab7a976daa41c1e4f02927cbb20
+tmp  D (empty directory)
+xdg  D (empty directory)

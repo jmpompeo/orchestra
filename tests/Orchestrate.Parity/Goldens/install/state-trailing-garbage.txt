@@ -1,0 +1,27 @@
+scenario: install/state-trailing-garbage
+deltas: summary-space
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + state/state.json  F normalized-sha256=c3ebe53d18450c38753a96c976eff351a6bf07ec2971c7ee74ebeb55bae72b84
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: install --tools claude --dry-run
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: State file is invalid JSON: <STATE>\state.json. Move it aside after reviewing it; configuration was not changed.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+state/state.json  F normalized-sha256=c3ebe53d18450c38753a96c976eff351a6bf07ec2971c7ee74ebeb55bae72b84
+    content (eol=none final-newline=no):
+    | {"Version":1,"Files":{}} x
+tmp  D (empty directory)
+xdg  D (empty directory)

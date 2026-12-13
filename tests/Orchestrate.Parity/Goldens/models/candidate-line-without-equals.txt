@@ -1,0 +1,23 @@
+scenario: models/candidate-line-without-equals
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project/cand.conf  F size=387 sha256=f48c0b250182b2f5af623aa6fdf6ba0baaf33e80c69a7ea2702b5d6e291d30e4
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models candidate --config {project}/cand.conf
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: Invalid models.conf assignment: JUSTAWORD
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project/cand.conf  F size=387 sha256=f48c0b250182b2f5af623aa6fdf6ba0baaf33e80c69a7ea2702b5d6e291d30e4
+tmp  D (empty directory)
+xdg  D (empty directory)

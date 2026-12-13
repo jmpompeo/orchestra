@@ -1,0 +1,32 @@
+scenario: merge/legacy-block-only-file-with-bom-kept
+deltas: (none)
+
+== seed
+  + home/.claude/CLAUDE.md  F size=71 sha256=cfc05ba19716c7e8c9bbe3cff31680c126f6523ec3606a80b63c63153804c2dc bom=yes
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| REMOVE Orchestra block from <HOME>\.claude\CLAUDE.md
+| Uninstall complete: 0 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  ~ home/.claude/CLAUDE.md  F size=3 sha256=f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5 bom=yes
+  + state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+
+== final tree
+home/.claude/CLAUDE.md  F size=3 sha256=f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5 bom=yes
+    content: (empty)
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)

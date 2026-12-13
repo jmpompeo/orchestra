@@ -1,0 +1,34 @@
+scenario: init-project/backup-flag-is-ignored
+deltas: strict-flags
+
+== seed
+  + home  D (empty directory)
+  + project/CLAUDE.md  F size=5 sha256=fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: init-project --tools claude --apply --backup
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| CREATE <PROJECT>\docs\agent-context.md
+| CREATE <PROJECT>\docs\harness-evolution.md
+| CREATE <PROJECT>\docs\approved-fixtures\README.md
+| CONFLICT <PROJECT>\CLAUDE.md: exists; merge manually, then keep your version.
+| Project initialization complete: 3 file(s) created.
+stderr: (empty)
+tree changes:
+  + project/docs/agent-context.md  F size=2554 sha256=a9b87d4dc36a4a578fda45e668a73f55d747a8425befb5f5005f490bcc425ec8
+  + project/docs/approved-fixtures/README.md  F size=591 sha256=09a3c263fcf29f2e0e9502a27cab77bbff2e9948aef55957e217b2929ba9f67d
+  + project/docs/harness-evolution.md  F size=960 sha256=089a5c137f8d7186958a527467c20e893a493f8da30ce08a63e138c5ac88f1eb
+
+== final tree
+home  D (empty directory)
+project/CLAUDE.md  F size=5 sha256=fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda
+    content (eol=LF final-newline=yes):
+    | mine
+project/docs/agent-context.md  F size=2554 sha256=a9b87d4dc36a4a578fda45e668a73f55d747a8425befb5f5005f490bcc425ec8
+project/docs/approved-fixtures/README.md  F size=591 sha256=09a3c263fcf29f2e0e9502a27cab77bbff2e9948aef55957e217b2929ba9f67d
+project/docs/harness-evolution.md  F size=960 sha256=089a5c137f8d7186958a527467c20e893a493f8da30ce08a63e138c5ac88f1eb
+tmp  D (empty directory)
+xdg  D (empty directory)

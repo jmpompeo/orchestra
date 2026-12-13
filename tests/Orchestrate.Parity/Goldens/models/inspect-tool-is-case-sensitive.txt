@@ -1,0 +1,23 @@
+scenario: models/inspect-tool-is-case-sensitive
+deltas: (none)
+
+== seed
+  + home  D (empty directory)
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: models inspect --tool CODEX
+exit: 2
+stdout: (empty)
+stderr (eol=CRLF final-newline=yes):
+| Error: --tool must be codex or claude.
+tree changes:
+  (none)
+
+== final tree
+home  D (empty directory)
+project  D (empty directory)
+tmp  D (empty directory)
+xdg  D (empty directory)

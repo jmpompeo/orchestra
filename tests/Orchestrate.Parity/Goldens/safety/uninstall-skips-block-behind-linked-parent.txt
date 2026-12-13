@@ -1,0 +1,37 @@
+scenario: safety/uninstall-skips-block-behind-linked-parent
+deltas: (none)
+
+== seed
+  + home/.claude  L -> <HOME>\elsewhere
+  + home/elsewhere/CLAUDE.md  F size=74 sha256=5430d6c81a6a086f6f208a824596e2d9d737479783554eba70f5de73b7f86462
+  + project  D (empty directory)
+  + tmp  D (empty directory)
+  + xdg  D (empty directory)
+
+== step 1: run
+args: uninstall --tools claude
+exit: 0
+stdout (eol=CRLF final-newline=yes):
+| Uninstall complete: 0 unchanged CLI-owned file(s) removed. Project files were not touched.
+stderr: (empty)
+tree changes:
+  + state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+
+== final tree
+home/.claude  L -> <HOME>\elsewhere
+home/elsewhere/CLAUDE.md  F size=74 sha256=5430d6c81a6a086f6f208a824596e2d9d737479783554eba70f5de73b7f86462
+    content (eol=LF final-newline=yes):
+    | mine
+    | 
+    | <!-- orchestra:begin -->
+    | <managed block body: 1 lines, sha256=9cdd226b194ac5c0fe1ebebd1bfa840f6a3250a0fbbaf9bd5cd406b94eea98ad>
+    | <!-- orchestra:end -->
+project  D (empty directory)
+state/state.json  F normalized-sha256=da33d76342adb909a59bf31bccd1b505a21bef4c8efb6afcb65be4ee77aaec19
+    content (eol=CRLF final-newline=no):
+    | {
+    |   "Version": 1,
+    |   "Files": {}
+    | }
+tmp  D (empty directory)
+xdg  D (empty directory)
