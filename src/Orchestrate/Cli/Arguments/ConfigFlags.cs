@@ -16,8 +16,6 @@ public sealed class ConfigFlags
 
     public bool Print { get; private set; }
 
-    public bool HelpRequested { get; private set; }
-
     public static ConfigFlags Parse(string[] args)
     {
         var result = new ConfigFlags();
@@ -51,12 +49,6 @@ public sealed class ConfigFlags
             else if (arg == "--print")
             {
                 result.Print = true;
-            }
-            // kept from previous implementation: --help after any other flag was an unknown option, and that error stays
-            else if (i == 0 && arg is "--help" or "-h")
-            {
-                result.HelpRequested = true;
-                return result;
             }
             else
             {

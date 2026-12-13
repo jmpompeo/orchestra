@@ -109,6 +109,88 @@ public class HelpTests
     }
 
     [Test]
+    public async Task Help_anywhere_in_a_config_command_line_prints_that_commands_help()
+    {
+        foreach (var (command, flags) in new (string, string[])[]
+        {
+            ("install", ["--tools", "codex", "--dry-run"]),
+            ("uninstall", ["--tools", "claude"]),
+            ("init-project", ["--apply"]),
+            ("cursor-rules", ["--print"]),
+            ("update", ["--dry-run"]),
+            ("status", []),
+            ("doctor", []),
+            ("skill", []),
+        })
+        {
+            var expected = await Help(command, "--help");
+
+            foreach (var help in new[] { "--help", "-h" })
+            {
+                var last = await Help([command, .. flags, help]);
+                var first = await Help([command, help, .. flags]);
+                var middle = await Help([command, .. flags.Take(1), help, .. flags.Skip(1)]);
+
+                foreach (var run in new[] { last, first, middle })
+                {
+                    await Assert.That(run.ExitCode).IsEqualTo(0);
+                    await Assert.That(run.Stderr).IsEmpty();
+                    await Assert.That(run.Stdout).IsEqualTo(expected.Stdout);
+                }
+            }
+        }
+    }
+
+    [Test]
+    public async Task Help_anywhere_wins_over_a_bad_or_missing_flag_value()
+    {
+        var expected = await Help("install", "--help");
+
+        foreach (var args in new[] { new[] { "install", "--tools", "bogus", "--help" }, ["install", "--tools", "-h"], ["install", "--bogus", "--help"], ["install", "extra", "-h"] })
+        {
+            var run = await Help(args);
+
+            await Assert.That(run.ExitCode).IsEqualTo(0);
+            await Assert.That(run.Stdout).IsEqualTo(expected.Stdout);
+        }
+    }
+
+    [Test]
+    public async Task Help_after_an_option_in_models_and_heartbeat_prints_that_help()
+    {
+        var inspect = await Help("models", "inspect", "--help");
+        var candidate = await Help("models", "candidate", "--help");
+        var status = await Help("heartbeat", "status", "--help");
+
+        foreach (var (args, expected) in new (string[], Captured)[]
+        {
+            (["models", "inspect", "--tool", "codex", "--help"], inspect),
+            (["models", "inspect", "--evidence", "e.json", "-h"], inspect),
+            (["models", "candidate", "--config", "c.conf", "--help"], candidate),
+            (["heartbeat", "status", "--dir", "x", "--help"], status),
+            (["heartbeat", "status", "--dir", "x", "-h"], status),
+        })
+        {
+            var run = await Help(args);
+
+            await Assert.That(run.ExitCode).IsEqualTo(0);
+            await Assert.That(run.Stderr).IsEmpty();
+            await Assert.That(run.Stdout).IsEqualTo(expected.Stdout);
+        }
+    }
+
+    [Test]
+    public async Task An_unknown_command_with_help_right_after_it_is_still_the_root_help()
+    {
+        var root = await Help("--help");
+
+        var run = await Help("frobnicate", "--help");
+
+        await Assert.That(run.ExitCode).IsEqualTo(0);
+        await Assert.That(run.Stdout).IsEqualTo(root.Stdout);
+    }
+
+    [Test]
     public async Task Every_command_help_has_usage_examples_and_the_exit_codes()
     {
         foreach (var command in Commands.Where(c => c != "heartbeat"))

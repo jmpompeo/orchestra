@@ -55,11 +55,15 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
             return Models(args[1..]);
         }
 
-        var flags = ConfigFlags.Parse(args[1..]);
-        if (flags.HelpRequested)
+        var rest = args[1..];
+        if (IsCommand(command) ? rest.Any(IsHelpWord) : rest.Length > 0 && IsHelpWord(rest[0]))
         {
+            // config commands take no value that could be a help word, so help anywhere is help. kept from previous
+            // implementation: after an unknown command only an immediate --help is help, and it shows the root help
             return IsCommand(command) ? new Route([command, ROOT_HELP]) : new Route([ROOT_HELP]);
         }
+
+        var flags = ConfigFlags.Parse(rest);
 
         RouteAction action = command switch
         {
@@ -75,6 +79,8 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
         };
         return new Route([command], action);
     }
+
+    static bool IsHelpWord(string word) => word is "--help" or "-h";
 
     static bool IsHelpTopic(string topic) => IsCommand(topic) || topic is "models" or "heartbeat";
 

@@ -42,6 +42,15 @@ public static class CliScenarios
             ("cli/tools-value-dash-before-another-flag", ["install", "--tools", "--dry-run", "--backup"]),
             ("cli/tools-value-looks-like-a-flag-on-uninstall", ["uninstall", "--tools", "--dry-run"]),
             ("cli/tools-value-looks-like-a-flag-on-init-project", ["init-project", "--tools", "--apply"]),
+            ("cli/help-anywhere-after-flag", ["install", "--dry-run", "--help"]),
+            ("cli/help-anywhere-short-after-tools", ["uninstall", "--tools", "codex", "-h"]),
+            ("cli/help-anywhere-on-models-inspect", ["models", "inspect", "--help"]),
+            ("cli/help-anywhere-on-models-inspect-after-option", ["models", "inspect", "--tool", "codex", "--help"]),
+            ("cli/help-anywhere-on-models-candidate-short", ["models", "candidate", "-h"]),
+            ("cli/help-anywhere-on-models-candidate-after-option", ["models", "candidate", "--config", "{tmp}/c.conf", "--help"]),
+            ("cli/help-anywhere-on-heartbeat-verb", ["heartbeat", "status", "--help"]),
+            ("cli/help-anywhere-on-heartbeat-verb-after-dir", ["heartbeat", "status", "--dir", "{project}/run", "--help"]),
+            ("cli/help-anywhere-on-heartbeat-verb-short", ["heartbeat", "init", "-h"]),
             ("cli/status-ignores-tools-value", ["status", "--tools", "bogus"]),
             ("cli/doctor-ignores-flags", ["doctor", "--dry-run", "--apply", "--backup", "--print"]),
             ("cli/install-ignores-apply-and-print", ["install", "--tools", "cursor", "--apply", "--print"]),
@@ -89,6 +98,9 @@ public static class CliScenarios
     {
         "cli/no-args" or "cli/help-long" or "cli/help-short" or "cli/help-word" or "cli/help-ignores-extra-args" or "cli/help-unknown-topic" or "cli/help-known-topic-extra-args" or "cli/models-uppercase-dispatches" => [Deltas.HELP_TEXT],
         "cli/version-flag-is-unknown" => [Deltas.VERSION_FLAG],
+        "cli/install-help-with-bad-tools" or "cli/help-anywhere-after-flag" or "cli/help-anywhere-short-after-tools" or "cli/help-anywhere-on-models-inspect"
+            or "cli/help-anywhere-on-models-inspect-after-option" or "cli/help-anywhere-on-models-candidate-short" or "cli/help-anywhere-on-models-candidate-after-option"
+            or "cli/help-anywhere-on-heartbeat-verb" or "cli/help-anywhere-on-heartbeat-verb-after-dir" or "cli/help-anywhere-on-heartbeat-verb-short" => [Deltas.HELP_ANYWHERE],
         "cli/tools-value-looks-like-a-flag" or "cli/tools-value-single-dash-word" or "cli/tools-value-dash-before-another-flag"
             or "cli/tools-value-looks-like-a-flag-on-uninstall" or "cli/tools-value-looks-like-a-flag-on-init-project" => [Deltas.TOOLS_VALUE],
         _ => [],

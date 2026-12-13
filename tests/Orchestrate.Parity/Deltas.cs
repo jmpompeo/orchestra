@@ -11,6 +11,7 @@ public static partial class Deltas
     public const string CRASH_EXIT_CODE = "crash-exit-code";
     public const string SUMMARY_SPACE = "summary-space";
     public const string TOOLS_VALUE = "tools-value";
+    public const string HELP_ANYWHERE = "help-anywhere";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -26,6 +27,8 @@ public static partial class Deltas
         new(CRASH_EXIT_CODE, "a crash exits with the native fail-fast code instead of the clr one",
             hunk => hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && CrashExit().IsMatch(hunk.Golden[0]) && CrashExit().IsMatch(hunk.Actual[0])),
+        new(HELP_ANYWHERE, "a --help or -h that used to be rejected as an unknown option or a flag without a value prints that command's help and exits 0",
+            hunk => IsRejectedHelpWord(hunk.Golden) && IsHelpOutput(hunk.Actual)),
         new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
@@ -33,6 +36,17 @@ public static partial class Deltas
             hunk => hunk.StartSection == "stdout" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && InstallSummary().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == WithoutSummarySpace(hunk.Golden[0])),
     ];
+
+    // the whole step outcome: exit 2, nothing on stdout, and one of the errors a help word used to cause
+    static bool IsRejectedHelpWord(IReadOnlyList<string> golden) =>
+        golden.Count == 4 && golden[0] == "exit: 2" && golden[1] == "stdout: (empty)" && golden[2].StartsWith("stderr (eol=", StringComparison.Ordinal)
+        && RejectedHelpWord().IsMatch(golden[3]);
+
+    // exit 0, a stdout block that is a command's usage text, nothing on stderr
+    static bool IsHelpOutput(IReadOnlyList<string> actual) =>
+        actual.Count >= 5 && actual[0] == "exit: 0" && actual[1].StartsWith("stdout (eol=", StringComparison.Ordinal) && actual[^1] == "stderr: (empty)"
+        && actual.Skip(2).Take(actual.Count - 3).All(line => line.StartsWith("| ", StringComparison.Ordinal) || line == "|")
+        && actual.Any(line => line.StartsWith("| Usage: orchestrate ", StringComparison.Ordinal));
 
     // a stream with mixed line endings shows a stray carriage return as <CR>, after the space
     static string WithoutSummarySpace(string line) => line.EndsWith("<CR>", StringComparison.Ordinal) ? line[..^"<CR>".Length].TrimEnd(' ') + "<CR>" : line.TrimEnd(' ');
@@ -71,6 +85,9 @@ public static partial class Deltas
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: Unknown tool '-[^']*'\. Use codex, claude, cursor, or all\.$")]
     private static partial System.Text.RegularExpressions.Regex DashToolError();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: (?:Unknown option '(?:--help|-h)'\.|Unknown models option '(?:--help|-h)'\.|--help requires a value\.|Unexpected argument '-h'\.)$")]
+    private static partial System.Text.RegularExpressions.Regex RejectedHelpWord();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^exit: -\d+$")]
     private static partial System.Text.RegularExpressions.Regex CrashExit();
