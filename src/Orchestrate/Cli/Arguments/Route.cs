@@ -23,8 +23,7 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
     static readonly string[] InspectOptions = ["--tool", "--evidence"];
     static readonly string[] CandidateOptions = ["--tool", "--config", "--results"];
 
-    // follows the previous implementation's order exactly, because the first error it hit is the one users saw:
-    // flags are parsed before the command name is checked, so `nope --bad` reports the flag
+    // an unknown command is reported before any flag problem, so `nope --bad` is the unknown command
     public static Route From(string[] args)
     {
         if (args.Length == 0 || args[0] is "--help" or "-h")
@@ -56,11 +55,21 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
         }
 
         var rest = args[1..];
-        if (IsCommand(command) ? rest.Any(IsHelpWord) : rest.Length > 0 && IsHelpWord(rest[0]))
+        if (!IsCommand(command))
         {
-            // config commands take no value that could be a help word, so help anywhere is help. kept from previous
-            // implementation: after an unknown command only an immediate --help is help, and it shows the root help
-            return IsCommand(command) ? new Route([command, ROOT_HELP]) : new Route([ROOT_HELP]);
+            // kept from previous implementation: --help right after an unknown command is the root help
+            if (rest.Length > 0 && IsHelpWord(rest[0]))
+            {
+                return new Route([ROOT_HELP]);
+            }
+
+            throw OrchestrateException.Usage(UnknownCommandMessage(args[0]));
+        }
+
+        if (rest.Any(IsHelpWord))
+        {
+            // config commands take no value that could be a help word, so help anywhere is help
+            return new Route([command, ROOT_HELP]);
         }
 
         var flags = ConfigFlags.Parse(rest, Accepted(command));
@@ -75,7 +84,7 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
             "cursor-rules" => (run, ct) => new CursorRulesCommand(run).RunAsync(new CursorRulesOptions(flags.Print), ct),
             "update" => (run, ct) => new UpdateCommand(run).RunAsync(new UpdateOptions(flags.DryRun), ct),
             "skill" => (run, ct) => new SkillCommand(run).RunAsync(new SkillOptions(), ct),
-            _ => throw OrchestrateException.Usage($"Unknown command '{command}'. Run orchestrate --help."),
+            _ => throw new InvalidOperationException($"{command} is a config command with no action"),
         };
         return new Route([command], action);
     }
@@ -88,15 +97,22 @@ public sealed record Route(string[] ParserArgs, RouteAction? Run = null)
         "init-project" => ConfigOption.Tools | ConfigOption.Apply,
         "cursor-rules" => ConfigOption.Print,
         "update" => ConfigOption.DryRun,
-        "status" or "doctor" or "skill" => ConfigOption.None,
-        _ => ConfigOption.Tools | ConfigOption.DryRun | ConfigOption.Backup | ConfigOption.Apply | ConfigOption.Print,
+        _ => ConfigOption.None,
     };
 
     static bool IsHelpWord(string word) => word is "--help" or "-h";
 
     static bool IsHelpTopic(string topic) => IsCommand(topic) || topic is "models" or "heartbeat";
 
-    static bool IsCommand(string command) => command is "install" or "status" or "doctor" or "uninstall" or "init-project" or "cursor-rules" or "update" or "skill";
+    static bool IsCommand(string command) => CommandNames.Config.Contains(command);
+
+    // the name is echoed as typed. matching is case-insensitive, so only the suggestion is lowercase
+    static string UnknownCommandMessage(string typed)
+    {
+        var closest = CommandNames.Closest(typed);
+        var didYouMean = closest is null ? "" : $" Did you mean '{closest}'?";
+        return $"Unknown command '{typed}'.{didYouMean} Run orchestrate --help.";
+    }
 
     static Route Models(string[] args)
     {

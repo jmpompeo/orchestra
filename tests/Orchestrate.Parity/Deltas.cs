@@ -13,6 +13,7 @@ public static partial class Deltas
     public const string TOOLS_VALUE = "tools-value";
     public const string HELP_ANYWHERE = "help-anywhere";
     public const string STRICT_FLAGS = "strict-flags";
+    public const string UNKNOWN_COMMAND = "unknown-command";
 
     public static readonly IReadOnlyList<Delta> All =
     [
@@ -32,6 +33,8 @@ public static partial class Deltas
             hunk => IsRejectedHelpWord(hunk.Golden) && IsHelpOutput(hunk.Actual)),
         new(STRICT_FLAGS, "a config command rejects a flag it does not use as an unknown option; the run that used to succeed (or fail later) now stops at that flag, so what it used to write is not written",
             hunk => IsUnusedFlagOutcome(hunk) || IsUnusedFlagMessage(hunk) || IsTreeChangeOfRejectedRun(hunk)),
+        new(UNKNOWN_COMMAND, "an unknown command is reported before any flag problem, echoed as typed, with a suggestion when a command is within two edits",
+            hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1 && IsUnknownCommandChange(hunk.Golden[0], hunk.Actual[0])),
         new(TOOLS_VALUE, "--tools followed by an argument that starts with '-' is '--tools requires a value.' instead of an unknown tool named after that argument",
             hunk => hunk.StartSection == "stderr" && hunk.Golden.Count == 1 && hunk.Actual.Count == 1
                 && DashToolError().IsMatch(hunk.Golden[0]) && hunk.Actual[0] == "| Error: --tools requires a value."),
@@ -83,6 +86,55 @@ public static partial class Deltas
         || line.StartsWith("    content", StringComparison.Ordinal) || line.StartsWith("    | ", StringComparison.Ordinal) || line == "    |"
         || TreeEntry().IsMatch(line);
 
+    static readonly string[] SuggestableCommands =
+        ["install", "uninstall", "status", "doctor", "init-project", "cursor-rules", "update", "skill", "models", "heartbeat", "help"];
+
+    // routable names, so a message about one of these is not an unknown command. help only routes in lowercase
+    static bool IsRoutable(string typed) =>
+        typed == "help" || typed.ToLowerInvariant() is "install" or "uninstall" or "status" or "doctor" or "init-project" or "cursor-rules" or "update" or "skill" or "models" or "heartbeat";
+
+    static bool IsUnknownCommandChange(string golden, string actual)
+    {
+        var message = UnknownCommandMessage().Match(actual);
+        if (!message.Success || IsRoutable(message.Groups["typed"].Value))
+        {
+            return false;
+        }
+
+        var typed = message.Groups["typed"].Value;
+        var lowered = typed.ToLowerInvariant();
+        var best = SuggestableCommands.Select(name => (name, distance: EditDistance(lowered, name))).MinBy(pair => pair.distance);
+        var expected = best.distance <= 2 ? $"| Error: Unknown command '{typed}'. Did you mean '{best.name}'? Run orchestrate --help." : $"| Error: Unknown command '{typed}'. Run orchestrate --help.";
+        if (actual != expected)
+        {
+            return false;
+        }
+
+        // before: the name lowercased, or the first flag problem the old order reached
+        return golden == $"| Error: Unknown command '{lowered}'. Run orchestrate --help." || FlagError().IsMatch(golden);
+    }
+
+    static int EditDistance(string a, string b)
+    {
+        var table = new int[a.Length + 1, b.Length + 1];
+        for (var i = 0; i <= a.Length; i++)
+        {
+            table[i, 0] = i;
+        }
+        for (var j = 0; j <= b.Length; j++)
+        {
+            table[0, j] = j;
+        }
+        for (var i = 1; i <= a.Length; i++)
+        {
+            for (var j = 1; j <= b.Length; j++)
+            {
+                table[i, j] = Math.Min(table[i - 1, j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1), Math.Min(table[i - 1, j], table[i, j - 1]) + 1);
+            }
+        }
+        return table[a.Length, b.Length];
+    }
+
     // a stream with mixed line endings shows a stray carriage return as <CR>, after the space
     static string WithoutSummarySpace(string line) => line.EndsWith("<CR>", StringComparison.Ordinal) ? line[..^"<CR>".Length].TrimEnd(' ') + "<CR>" : line.TrimEnd(' ');
 
@@ -129,6 +181,12 @@ public static partial class Deltas
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^\S.*  [A-Z] \S")]
     private static partial System.Text.RegularExpressions.Regex TreeEntry();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: Unknown command '(?<typed>[^']*)'\. (?:Did you mean '[a-z-]+'\? )?Run orchestrate --help\.$")]
+    private static partial System.Text.RegularExpressions.Regex UnknownCommandMessage();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\| Error: (?:Unknown option '[^']*'\.|--tools requires a value\.)$")]
+    private static partial System.Text.RegularExpressions.Regex FlagError();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^exit: -\d+$")]
     private static partial System.Text.RegularExpressions.Regex CrashExit();

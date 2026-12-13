@@ -7,14 +7,31 @@ public class ArgumentQuirkTests
 
     [Test]
     [Arguments(new[] { "frobnicate" }, "Unknown command 'frobnicate'. Run orchestrate --help.")]
-    [Arguments(new[] { "FROB" }, "Unknown command 'frob'. Run orchestrate --help.")]
+    [Arguments(new[] { "FROB" }, "Unknown command 'FROB'. Run orchestrate --help.")]
+    [Arguments(new[] { "FrobNicate", "--tools" }, "Unknown command 'FrobNicate'. Run orchestrate --help.")]
     [Arguments(new[] { "" }, "Unknown command ''. Run orchestrate --help.")]
-    [Arguments(new[] { "HELP" }, "Unknown command 'help'. Run orchestrate --help.")]
+    [Arguments(new[] { "HELP" }, "Unknown command 'HELP'. Did you mean 'help'? Run orchestrate --help.")]
     [Arguments(new[] { "-v" }, "Unknown command '-v'. Run orchestrate --help.")]
     [Arguments(new[] { "--version", "--dry-run" }, "Unknown command '--version'. Run orchestrate --help.")]
-    [Arguments(new[] { "--version", "extra" }, "Unknown option 'extra'.")]
-    [Arguments(new[] { "frobnicate", "--bad" }, "Unknown option '--bad'.")]
-    [Arguments(new[] { "--tools", "x" }, "Unknown option 'x'.")]
+    [Arguments(new[] { "--version", "extra" }, "Unknown command '--version'. Run orchestrate --help.")]
+    [Arguments(new[] { "frobnicate", "--bad" }, "Unknown command 'frobnicate'. Run orchestrate --help.")]
+    [Arguments(new[] { "frobnicate", "--tools" }, "Unknown command 'frobnicate'. Run orchestrate --help.")]
+    [Arguments(new[] { "frobnicate", "--tools", "--dry-run" }, "Unknown command 'frobnicate'. Run orchestrate --help.")]
+    [Arguments(new[] { "--tools", "x" }, "Unknown command '--tools'. Run orchestrate --help.")]
+    [Arguments(new[] { "instal" }, "Unknown command 'instal'. Did you mean 'install'? Run orchestrate --help.")]
+    [Arguments(new[] { "INSTAL", "--bad" }, "Unknown command 'INSTAL'. Did you mean 'install'? Run orchestrate --help.")]
+    [Arguments(new[] { "unistall" }, "Unknown command 'unistall'. Did you mean 'uninstall'? Run orchestrate --help.")]
+    [Arguments(new[] { "stats" }, "Unknown command 'stats'. Did you mean 'status'? Run orchestrate --help.")]
+    [Arguments(new[] { "doctr" }, "Unknown command 'doctr'. Did you mean 'doctor'? Run orchestrate --help.")]
+    [Arguments(new[] { "init-projct" }, "Unknown command 'init-projct'. Did you mean 'init-project'? Run orchestrate --help.")]
+    [Arguments(new[] { "cursor-rule" }, "Unknown command 'cursor-rule'. Did you mean 'cursor-rules'? Run orchestrate --help.")]
+    [Arguments(new[] { "updat" }, "Unknown command 'updat'. Did you mean 'update'? Run orchestrate --help.")]
+    [Arguments(new[] { "skil" }, "Unknown command 'skil'. Did you mean 'skill'? Run orchestrate --help.")]
+    [Arguments(new[] { "model" }, "Unknown command 'model'. Did you mean 'models'? Run orchestrate --help.")]
+    [Arguments(new[] { "hartbeat" }, "Unknown command 'hartbeat'. Did you mean 'heartbeat'? Run orchestrate --help.")]
+    [Arguments(new[] { "hlep" }, "Unknown command 'hlep'. Did you mean 'help'? Run orchestrate --help.")]
+    [Arguments(new[] { "tall" }, "Unknown command 'tall'. Run orchestrate --help.")]
+    [Arguments(new[] { "x" }, "Unknown command 'x'. Run orchestrate --help.")]
     [Arguments(new[] { "install", "--bogus" }, "Unknown option '--bogus'.")]
     [Arguments(new[] { "install", "extra" }, "Unknown option 'extra'.")]
     [Arguments(new[] { "install", "-t", "codex" }, "Unknown option '-t'.")]
@@ -41,13 +58,13 @@ public class ArgumentQuirkTests
     }
 
     [Test]
-    public async Task Flags_are_checked_before_the_command_name()
+    public async Task The_command_name_is_checked_before_any_flag()
     {
         using var sandbox = Sandbox.Create();
 
         var run = await sandbox.RunAsync("frobnicate", "--tools");
 
-        await Assert.That(run.Stderr).IsEqualTo(Err("--tools requires a value."));
+        await Assert.That(run.Stderr).IsEqualTo(Err("Unknown command 'frobnicate'. Run orchestrate --help."));
     }
 
     [Test]

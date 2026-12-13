@@ -393,6 +393,77 @@ public class HarnessTests
         await Assert.That(verdict.Passed).IsFalse();
     }
 
+    static string Unknown(string typed, string? suggestion = null) =>
+        Err($"Error: Unknown command '{typed}'. {(suggestion is null ? "" : $"Did you mean '{suggestion}'? ")}Run orchestrate --help.");
+
+    static Verdict Judged(string golden, string actual) =>
+        Real.Judge("s", [Deltas.UNKNOWN_COMMAND], Step(2, STDOUT_NONE, golden), Step(2, STDOUT_NONE, actual));
+
+    [Test]
+    public async Task Unknown_command_accepts_the_name_echoed_as_typed()
+    {
+        var verdict = Judged(Unknown("bogus"), Unknown("BOGUS"));
+        await Assert.That(verdict.Passed).IsTrue();
+        await Assert.That(verdict.Fired).Contains(Deltas.UNKNOWN_COMMAND);
+    }
+
+    [Test]
+    public async Task Unknown_command_accepts_the_command_error_replacing_the_first_flag_error()
+    {
+        foreach (var flagError in new[] { "Error: Unknown option '--bad'.", "Error: --tools requires a value.", "Error: Unknown option 'x'." })
+        {
+            await Assert.That(Judged(Err(flagError), Unknown("frobnicate")).Passed).IsTrue();
+        }
+    }
+
+    [Test]
+    public async Task Unknown_command_accepts_the_suggestion_only_when_a_command_is_within_two_edits()
+    {
+        await Assert.That(Judged(Unknown("instal"), Unknown("instal", "install")).Passed).IsTrue();
+        await Assert.That(Judged(Unknown("hlep"), Unknown("HLEP", "help")).Passed).IsTrue();
+        await Assert.That(Judged(Unknown("unistall"), Unknown("unistall", "uninstall")).Passed).IsTrue();
+        await Assert.That(Judged(Unknown("tall"), Unknown("TALL")).Passed).IsTrue();
+    }
+
+    [Test]
+    public async Task Unknown_command_rejects_a_suggestion_that_is_missing_wrong_or_too_far()
+    {
+        await Assert.That(Judged(Unknown("instal"), Unknown("INSTAL")).Passed).IsFalse();
+        await Assert.That(Judged(Unknown("instal"), Unknown("instal", "uninstall")).Passed).IsFalse();
+        await Assert.That(Judged(Unknown("tall"), Unknown("TALL", "install")).Passed).IsFalse();
+        await Assert.That(Judged(Unknown("bogus"), Unknown("bogus", "models")).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Unknown_command_rejects_a_name_that_is_not_the_one_typed()
+    {
+        await Assert.That(Judged(Unknown("bogus"), Unknown("other")).Passed).IsFalse();
+        await Assert.That(Judged(Unknown("bogus"), Unknown("Bogus ")).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Unknown_command_rejects_it_replacing_an_error_that_is_not_about_flags()
+    {
+        await Assert.That(Judged(Err("Error: Unknown tool 'x'. Use codex, claude, cursor, or all."), Unknown("frobnicate")).Passed).IsFalse();
+        await Assert.That(Judged(Err("Error: Unknown heartbeat action 'x'."), Unknown("frobnicate")).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Unknown_command_rejects_a_command_that_does_route()
+    {
+        await Assert.That(Judged(Err("Error: Unknown option '--bad'."), Unknown("status")).Passed).IsFalse();
+        await Assert.That(Judged(Err("Error: Unknown option '--bad'."), Unknown("INSTALL")).Passed).IsFalse();
+        await Assert.That(Judged(Err("Error: Unknown option '--bad'."), Unknown("heartbeat")).Passed).IsFalse();
+    }
+
+    [Test]
+    public async Task Unknown_command_rejects_other_streams_exit_codes_and_extra_lines()
+    {
+        await Assert.That(Real.Judge("s", [Deltas.UNKNOWN_COMMAND], Step(2, STDOUT_NONE, Unknown("bogus")), Step(0, STDOUT_NONE, Unknown("BOGUS"))).Passed).IsFalse();
+        await Assert.That(Real.Judge("s", [Deltas.UNKNOWN_COMMAND], Step(2, STDOUT_NONE, Unknown("bogus")), Step(2, "stdout (eol=CRLF final-newline=yes):\n" + Unknown("BOGUS").Split('\n')[1], STDERR_NONE)).Passed).IsFalse();
+        await Assert.That(Judged(Unknown("bogus"), Unknown("BOGUS") + "\n| second").Passed).IsFalse();
+    }
+
     [Test]
     public async Task Line_diff_groups_adjacent_changes_into_one_hunk()
     {
